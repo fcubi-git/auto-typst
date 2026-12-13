@@ -1,6 +1,7 @@
 import * as monaco from 'monaco-editor/editor/editor.api.js'
 import EditorWorker from 'monaco-editor/editor/editor.worker.js?worker'
 import { decode } from '../fs/opfs-manager.js'
+import { icon } from './icons.js'
 import { words } from '../spellcheck/tokenize.js'
 
 self.MonacoEnvironment = { getWorker: () => new EditorWorker() }
@@ -19,14 +20,24 @@ monaco.languages.setMonarchTokensProvider('typst', {
 })
 
 const $ = (s) => document.querySelector(s)
-export function setup(project, change, report) {
+export function setup(project, change, report, include) {
   const editor = monaco.editor.create($('#editor'), {
     model: null,
     automaticLayout: true,
     minimap: { enabled: false },
     wordWrap: 'on',
     fontSize: 14,
-    lineHeight: 22,
+    autoIndent: 'none',
+    lineHeight: 23,
+    fontFamily: 'Consolas, "Liberation Mono", monospace',
+    renderLineHighlight: 'none',
+    folding: false,
+    lineDecorationsWidth: 12,
+    overviewRulerLanes: 0,
+    hideCursorInOverviewRuler: true,
+    scrollbar: { verticalScrollbarSize: 8 },
+    wordWrapBreakAfterCharacters: ' \t-',
+
     lineNumbersMinChars: 3,
     scrollBeyondLastLine: false,
     padding: { top: 14 },
@@ -42,6 +53,12 @@ export function setup(project, change, report) {
   let active,
     request = 0,
     timeout
+  let wordCount = 0,
+    countTimer
+  function countWords() {
+    wordCount = words(editor.getValue()).length
+    position()
+  }
   function position() {
     const pos = editor.getPosition()
     if (pos)
@@ -51,11 +68,17 @@ export function setup(project, change, report) {
         ' · Col ' +
         pos.column +
         ' · ' +
-        words(editor.getValue()).length +
+        wordCount +
         ' palabras'
   }
   editor.onDidChangeCursorPosition(position)
 
+  const showProblems = (open) => {
+    $('#issues').hidden = !open
+    $('#diagnostics').setAttribute('aria-expanded', open)
+  }
+  $('#diagnostics').onclick = () => showProblems($('#issues').hidden)
+  let hadErrors = false
   function problems() {
     const issues = $('#issues')
     issues.replaceChildren()
@@ -92,6 +115,8 @@ export function setup(project, change, report) {
       counts.info +
       ' ortografía'
     if (!issues.children.length) issues.textContent = 'Sin problemas'
+    if (counts.error && !hadErrors) showProblems(true)
+    hadErrors = !!counts.error
   }
   function mark(diagnostics) {
     for (const [file, model] of models) {
@@ -126,7 +151,9 @@ export function setup(project, change, report) {
       300,
     )
   }
+  $('#lang').value = localStorage.getItem('auto-typst.dictionary') || 'Off'
   $('#lang').onchange = () => {
+    localStorage.setItem('auto-typst.dictionary', $('#lang').value)
     for (const model of models.values())
       monaco.editor.setModelMarkers(model, 'spellcheck', [])
     problems()
@@ -160,23 +187,29 @@ export function setup(project, change, report) {
     active = path
     if (!tabs.has(path)) {
       const tab = document.createElement('button')
-      tab.textContent = path
+      tab.append(icon('FileText'), path.split('/').pop())
+      tab.title = path
       tab.onclick = () => open(path)
       tabs.set(path, tab)
       $('#tabs').append(tab)
     }
     for (const [name, tab] of tabs)
       tab.classList.toggle('active', name === path)
+    for (const button of document.querySelectorAll('#files [data-path]'))
+      button.classList.toggle('active', button.dataset.path === path)
+    tabs.get(path).scrollIntoView({ block: 'nearest', inline: 'nearest' })
     editor.setModel(models.get(path))
     if (states.has(path)) editor.restoreViewState(states.get(path))
-    position()
+    countWords()
     spell()
   }
   function tree() {
     const root = $('#files')
     root.replaceChildren()
     const dirs = new Map()
-    for (const [path, bytes] of project.files) {
+    for (const [path, bytes] of [...project.files].sort(([a], [b]) =>
+      a === 'main.typ' ? -1 : b === 'main.typ' ? 1 : a.localeCompare(b),
+    )) {
       let parent = root,
         key = ''
       const parts = path.split('/')
@@ -195,8 +228,13 @@ export function setup(project, change, report) {
         parent = dirs.get(key)
       }
       const item = document.createElement('button')
-      item.textContent = name
-      parent.append(item)
+      item.dataset.path = path
+      item.append(icon('FileText'), name)
+      item.title = path
+      const row = document.createElement('div')
+      row.className = 'row'
+      row.append(item)
+      parent.append(row)
       if (!path.endsWith('.typ')) {
         item.disabled = true
         continue
@@ -211,12 +249,22 @@ export function setup(project, change, report) {
         model.onDidChangeContent(() => {
           change(path, model.getValue())
           if (path === active) {
-            position()
+            clearTimeout(countTimer)
+            countTimer = setTimeout(countWords, 180)
             spell()
           }
         })
       }
       item.onclick = () => open(path)
+      if (path !== 'main.typ') {
+        const add = document.createElement('button')
+        add.className = 'include'
+        add.title = 'Incluir ' + path + ' en main.typ'
+        add.setAttribute('aria-label', add.title)
+        add.append(icon('FileInput'))
+        add.onclick = () => include(path)
+        row.append(add)
+      }
     }
   }
   tree()

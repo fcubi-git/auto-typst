@@ -1,7 +1,13 @@
 export function layout(onPreview) {
   const grid = document.querySelector('main')
+  // A hidden track must not move its neighbours into a zero-width column.
+  Array.from(grid.children).forEach((el, i) => {
+    el.style.gridColumn = String(i + 1)
+    el.style.gridRow = '1'
+  })
   const panels = [...grid.querySelectorAll('section')]
-  const weights = [18, 44, 42, 28]
+  const weights = [17, 44, 46, 30]
+  const narrow = matchMedia('(max-width:750px)')
   const buttons = [...document.querySelectorAll('[data-panel]')]
   function update() {
     const tracks = []
@@ -22,9 +28,11 @@ export function layout(onPreview) {
       (btn.onclick = () => {
         if (!panels[i].hidden && panels.filter((p) => !p.hidden).length === 1)
           return
-        panels[i].hidden = !panels[i].hidden
+        const wasHidden = panels[2].hidden
+        if (narrow.matches) panels.forEach((p, k) => (p.hidden = k !== i))
+        else panels[i].hidden = !panels[i].hidden
         update()
-        if (i === 2) onPreview()
+        if (wasHidden !== panels[2].hidden) onPreview()
       }),
   )
   grid.querySelectorAll('.split').forEach((bar, i) => {
@@ -58,6 +66,15 @@ export function layout(onPreview) {
     },
     true,
   )
-  if (innerWidth < 750) panels[0].hidden = panels[2].hidden = true
-  update()
+  function adapt() {
+    panels[0].hidden = panels[2].hidden = narrow.matches
+    panels[1].hidden = false
+    panels[3].hidden = true
+    update()
+  }
+  narrow.onchange = () => {
+    adapt()
+    onPreview()
+  }
+  adapt()
 }

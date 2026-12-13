@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { createLocalEngine } from './seed-engine.js'
-import { seed } from './src/compiler/typst-engine.js'
+import { seed } from './src/seed.js'
 
 test('compilación multiarchivo y error en el capítulo', async () => {
   const compile = await createLocalEngine()
@@ -10,7 +10,13 @@ test('compilación multiarchivo y error en el capítulo', async () => {
   const { pdf } = await compile(seed(), 'pdf')
   assert.equal(Buffer.from(pdf.slice(0, 4)).toString(), '%PDF')
   assert.match(good.svg, /^<svg[\s\S]*<path/)
-  const bad = await compile(seed(true))
+  assert.match(good.svg, /Impedancia inductiva/)
+  const broken = seed()
+  broken.set(
+    'capitulos/tema1.typ',
+    broken.get('capitulos/tema1.typ') + '\n#{ \\textbf{error} }',
+  )
+  const bad = await compile(broken)
   assert.equal(bad.svg, null)
   const error = bad.diagnostics.find((d) => d.severity === 'error')
   assert.equal(error.file, 'capitulos/tema1.typ')
@@ -55,4 +61,37 @@ test('BYOK limita los reintentos y descarta respuestas obsoletas sin escribir', 
 test('rutas relativas seguras', () => {
   for (const path of ['/abs', 'sub/../x', './x', 'a//b', 'a\\b'])
     assert.throws(() => validatePath(path))
+})
+
+test('main combina inclusiones anidadas actualizadas y saltos de página', async () => {
+  const compile = await createLocalEngine()
+  const files = new Map([
+    ['main.typ', '= Principal\n#include "sub/a.typ"\nFinal'],
+    ['sub/a.typ', 'Primero\n#include "hijo/b.typ"'],
+    ['sub/hijo/b.typ', 'Segundo'],
+  ])
+  const first = await compile(files)
+  assert.match(first.svg, /Principal[\s\S]*Primero[\s\S]*Segundo[\s\S]*Final/)
+  files.set('sub/hijo/b.typ', '#pagebreak()\nSustituido')
+  const updated = await compile(files)
+  assert.match(
+    updated.svg,
+    /Principal[\s\S]*Primero[\s\S]*Sustituido[\s\S]*Final/,
+  )
+  assert.doesNotMatch(updated.svg, /Segundo/)
+  assert.equal(updated.svg.match(/class="typst-page"/g).length, 2)
+})
+
+test('el PDF incorpora las fuentes de la cinta de formato', async () => {
+  const compile = await createLocalEngine()
+  const { pdf } = await compile(
+    new Map([['main.typ', 'Regular *negrita* _cursiva_ *_ambas_*']]),
+    'pdf',
+  )
+  for (const name of ['Regular', 'Bold', 'Italic', 'BoldItalic']) {
+    assert.ok(
+      Buffer.from(pdf).includes('LibertinusSerif-' + name + '-Identity-H'),
+      name,
+    )
+  }
 })

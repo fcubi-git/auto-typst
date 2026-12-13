@@ -6,25 +6,6 @@ import {
   MemoryAccessModel,
 } from '@myriaddreamin/typst.ts'
 
-export function seed(broken = false) {
-  return new Map([
-    [
-      'main.typ',
-      `#set page(width: 16cm, height: 19cm, margin: 2cm)
-#set text(lang: "es", size: 13pt)
-= Circuitos eléctricos
-#include "capitulos/tema1.typ"
-$ Z_L = j omega L $`,
-    ],
-    [
-      'capitulos/tema1.typ',
-      `== Impedancia inductiva
-En una bobina ideal, la impedancia aumenta con la frecuencia angular.` +
-        (broken ? '\n#{ \\textbf{error} }' : ''),
-    ],
-  ])
-}
-
 export async function createEngine({ compilerWasm, rendererWasm, fonts }) {
   const memory = new MemoryAccessModel()
   const compiler = createTypstCompiler()

@@ -1,52 +1,104 @@
 const $ = (id) => document.getElementById(id)
-let page = 0,
-  zoom = 100
-function show() {
-  const svg = $('preview').querySelector('svg')
-  const pages = [...$('preview').querySelectorAll('.typst-page')]
-  page = Math.max(0, Math.min(pages.length - 1, page))
+const paper = $('paper')
+let pages = [],
+  current = 0,
+  width = 596,
+  height = 842,
+  factor = 1
+
+function indicator(index) {
+  current = Math.max(0, Math.min(index, pages.length - 1))
   $('page').textContent = pages.length
-    ? page + 1 + ' / ' + pages.length
-    : 'Sin vista'
-  $('prev').disabled = page === 0
-  $('next').disabled = page >= pages.length - 1
-  $('scale').textContent = zoom + '%'
-  $('preview').style.width = zoom + '%'
-  pages.forEach((g, i) => {
-    g.style.display = i === page ? '' : 'none'
-    if (i === page) {
-      g.removeAttribute('transform')
-      const { pageWidth: w, pageHeight: h } = g.dataset
-      svg.setAttribute('viewBox', '0 0 ' + w + ' ' + h)
-      svg.setAttribute('width', w)
-      svg.setAttribute('height', h)
-    }
-  })
+    ? current + 1 + ' / ' + pages.length
+    : '– / –'
+  $('prev').disabled = current === 0
+  $('next').disabled = current >= pages.length - 1
 }
-$('prev').onclick = () => {
-  page--
-  show()
+function go(index) {
+  indicator(index)
+  const sheet = pages[current]
+  if (sheet) paper.scrollTop = sheet.offsetTop
 }
-$('next').onclick = () => {
-  page++
-  show()
+function resize() {
+  if (!pages.length || !paper.clientWidth) return
+  const padding = parseFloat(getComputedStyle(paper).paddingLeft) * 2
+  const scale = $('scale').value
+  const available = (paper.clientWidth - padding) / width
+  factor =
+    scale === 'width'
+      ? available
+      : scale === 'fit'
+        ? Math.min(available, (paper.clientHeight - padding) / height)
+        : ((parseFloat(scale) / 100) * 96) / 72
+  for (const sheet of pages)
+    sheet.style.width = sheet.getAttribute('width') * factor + 'px'
 }
-$('minus').onclick = () => {
-  zoom = Math.max(40, zoom - 10)
-  show()
+function zoom(step) {
+  const percent = Math.max(
+    25,
+    Math.min(300, Math.round((factor * 75) / 10) * 10 + step),
+  )
+  const value = percent + '%'
+  const select = $('scale')
+  if (![...select.options].some((o) => o.value === value))
+    select.add(new Option(value, value))
+  select.value = value
+  select.onchange()
 }
-$('plus').onclick = () => {
-  zoom = Math.min(300, zoom + 10)
-  show()
+$('scale').onchange = () => {
+  resize()
+  go(current)
 }
+$('minus').onclick = () => zoom(-10)
+$('plus').onclick = () => zoom(10)
+$('prev').onclick = () => go(current - 1)
+$('next').onclick = () => go(current + 1)
+paper.onscroll = () => {
+  const mid = paper.scrollTop + paper.clientHeight / 2
+  const index = pages.findIndex(
+    (sheet) => sheet.offsetTop + sheet.clientHeight > mid,
+  )
+  indicator(index < 0 ? pages.length - 1 : index)
+}
+new ResizeObserver(resize).observe(paper)
+
+// Keep one shared glyph dictionary. Each page has its own viewBox and paper size.
 export function preview(svg) {
-  const fragment = document.createElement('template')
-  fragment.innerHTML = svg || ''
-  fragment.content
-    .querySelectorAll('script,foreignObject')
-    .forEach((el) => el.remove())
-  for (const a of fragment.content.querySelectorAll('a'))
-    a.replaceWith(...a.childNodes)
-  $('preview').replaceChildren(fragment.content)
-  show()
+  const template = document.createElement('template')
+  template.innerHTML = svg
+  const root = template.content.querySelector('svg')
+  if (!root) throw Error('Typst no devolvió un SVG válido')
+  root.querySelectorAll('script,foreignObject').forEach((el) => el.remove())
+  root.querySelectorAll('a').forEach((el) => el.replaceWith(...el.childNodes))
+  root.querySelectorAll('style').forEach((style) => {
+    if (style.textContent.includes('.tsel')) style.remove()
+  })
+  const scroll = paper.scrollTop
+  const prevCount = pages.length
+  pages = [...root.querySelectorAll('.typst-page')].map((group, i) => {
+    const sheet = root.cloneNode(false)
+    const { pageWidth: w, pageHeight: h } = group.dataset
+    group.removeAttribute('transform')
+    sheet.removeAttribute('style')
+    sheet.setAttribute('class', 'sheet')
+    sheet.setAttribute('aria-label', 'Página ' + (i + 1))
+    sheet.setAttribute('viewBox', '0 0 ' + w + ' ' + h)
+    sheet.setAttribute('width', w)
+    sheet.setAttribute('height', h)
+    sheet.append(group)
+    return sheet
+  })
+  root.setAttribute('class', 'resources')
+  root.removeAttribute('style')
+  $('preview').replaceChildren(root, ...pages)
+  $('loading').hidden = true
+  width = Math.max(...pages.map((s) => Number(s.getAttribute('width'))))
+  height = Math.max(...pages.map((s) => Number(s.getAttribute('height'))))
+  resize()
+  if (prevCount && pages.length > prevCount && current === prevCount - 1)
+    go(pages.length - 1)
+  else {
+    paper.scrollTop = scroll
+    indicator(current)
+  }
 }

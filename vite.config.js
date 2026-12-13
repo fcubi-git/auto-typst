@@ -1,3 +1,5 @@
+import { createLocalEngine } from './seed-engine.js'
+import { seed } from './src/seed.js'
 import { defineConfig } from 'vite'
 import { readFileSync } from 'node:fs'
 import { gzipSync } from 'node:zlib'
@@ -26,7 +28,25 @@ const compressedCompiler = {
   },
 }
 export default defineConfig({
-  plugins: [compressedCompiler],
+  plugins: [
+    compressedCompiler,
+    {
+      name: 'seed-preview',
+      resolveId(id) {
+        if (id === 'virtual:seed-preview') return '\0' + id
+      },
+      async load(id) {
+        if (id !== '\0virtual:seed-preview') return
+        const compile = await createLocalEngine()
+        const { svg, diagnostics } = await compile(seed())
+        if (!svg) throw Error(JSON.stringify(diagnostics))
+        return (
+          'export default ' +
+          JSON.stringify(svg.replace(/<script[\s\S]*?<\/script>/g, ''))
+        )
+      },
+    },
+  ],
   base: './',
   assetsInclude: ['**/*.wasm'],
   worker: { format: 'es' },

@@ -8,119 +8,286 @@
     <script type="module" src="./src/main.js"></script>
   </head>
   <body>
-    <header>
-      <strong>Auto Typst</strong> <button data-panel="tree">Archivos</button
-      ><button data-panel="workspace">Editor</button>
-      <button data-panel="right" title="Ctrl + \">Vista previa</button
-      ><button data-panel="chat">IA</button>
-      <span class="space"></span>
-      <button id="load">Importar ZIP</button
-      ><input id="zip" type="file" accept=".zip" hidden />
-      <button id="export">Exportar ZIP</button
-      ><button id="pdf" class="primary">Exportar PDF</button>
+    <header inert data-start>
+      <div class="brand"><b>T</b><strong>Auto Typst</strong></div>
+      <details id="menu">
+        <summary>Archivo <i data-icon="ChevronDown"></i></summary>
+        <div>
+          <button id="new" data-icon="FilePlus2">Nuevo proyecto</button>
+          <button id="new-file" data-icon="FileText">Nuevo archivo</button>
+          <button id="a4" data-icon="FileText">Usar papel A4</button>
+          <hr />
+          <button id="load" data-icon="FolderUp">Importar ZIP</button>
+          <button id="export" data-icon="Archive">Exportar ZIP</button>
+          <button id="pdf" data-icon="FileDown">Exportar PDF</button>
+        </div>
+      </details>
+      <input id="zip" type="file" accept=".zip" hidden />
+      <div class="ribbon" role="group" aria-label="Edición">
+        <button id="undo" data-icon="Undo2" title="Deshacer"></button>
+        <button id="redo" data-icon="Redo2" title="Rehacer"></button>
+        <em></em>
+        <select id="heading" aria-label="Nivel de título">
+          <option value="0">Párrafo</option>
+          <option value="1">Título 1</option>
+          <option value="2">Título 2</option>
+          <option value="3">Título 3</option>
+          <option value="4">Título 4</option>
+          <option value="5">Título 5</option>
+          <option value="6">Título 6</option>
+        </select>
+        <em></em>
+        <button id="bold" data-icon="Bold" title="Negrita"></button>
+        <button id="italic" data-icon="Italic" title="Cursiva"></button>
+        <em></em>
+        <button
+          data-align="left"
+          data-icon="AlignLeft"
+          title="Alinear a la izquierda"
+        ></button>
+        <button
+          data-align="center"
+          data-icon="AlignCenter"
+          title="Centrar"
+        ></button>
+        <button
+          data-align="right"
+          data-icon="AlignRight"
+          title="Alinear a la derecha"
+        ></button>
+        <em></em>
+        <button
+          data-list="-"
+          data-icon="List"
+          title="Lista con viñetas"
+        ></button>
+        <button
+          data-list="+"
+          data-icon="ListOrdered"
+          title="Lista numerada"
+        ></button>
+        <em></em>
+        <button
+          id="break"
+          data-icon="SeparatorHorizontal"
+          title="Insertar salto de página"
+        >
+          Salto de página
+        </button>
+      </div>
+      <a
+        id="syntax"
+        href="https://typst.app/docs/reference/syntax/"
+        target="_blank"
+        rel="noopener noreferrer"
+        title="Sintaxis de Typst"
+        ><i data-icon="BookOpen"></i> Sintaxis de Typst
+        <i data-icon="ExternalLink"></i
+      ></a>
     </header>
-    <main>
+    <aside inert data-start aria-label="Paneles">
+      <button data-panel="tree" data-icon="Files" title="Archivos"></button>
+      <button
+        data-panel="workspace"
+        data-icon="SquarePen"
+        title="Editor"
+      ></button>
+      <button
+        data-panel="right"
+        data-icon="Eye"
+        title="Vista previa (Ctrl + \)"
+      ></button>
+      <button
+        data-panel="chat"
+        data-icon="MessageSquareText"
+        title="Asistente de IA"
+      ></button>
+      <button
+        class="settings"
+        data-icon="Settings"
+        title="Configurar IA"
+      ></button>
+    </aside>
+    <main inert data-start>
       <section id="tree">
-        <h2>Proyecto <button id="add" title="Crear archivo">＋</button></h2>
+        <h2>
+          Archivos
+          <button id="add" data-icon="FilePlus2" title="Nuevo archivo"></button>
+        </h2>
         <nav id="files"></nav>
       </section>
       <div class="split"></div>
       <section id="workspace">
         <nav id="tabs"></nav>
         <div id="editor"></div>
-        <h2>
-          Problemas <button id="inject">Inyectar error</button>
-          <span id="counts"></span>
-        </h2>
-        <div id="issues" role="status"></div>
+        <button id="diagnostics" aria-expanded="false">
+          <i data-icon="CircleAlert"></i>Problemas <span id="counts"></span
+          ><i data-icon="ChevronUp"></i>
+        </button>
+        <div id="issues" role="status" hidden></div>
       </section>
       <div class="split"></div>
       <section id="right">
         <h2>
-          <button id="prev" aria-label="Anterior">‹</button
-          ><span id="page">SVG</span
-          ><button id="next" aria-label="Siguiente">›</button>
-          <span class="space"></span><button id="minus">−</button
-          ><span id="scale">100%</span><button id="plus">+</button>
+          <button
+            id="prev"
+            data-icon="ChevronLeft"
+            title="Página anterior"
+          ></button>
+          <span id="page">– / –</span>
+          <button
+            id="next"
+            data-icon="ChevronRight"
+            title="Página siguiente"
+          ></button>
+          <em></em>
+          <button id="minus" data-icon="Minus" title="Alejar"></button>
+          <select id="scale" aria-label="Zoom">
+            <option value="width">Al ancho</option>
+            <option value="fit">Página entera</option>
+            <option>50%</option>
+            <option>75%</option>
+            <option>100%</option>
+            <option>125%</option>
+            <option>150%</option>
+            <option>200%</option>
+          </select>
+          <button id="plus" data-icon="Plus" title="Acercar"></button>
+          <button id="download" data-icon="Download" title="Descargar PDF">
+            PDF
+          </button>
         </h2>
-        <div id="paper"><div id="preview"></div></div>
+        <div id="paper">
+          <div id="preview"></div>
+          <p id="loading">Preparando el documento…</p>
+        </div>
       </section>
       <div class="split"></div>
       <section id="chat" hidden>
-        <h2>Asistente de edición</h2>
-        <details id="settings" open>
-          <summary>Conexión y clave</summary>
-          <form id="settings-form">
-            <fieldset id="controls">
-              <label
-                >Proveedor<select name="provider" id="provider">
-                  <option value="gemini">Gemini</option>
-                  <option value="openai">Compatible con OpenAI</option>
-                </select></label
-              >
-              <label id="address" hidden
-                >URL completa<input
-                  id="url"
-                  name="url"
-                  value="https://api.openai.com/v1/chat/completions"
-              /></label>
-              <label
-                >Modelo<input
-                  id="model"
-                  name="model"
-                  value="gemini-2.5-flash"
-                  required
-              /></label>
-              <label
-                >Clave API<input
-                  type="password"
-                  name="key"
-                  id="key"
-                  required
-                  autocomplete="off"
-              /></label>
-              <small
-                >La clave se guarda sin cifrar en este navegador. Usa un
-                dispositivo de confianza.</small
-              >
-              <button class="primary">Guardar</button
-              ><button type="button" id="forget">Borrar clave</button>
-            </fieldset>
-          </form>
-        </details>
-        <form id="ask">
+        <h2>
+          Asistente de IA<button
+            class="settings"
+            data-icon="Settings"
+            title="Ajustes de IA"
+          ></button>
+        </h2>
+        <div id="messages">
           <p id="target"></p>
-          <p>
-            Al enviar se comparten todos los .typ o la selección con hasta 15
-            líneas a cada lado. Se aplican cambios válidos automáticamente.
-            Hasta 3 reintentos con posible coste.
-          </p>
+          <div id="history"></div>
+          <p id="reply" role="status"></p>
+          <div id="review" hidden>
+            <div id="diff"></div>
+            <div class="actions">
+              <button id="reject">Rechazar</button
+              ><button class="primary" id="accept">Aceptar</button>
+            </div>
+          </div>
+        </div>
+        <form id="ask">
+          <small id="scope"></small>
           <div id="selection-badge" hidden></div>
           <textarea
             id="prompt"
             placeholder="Describe el cambio…"
-            rows="5"
+            rows="3"
             disabled
             required
+            aria-label="Mensaje"
           ></textarea>
-          <button id="send" class="primary" disabled>Enviar y aplicar</button>
-          <p id="reply" role="status"></p>
+          <button id="send" class="primary" disabled>Enviar</button>
         </form>
       </section>
     </main>
     <footer>
-      <span id="saved">Iniciando…</span><output></output
-      ><span id="version"></span> <span class="space"></span
-      ><span id="position"></span
-      ><label
-        >Ortografía
-        <select id="lang">
-          <option>Off</option>
-          <option>ES-ES</option>
-          <option>EN-GB</option>
-          <option>CA-ES</option>
-        </select></label
-      ><span id="byok">IA desactivada</span>
+      <span class="saved"
+        ><i data-icon="CheckCheck"></i
+        ><span id="saved">Abriendo proyecto…</span></span
+      >
+      <output>Cargando Typst…</output>
+      <span id="version"></span>
+      <span id="position"></span>
+      <label
+        ><span>Diccionario</span>
+        <select id="lang" aria-label="Diccionario">
+          <option value="Off">Desactivado</option>
+          <option value="ES-ES">Español</option>
+          <option value="EN-GB">Inglés (RU)</option>
+          <option value="CA-ES">Catalán</option>
+        </select>
+      </label>
+      <button class="settings" id="byok">IA desactivada</button>
     </footer>
+    <dialog id="create">
+      <form id="create-form">
+        <h2>
+          Nuevo archivo<button
+            data-close
+            type="button"
+            title="Cerrar"
+            data-icon="X"
+          ></button>
+        </h2>
+        <label
+          >Ruta del archivo<input
+            id="path"
+            placeholder="capitulos/tema2.typ"
+            required
+            autofocus
+        /></label>
+        <label
+          ><input id="link" type="checkbox" checked /> Incluir al final de
+          main.typ</label
+        >
+        <p class="error" id="path-error"></p>
+        <button class="primary">Crear archivo</button>
+      </form>
+    </dialog>
+    <dialog id="settings">
+      <h2>
+        Configuración de IA<button
+          data-close
+          title="Cerrar"
+          data-icon="X"
+        ></button>
+      </h2>
+      <form id="settings-form">
+        <fieldset id="controls">
+          <label
+            >Proveedor<select name="provider" id="provider">
+              <option value="gemini">Gemini</option>
+              <option value="openai">Compatible con OpenAI</option>
+            </select></label
+          >
+          <label id="address" hidden
+            >URL completa<input
+              id="url"
+              name="url"
+              value="https://api.openai.com/v1/chat/completions"
+          /></label>
+          <label
+            >Modelo<input
+              id="model"
+              name="model"
+              value="gemini-2.5-flash"
+              required
+          /></label>
+          <label
+            >Clave API<input
+              type="password"
+              name="key"
+              id="key"
+              required
+              autocomplete="off"
+          /></label>
+          <small
+            >La clave se guarda sin cifrar en este navegador. Usa un dispositivo
+            de confianza.</small
+          >
+          <button class="primary">Guardar</button
+          ><button type="button" id="forget">Borrar clave</button>
+        </fieldset>
+      </form>
+      <p id="config-error" class="error" role="alert"></p>
+    </dialog>
   </body>
 </html>

@@ -36,12 +36,17 @@ async function read(dir, files, prefix = '') {
   }
 }
 
-export async function openProject(seed) {
+export async function openProject(seed, onEmpty) {
   const root = await navigator.storage.getDirectory()
   const files = new Map()
   let dir,
     pending = Promise.resolve()
   const queue = (task) => (pending = pending.then(task, task))
+
+  // Read the latest bytes only when a queued write starts. Monaco can
+  // produce hundreds of change events for one paste.
+  const scheduled = new Map()
+  const dirty = new Set()
 
   // Switch the manifest only after the entire new project is on disk.
   async function replace(next) {
@@ -52,6 +57,7 @@ export async function openProject(seed) {
     await write(root, 'active', name)
     const previous = dir
     dir = target
+    dirty.clear()
     files.clear()
     for (const entry of next) files.set(...entry)
     if (previous) await root.removeEntry(previous.name, { recursive: true })
@@ -66,15 +72,34 @@ export async function openProject(seed) {
   if (manifest) {
     dir = await root.getDirectoryHandle(await (await manifest.getFile()).text())
     await read(dir, files)
-  } else await replace(new Map([...seed].map(([p, s]) => [p, encode(s)])))
+  } else {
+    // The sample is safe to show as soon as we know storage is empty.
+    onEmpty?.()
+    await replace(new Map([...seed].map(([p, s]) => [p, encode(s)])))
+  }
 
   return {
     files,
+    get unsaved() {
+      return dirty.size > 0
+    },
     replace: (next) => queue(() => replace(next)),
     save(path, data) {
       validatePath(path)
       files.set(path, data)
-      return queue(() => write(dir, path, data))
+      dirty.add(path)
+      if (!scheduled.has(path)) {
+        scheduled.set(
+          path,
+          queue(async () => {
+            scheduled.delete(path)
+            const latest = files.get(path)
+            await write(dir, path, latest)
+            if (files.get(path) === latest) dirty.delete(path)
+          }),
+        )
+      }
+      return scheduled.get(path)
     },
   }
 }

@@ -13,6 +13,8 @@ export function createLocalEngine() {
     fonts: [
       'LibertinusSerif-Regular',
       'LibertinusSerif-Bold',
+      'LibertinusSerif-Italic',
+      'LibertinusSerif-BoldItalic',
       'NewCMMath-Book',
     ].map((name) => new Uint8Array(readFileSync('src/fonts/' + name + '.otf'))),
   })

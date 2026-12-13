@@ -20,7 +20,9 @@
     "dictionary-ca": "^3.0.0",
     "dictionary-en-gb": "^3.0.0",
     "dictionary-es": "^4.0.0",
+    "diff": "^9.0.0",
     "jszip": "^3.10.2",
+    "lucide": "^1.91.0",
     "monaco-editor": "^0.58.0",
     "nspell": "^2.1.5"
   }

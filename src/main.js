@@ -1,142 +1,273 @@
-import { chat } from './ai/chat.js'
-import { setup } from './editor/monaco-setup.js'
-import { layout } from './editor/layout.js'
-import { preview } from './editor/preview.js'
 import './styles.css'
-import compilerWasm from '@myriaddreamin/typst-ts-web-compiler/wasm?url'
-import rendererWasm from '@myriaddreamin/typst-ts-renderer/wasm?url'
-import regular from './fonts/LibertinusSerif-Regular.otf?url'
-import bold from './fonts/LibertinusSerif-Bold.otf?url'
-import math from './fonts/NewCMMath-Book.otf?url'
-import { createEngine, seed } from './compiler/typst-engine.js'
-
-import { openProject, encode, decode } from './fs/opfs-manager.js'
+import './editor/icons.js'
+import { layout } from './editor/layout.js'
+import { toolbar } from './editor/toolbar.js'
+import { preview } from './editor/preview.js'
+import { chat } from './ai/chat.js'
+import { startCompiler } from './compiler/client.js'
+import { seed, pageSetup, legacyPage } from './seed.js'
+import { openProject, encode, decode, validatePath } from './fs/opfs-manager.js'
 import { unpack, pack, download } from './fs/zip-io.js'
 
 const $ = (selector) => document.querySelector(selector)
 const report = (error) => {
+  $('#issues').hidden = false
+  $('#diagnostics').setAttribute('aria-expanded', 'true')
   $('#issues').textContent = error.stack || String(error)
+  if (!$('#loading').hidden)
+    $('#loading').textContent =
+      'No se pudo generar la vista. Consulta Problemas.'
 }
 const run = (fn) => (event) =>
   Promise.resolve()
     .then(() => fn(event))
     .catch(report)
+const example = seed()
+const seedPreview =
+  import.meta.env.PROD && innerWidth > 750
+    ? import('virtual:seed-preview').catch(report)
+    : null
+const projectReady = openProject(example, showExample)
+const editorModule = import('./editor/monaco-setup.js')
+const compile = startCompiler(report)
+window.addEventListener('beforeunload', (event) => {
+  if (project?.unsaved) {
+    event.preventDefault()
+    event.returnValue = true
+  }
+})
 let project,
-  engine,
-  timer,
   ui,
-  revision = 0
-let chain = Promise.resolve()
-function compile(files, mode) {
-  const snapshot = new Map(files)
-  const task = () => engine(snapshot, mode)
-  return (chain = chain.then(task, task))
-}
+  timer,
+  revision = 0,
+  renderId = 0
 
 async function render(mode = 'svg') {
+  const id = mode === 'pdf' ? null : ++renderId
   if (mode === 'svg' && $('#right').hidden) mode = 'check'
   const start = performance.now()
+  const version = revision
   const { svg, diagnostics, pdf } = await compile(project.files, mode)
-  $('output').textContent = Math.round(performance.now() - start) + ' ms'
-  ui.mark(diagnostics)
-  if (mode === 'svg' && !$('#right').hidden) preview(svg)
   if (pdf) download('main.pdf', new Blob([pdf], { type: 'application/pdf' }))
+  if (version !== revision || (id && id !== renderId)) return
+  ui.mark(diagnostics)
+  const failed = diagnostics.some((d) => d.severity === 'error')
+  $('output').textContent = failed
+    ? 'Error de compilación'
+    : Math.round(performance.now() - start) + ' ms'
+  if (mode === 'svg' && !$('#right').hidden) {
+    if (svg) preview(svg)
+    else {
+      $('#loading').textContent = $('#preview').childElementCount
+        ? 'Última versión válida. Revisa los errores.'
+        : 'Revisa los errores de compilación.'
+      $('#loading').hidden = false
+    }
+  }
 }
 
-async function start() {
-  ;[project, engine] = await Promise.all([
-    openProject(seed()),
-    createEngine({
-      compilerWasm: await compilerModule(),
-      rendererWasm,
-      fonts: [regular, bold, math],
-    }),
-  ])
+function include(path) {
+  const model = ui.models.get('main.typ')
+  const directive = '#include ' + JSON.stringify(path)
+  if (!model.getValue().includes(directive)) {
+    model.pushStackElement()
+    model.pushEditOperations(
+      [],
+      [
+        {
+          range: model.getFullModelRange().collapseToEnd(),
+          text: '\n\n' + directive + '\n',
+        },
+      ],
+      () => null,
+    )
+    model.pushStackElement()
+  }
+  ui.open('main.typ')
+  const pos = model.getPositionAt(model.getValue().indexOf(directive))
+  ui.editor.setPosition(pos)
+  ui.editor.revealLineInCenter(pos.lineNumber)
+}
+
+function files() {
+  $('#a4').onclick = () => {
+    ui.open('main.typ')
+    const model = ui.editor.getModel()
+    const source = model.getValue()
+    // Replace the old demo dimensions, leaving all other page options intact.
+    const setup = '#set page(paper: "a4")'
+    let next = source.replace(legacyPage, pageSetup)
+    if (next === source) {
+      const first = /^#set page\(([^()\n]*)\)/m
+      if (first.test(source)) {
+        next = source.replace(first, (_, options) => {
+          const extra = options
+            .split(',')
+            .map((p) => p.trim())
+            .filter(
+              (p) => p && !/^(?:width|height|paper|flipped)\s*:|^"/.test(p),
+            )
+          return '#set page(' + ['paper: "a4"', ...extra].join(', ') + ')'
+        })
+      } else if (!source.includes('#set page(')) next = setup + '\n' + source
+      else
+        return alert(
+          'La página tiene una configuración personalizada. Edita #set page en main.typ para cambiarla.',
+        )
+    }
+    if (source === next) return
+    ui.editor.pushUndoStop()
+    ui.editor.executeEdits('a4', [
+      { range: model.getFullModelRange(), text: next },
+    ])
+    ui.editor.pushUndoStop()
+  }
+  const menu = $('#menu')
+  document.addEventListener('click', (e) => {
+    if (!menu.contains(e.target) || e.target.closest('#menu button'))
+      menu.open = false
+  })
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') menu.open = false
+  })
   $('#export').onclick = run(async () =>
     download('proyecto.zip', await pack(project.files)),
   )
-  $('#pdf').onclick = run(() => render('pdf'))
+  $('#download').onclick = $('#pdf').onclick = run(() => render('pdf'))
   $('#load').onclick = () => $('#zip').click()
+  async function replace(next) {
+    if (!next.has('main.typ')) throw Error('Falta main.typ en la raíz')
+    if (
+      !confirm(
+        '¿Reemplazar el proyecto actual? Exporta antes un ZIP si quieres conservarlo.',
+      )
+    )
+      return
+    document.body.inert = true
+    revision++
+    try {
+      await project.replace(next)
+      location.reload()
+    } catch (e) {
+      document.body.inert = false
+      throw e
+    }
+  }
   $('#zip').onchange = run(async (event) => {
     const file = event.target.files[0]
     event.target.value = ''
-    if (!file || !confirm('¿Reemplazar el proyecto actual con este ZIP?'))
-      return
-    const next = await unpack(file)
-    await project.replace(next)
-    location.reload()
+    if (file) await replace(await unpack(file))
   })
-  ui = setup(project, change, report)
-  const chapter = ui.models.get('capitulos/tema1.typ')
-  $('#inject').hidden = !chapter
-  if (chapter) {
-    const suffix = '\n#{ \\textbf{error} }'
-    const label = () =>
-      ($('#inject').textContent = chapter.getValue().endsWith(suffix)
-        ? 'Quitar error'
-        : 'Inyectar error')
-    chapter.onDidChangeContent(label)
-    label()
-    $('#inject').onclick = () => {
-      ui.open('capitulos/tema1.typ')
-      const text = chapter.getValue()
-      chapter.pushStackElement()
-      chapter.pushEditOperations(
-        [],
+  $('#new').onclick = run(() =>
+    replace(
+      new Map([
         [
-          {
-            range: chapter.getFullModelRange(),
-            text: text.endsWith(suffix)
-              ? text.slice(0, -suffix.length)
-              : text + suffix,
-          },
+          'main.typ',
+          encode(pageSetup + '\n#set text(lang: "es")\n\n= Nuevo documento\n'),
         ],
-        () => null,
+      ]),
+    ),
+  )
+  $('#new-file').onclick = $('#add').onclick = () => {
+    $('#create-form').reset()
+    $('#path-error').textContent = ''
+    $('#create').showModal()
+  }
+  $('#create-form').onsubmit = async (e) => {
+    e.preventDefault()
+    try {
+      let path = $('#path').value.trim()
+      if (!path.endsWith('.typ')) path += '.typ'
+      validatePath(path)
+      if (path === '.typ' || project.files.has(path) || /[\r\n"]/.test(path))
+        throw Error('Ruta inválida o duplicada')
+      if (
+        [...project.files.keys()].some(
+          (p) => path.startsWith(p + '/') || p.startsWith(path + '/'),
+        )
       )
-      chapter.pushStackElement()
+        throw Error('La ruta coincide con un archivo o carpeta existente')
+      revision++
+      await project.save(path, encode(''))
+      ui.tree()
+      if ($('#link').checked) include(path)
+      ui.open(path)
+      $('#create').close()
+      ui.editor.focus()
+      await render()
+    } catch (error) {
+      if ($('#create').open) $('#path-error').textContent = error.message
+      else report(error)
     }
   }
-  layout(() => render().catch(report))
-  chat(ui, project, compile, () => revision)
-  $('#version').textContent = 'WASM 0.7.0'
-  $('#saved').textContent = 'Guardado local'
-  $('#add').onclick = run(async () => {
-    const path = prompt('Ruta del nuevo archivo .typ')
-    if (!path) return
-    if (!path.endsWith('.typ') || project.files.has(path))
-      throw Error('Ruta no válida o duplicada')
-    revision++
-    await project.save(path, encode(''))
-    ui.tree()
-    ui.open(path)
-    await render()
-  })
-  await render()
+}
+async function showExample() {
+  const initial = await seedPreview
+  if (
+    initial &&
+    !revision &&
+    !$('#preview').childElementCount &&
+    !$('#right').hidden
+  )
+    preview(initial.default)
 }
 
+async function start() {
+  project = await projectReady
+  const main = decode(project.files.get('main.typ'))
+  const chapter = 'capitulos/tema1.typ'
+  // Only migrate the original sample, never rewrite a user's custom page size.
+  if (
+    main ===
+      legacyPage +
+        '\n#set text(lang: "es", size: 13pt)\n= Circuitos eléctricos\n#include "capitulos/tema1.typ"\n$ Z_L = j omega L $' &&
+    project.files.has(chapter)
+  ) {
+    const original =
+      '== Impedancia inductiva\nEn una bobina ideal, la impedancia aumenta con la frecuencia angular.'
+    if (
+      decode(project.files.get(chapter)) ===
+      original + '\n#{ \\textbf{error} }'
+    )
+      await project.save(chapter, encode(original))
+    await project.save('main.typ', encode(main.replace(legacyPage, pageSetup)))
+  }
+  if (
+    import.meta.env.PROD &&
+    project.files.size === example.size &&
+    [...example].every(
+      ([p, s]) => project.files.has(p) && decode(project.files.get(p)) === s,
+    )
+  ) {
+    showExample().catch(report)
+  }
+  const { setup } = await editorModule
+  ui = setup(project, change, report, include)
+  toolbar(ui)
+  layout(() => render().catch(report))
+  files()
+  chat(ui, project, compile, () => revision)
+  document.querySelectorAll('[data-start]').forEach((el) => (el.inert = false))
+  $('#version').textContent = 'WASM 0.7.0'
+  $('#saved').textContent = 'Guardado local'
+  await render()
+}
 function change(path, text) {
   const version = ++revision
   $('#saved').textContent = 'Guardando…'
   project
     .save(path, encode(text))
     .then(() => {
-      if (version === revision) $('#saved').textContent = 'Guardado local'
+      if (version === revision && !project.unsaved)
+        $('#saved').textContent = 'Guardado local'
     })
     .catch((error) => {
       $('#saved').textContent = String(error)
       report(error)
     })
   clearTimeout(timer)
-  timer = setTimeout(() => render().catch(report), 250)
+  timer = setTimeout(() => render().catch(report), 200)
 }
+for (const button of document.querySelectorAll('[data-close]'))
+  button.onclick = () => button.closest('dialog').close()
 start().catch(report)
-
-async function compilerModule() {
-  if (!import.meta.env.PROD) return compilerWasm
-  const response = await fetch(compilerWasm)
-  if (!response.ok) throw Error('WASM HTTP ' + response.status)
-  const stream = response.body.pipeThrough(new DecompressionStream('gzip'))
-  return new Response(stream, {
-    headers: { 'Content-Type': 'application/wasm' },
-  })
-}

@@ -1,7 +1,7 @@
-import JSZip from 'jszip'
 import { validatePath } from './opfs-manager.js'
 
 export async function unpack(file) {
+  const { default: JSZip } = await import('jszip')
   const zip = await JSZip.loadAsync(file)
   const files = new Map()
   for (const item of Object.values(zip.files)) {
@@ -12,7 +12,8 @@ export async function unpack(file) {
   return files
 }
 
-export function pack(files) {
+export async function pack(files) {
+  const { default: JSZip } = await import('jszip')
   const zip = new JSZip()
   for (const [path, bytes] of files) zip.file(path, bytes)
   return zip.generateAsync({ type: 'blob' })
