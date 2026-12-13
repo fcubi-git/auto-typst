@@ -1,33 +1,37 @@
 # Cómo retomar Auto Typst
 
-Actualizado el 13 de diciembre de 2026. La [app pública](https://auto-typst.perkycaramel32.chatgpt.site/) corresponde al código de aplicación del commit `23b961d`. La entrega se divide entre la rama `codex/vite-typst-smoke` (fases 0 y 1) y `codex/studio` (fases 2 a 4). Comprueba el estado de los PR antes de partir de `main`. El segundo cambio se construyó sobre el primero.
+Actualizado el 13 de diciembre de 2026. La [app pública](https://auto-typst.perkycaramel32.chatgpt.site/) corresponde al código de aplicación del commit `8e0287f`. La entrega se divide entre la rama `codex/vite-typst-smoke` (fases 0 y 1) y `codex/studio` (fases 2 a 4). Comprueba el estado de los PR antes de partir de `main`. El segundo cambio se construyó sobre el primero.
 
 ## Primeros diez minutos
 
 1. Lee [AGENTS.md](AGENTS.md). Conserva Vite, Vanilla JS ESM y el procesamiento local. Evita introducir un backend, Git dentro de la aplicación o proxies CORS.
 2. Usa Node 24, ejecuta `npm ci` y luego `npm run dev`. Abre la dirección que imprime Vite. OPFS requiere HTTPS o localhost.
-3. Ejecuta `npm test` y `npm run build`. En esta entrega pasaron cuatro pruebas de Node. Vite avisa del tamaño del paquete principal por Monaco. El aviso no impide generar `dist/`.
-4. Instala Chromium con `npx playwright install chromium` y ejecuta `npm run test:e2e` después del build. Si ya hay Chromium del sistema, usa `CHROMIUM_PATH=/usr/bin/chromium npm run test:e2e`. Las tres pruebas de navegador pasaron en Chromium. Los proveedores de IA se simulan.
+3. Ejecuta `npm test` y `npm run build`. En esta entrega pasaron seis pruebas de Node. Vite avisa del tamaño del módulo de Monaco, que se carga por separado. El aviso no impide generar `dist/`.
+4. Instala Chromium con `npx playwright install chromium` y ejecuta `npm run test:e2e` después del build. Si ya hay Chromium del sistema, usa `CHROMIUM_PATH=/usr/bin/chromium npm run test:e2e`. Las ocho pruebas de navegador pasaron en Chromium. Los proveedores de IA se simulan.
 5. Para revisar el build manualmente usa `npm run preview`. No lo abras desde file://. Si Playwright espera al servidor sin arrancar, comprueba el puerto 4197 y el host. Vite llegó a escuchar en ::1 mientras la prueba consultaba 127.0.0.1. La configuración actual fija IPv4.
 
 ## Dónde intervenir
 
 | Área | Archivos y decisiones |
 | --- | --- |
-| Coordinación | `src/main.js` serializa las llamadas al motor, toma una instantánea del Map y espera 250 ms tras la última edición. Con la vista oculta sigue validando sin producir SVG. |
+| Coordinación | `src/main.js` envía una instantánea del Map a un Web Worker tras 200 ms sin ediciones. Cada respuesta lleva un identificador y se comprueba la revisión antes de mostrarla. Con la vista oculta sigue validando sin producir SVG. |
 | Compilación | `src/compiler/typst-engine.js` reinicia el compilador y monta rutas bajo /@memory/. Las posiciones del diagnóstico empiezan en cero y se convierten una vez a índices de Monaco. El formato 1 corresponde a PDF en typst.ts 0.7.0. |
 | Persistencia | `src/fs/opfs-manager.js` mantiene un Map de Uint8Array y encola escrituras. El archivo active apunta a la carpeta de proyecto. Una importación escribe primero en otra carpeta y cambia el puntero al terminar. `zip-io.js` maneja datos binarios sin convertirlos a texto. |
 | Editor | `src/editor/monaco-setup.js` mantiene un modelo por .typ. Los marcadores typst y spellcheck deben seguir separados. `layout.js` controla los paneles y `preview.js` usa las clases y atributos del SVG del renderer. Revisa la paginación al actualizarlo. |
 | Ortografía | `src/spellcheck/` carga recursos locales bajo demanda en un worker. Vite resuelve los archivos .aff y .dic desde los paquetes dictionary-*. Las licencias están en public/licenses. |
-| IA | `src/ai/chat.js` gestiona el formulario y aplica los cambios. `byok-agent.js` valida propuestas en una copia del VFS. `selection-bridge.js` captura el rango y reconstruye el documento para compilarlo sin exponer el resto al proveedor. |
+| IA | `src/ai/chat.js` abre los ajustes en un diálogo y muestra una comparación por archivo. Solo Aceptar escribe la propuesta. Rechazar la descarta. La edición manual invalida las propuestas pendientes. `byok-agent.js` valida propuestas en una copia del VFS. `selection-bridge.js` captura el rango y reconstruye el documento para compilarlo sin exponer el resto al proveedor. |
 
 ## Fallos reproducidos y decisiones
 
-- Typst acepta `\textbf{error}` en texto corriente. El botón introduce `#{ \textbf{error} }` en código. En el capítulo original el primer error debe apuntar a capitulos/tema1.typ, línea 3, columna 4. El botón solo aparece si existe ese archivo.
-- La vista de la fase 1 se pregeneraba con la semilla. Al añadir OPFS se retiró esa imagen porque podía mostrar el documento equivocado. El tiempo de la barra mide compilación, no la carga inicial. No se garantiza un arranque en frío inferior a 500 ms.
+- El botón de inyección desapareció de la aplicación. La prueba de Node conserva el bloque de código incorrecto para comprobar el diagnóstico del capítulo. La migración solo cambia la plantilla antigua exacta de main.typ a A4 y solo retira el error si el capítulo coincide con el de prueba completo. Para documentos modificados usa Archivo → Usar papel A4. Las configuraciones de página complejas se deben editar a mano.
+- Al pegar un capítulo largo, había cientos de escrituras pendientes. La vista mostraba cuatro páginas y al recargar quedaba una. Se agruparon las escrituras por ruta y se avisa al intentar salir con cambios pendientes. En móvil el navegador puede omitir el aviso. Sigue siendo importante esperar a Guardado local.
+- Crear un archivo y abrirlo en Monaco no lo incluye por sí solo en Typst. El diálogo añade la directiva al final de main.typ si está marcada la casilla de inclusión. Para un archivo existente usa el icono que aparece en su fila. Comprueba los capítulos anidados antes de incluirlos otra vez directamente.
+- Las páginas SVG comparten los glifos y se dibujan en hojas independientes. Conserva height: auto en .sheet para respetar la proporción. Se comprobó el PDF con pdfinfo y pdftotext, incluidas las dimensiones A4 y el texto de los dos archivos. Las fuentes locales incluyen cursiva y negrita cursiva.
+- El ejemplo se prerenderiza durante el build. Solo se muestra si el almacén está vacío o sus archivos coinciden con la semilla. OPFS, Monaco y Typst arrancan en paralelo. Se distinguen el tiempo hasta la primera hoja, el tiempo hasta que se puede editar y la primera compilación real. El arranque depende de la red, del equipo y de la caché.
+- El panel oculto sigue teniendo una columna asignada de ancho cero. Conserva la posición explícita de los demás paneles para que el editor no desaparezca al ocultar el árbol. La cinta edita sintaxis Typst con una operación de deshacer por acción. El historial de edición de Monaco y el chat se pierden al recargar.
 - El compilador pesa unos 28 MB. Vite lo empaqueta en producción como .bin gzip de unos 11 MB. El navegador lo descomprime con DecompressionStream. No apliques Content-Encoding gzip a ese archivo por su contenido interno. En desarrollo se usa el WASM directo. Conserva las fuentes locales y assets:false para evitar descargas remotas.
 - El diccionario catalán completo superó 20 segundos al expandir afijos. El worker selecciona raíces candidatas y delega su validación a nspell. Es una heurística que puede omitir formas encadenadas. El tokenizador tampoco es un parser completo de Typst. Prueba comentarios, etiquetas, ecuaciones y directivas al cambiarlo.
-- El atajo Ctrl + barra invertida pausa la vista previa. Si falta la vista en pantallas estrechas, actívala en la barra superior.
+- El atajo Ctrl + barra invertida pausa la vista previa. Si falta la vista en pantallas estrechas, actívala con el ojo de la barra izquierda.
 
 ## Datos, seguridad y limitaciones
 
@@ -35,7 +39,7 @@ Actualizado el 13 de diciembre de 2026. La [app pública](https://auto-typst.per
 - Importa ZIP de confianza con main.typ en la raíz. El proyecto se reemplaza tras confirmar. No hay límite explícito de expansión. Proyectos grandes pueden agotar memoria o cuota. Los recursos binarios se conservan, pero solo los archivos .typ son editables.
 - La clave de IA se guarda sin cifrar en localStorage bajo auto-typst.byok. No la pongas en archivos, registros ni variables de Vite. Usa Borrar clave en dispositivos compartidos. El proveedor debe permitir CORS y aceptar la ruta y el modelo configurados. No se verificaron credenciales, cuotas ni modelos reales.
 - El modo global comparte los .typ y solo modifica rutas .typ existentes. La selección envía el fragmento y hasta 15 líneas a cada lado. Una petición puede producir cuatro llamadas por errores de compilación. Se descartan respuestas si cambia el proyecto. El motor comprueba main.typ y sus dependencias. Los archivos desconectados y el significado del texto requieren revisión humana. Ctrl+Z deshace por archivo.
-- Antes de ampliar el uso público, prioriza límites de tamaño y cuota en ZIP, recuperación de escrituras fallidas, pruebas en Safari y Firefox y una revisión de diferencias antes de aplicar cambios de IA.
+- Antes de ampliar el uso público, prioriza límites de tamaño y cuota en ZIP, recuperación de escrituras fallidas, pruebas en Safari y Firefox y recuperación del historial entre sesiones.
 
 ## Volver a publicar
 
