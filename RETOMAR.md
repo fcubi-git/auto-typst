@@ -1,13 +1,13 @@
 # Cómo retomar Auto Typst
 
-Actualizado el 13 de diciembre de 2026. La [app pública](https://auto-typst.perkycaramel32.chatgpt.site/) corresponde al código de aplicación del commit `1363439`. La entrega se divide entre la rama `codex/vite-typst-smoke` (fases 0 y 1) y `codex/studio` (fases 2 a 4). Comprueba el estado de los PR antes de partir de `main`. El segundo cambio se construyó sobre el primero.
+Actualizado el 13 de diciembre de 2026. La [app pública](https://auto-typst.perkycaramel32.chatgpt.site/) corresponde al código de aplicación del commit `7ea961c`. La entrega se divide entre la rama `codex/vite-typst-smoke` (fases 0 y 1) y `codex/studio` (fases 2 a 4). Comprueba el estado de los PR antes de partir de `main`. El segundo cambio se construyó sobre el primero.
 
 ## Primeros diez minutos
 
 1. Lee [AGENTS.md](AGENTS.md). Conserva Vite, Vanilla JS ESM y el procesamiento local. Evita introducir un backend, Git dentro de la aplicación o proxies CORS.
 2. Usa Node 24, ejecuta `npm ci` y luego `npm run dev`. Abre la dirección que imprime Vite. OPFS requiere HTTPS o localhost.
 3. Ejecuta `npm test` y `npm run build`. En esta entrega pasaron ocho pruebas de Node. Vite avisa del tamaño del módulo de Monaco, que se carga por separado. El aviso no impide generar `dist/`.
-4. Instala Chromium con `npx playwright install chromium` y ejecuta `npm run test:e2e` después del build. Si ya hay Chromium del sistema, usa `CHROMIUM_PATH=/usr/bin/chromium npm run test:e2e`. Las doce pruebas de navegador pasaron en Chromium. Los proveedores de IA se simulan.
+4. Instala Chromium con `npx playwright install chromium` y ejecuta `npm run test:e2e` después del build. Si ya hay Chromium del sistema, usa `CHROMIUM_PATH=/usr/bin/chromium npm run test:e2e`. La última revisión ejecutó las dos pruebas de IA en Chromium. Los proveedores de IA se simulan.
 5. Para revisar el build manualmente usa `npm run preview`. No lo abras desde file://. Si Playwright espera al servidor sin arrancar, comprueba el puerto 4197 y el host. Vite llegó a escuchar en ::1 mientras la prueba consultaba 127.0.0.1. La configuración actual fija IPv4.
 
 ## Dónde intervenir
@@ -50,3 +50,7 @@ Actualizado el 13 de diciembre de 2026. La [app pública](https://auto-typst.per
 La aplicación pública es un despliegue estático de Sites, proyecto `appgprj_6b1ef5ed3df8819189ffc1d83ea1e31f`. GitHub contiene el código de desarrollo. Un push al repositorio de GitHub no actualiza la web automáticamente.
 
 Tras verificar los tests, publica la carpeta dist completa en el mismo sitio con su manifiesto de alojamiento y conserva el dominio para que los usuarios mantengan acceso a OPFS. No incluyas node_modules, claves ni datos de navegador. Comprueba el estado final del despliegue, el acceso público y la URL. Anota arriba el commit publicado. En el entorno de esta entrega faltaban los scripts auxiliares de Sites y se usó el repositorio de publicación con un archivo tar del build.
+
+## Perfiles de IA
+
+Actualiza los modelos sugeridos en src/ai/byok-agent.js. La lista es estática y puede variar por cuenta. El selector permite escribir otro identificador. Claude usa Messages con acceso directo desde navegador. El proveedor genérico requiere la URL completa de Chat Completions y conserva las URL personalizadas antiguas. Solo se guarda una configuración activa. Cambiar de proveedor borra la clave del formulario para evitar enviarla a otro destino.
