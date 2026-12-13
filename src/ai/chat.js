@@ -1,4 +1,4 @@
-import { endpoint, request, propose } from './byok-agent.js'
+import { providers, endpoint, request, propose } from './byok-agent.js'
 import { selectionBridge } from '../editor/selection-bridge.js'
 const $ = (id) => document.getElementById(id)
 const storage = 'auto-typst.byok'
@@ -51,21 +51,36 @@ export function chat(ui, project, compile, revision) {
       ? 'Se envía la selección y hasta 15 líneas a cada lado, o todos los .typ si no seleccionas texto. Hasta 3 reintentos de pago.'
       : 'Sin clave, los archivos permanecen en este dispositivo.'
   }
-  $('provider').onchange = () => {
-    const gemini = $('provider').value === 'gemini'
-    $('address').hidden = gemini
-    $('model').value = gemini ? 'gemini-2.5-flash' : 'gpt-4o-mini'
+  function choose(provider) {
+    const saved = config?.provider === provider ? config : null
+    const generic = provider === 'generic'
+    $('key').value = ''
+    $('config-error').textContent = ''
+    $('address').hidden = $('url').disabled = !generic
+    $('url').value = generic ? (saved?.url ?? '') : ''
+    const models = providers[provider].models
+    const select = $('models')
+    select.replaceChildren(
+      ...models.map((id) => new Option(id, id)),
+      new Option('Otro modelo…', ''),
+    )
+    select.parentElement.hidden = generic
+    select.value =
+      saved && !models.includes(saved.model)
+        ? ''
+        : (saved?.model ?? models[0] ?? '')
+    $('model').value = saved?.model ?? ''
+    select.onchange = () => {
+      $('custom-model').hidden = $('model').disabled = !!select.value
+    }
+    select.onchange()
   }
+  $('provider').onchange = () => choose($('provider').value)
   for (const button of document.querySelectorAll('.settings')) {
     button.onclick = () => {
       $('settings-form').reset()
       $('provider').value = config?.provider ?? 'gemini'
-      $('provider').onchange()
-      if (config) {
-        $('model').value = config.model
-        $('url').value = config.url
-      }
-      $('config-error').textContent = ''
+      choose($('provider').value)
       $('forget').disabled = !config
       $('settings').showModal()
     }
@@ -77,6 +92,7 @@ export function chat(ui, project, compile, revision) {
     event.preventDefault()
     try {
       const next = Object.fromEntries(new FormData(event.target))
+      next.model = $('models').value || next.model.trim()
       next.key = next.key.trim()
       if (!next.key) throw Error('Introduce la clave')
       endpoint(next)
@@ -167,6 +183,13 @@ export function chat(ui, project, compile, revision) {
   }
   try {
     config = JSON.parse(localStorage.getItem(storage))
+    // Older versions used openai for any compatible host.
+    if (
+      config?.provider === 'openai' &&
+      config.url &&
+      config.url !== providers.openai.url
+    )
+      config.provider = 'generic'
     if (config) endpoint(config)
   } catch (e) {
     config = null

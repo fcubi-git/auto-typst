@@ -375,20 +375,26 @@
           <label
             >Proveedor<select name="provider" id="provider">
               <option value="gemini">Gemini</option>
-              <option value="openai">Compatible con OpenAI</option>
+              <option value="deepseek">DeepSeek</option>
+              <option value="claude">Claude (Anthropic)</option>
+              <option value="openai">ChatGPT (OpenAI)</option>
+              <option value="generic">Proveedor genérico</option>
             </select></label
           >
           <label id="address" hidden
-            >URL completa<input
+            >URL completa de Chat Completions<input
               id="url"
               name="url"
-              value="https://api.openai.com/v1/chat/completions"
+              type="url"
+              required
+              placeholder="https://ejemplo.com/v1/chat/completions"
           /></label>
-          <label
-            >Modelo<input
+          <label>Modelo<select id="models"></select></label>
+          <label id="custom-model"
+            >Identificador del modelo<input
               id="model"
               name="model"
-              value="gemini-2.5-flash"
+              placeholder="Nombre indicado por el proveedor"
               required
           /></label>
           <label
@@ -400,8 +406,9 @@
               autocomplete="off"
           /></label>
           <small
-            >La clave se guarda sin cifrar en este navegador. Usa un dispositivo
-            de confianza.</small
+            >Necesitas una clave API del proveedor. La suscripción al chat no
+            incluye necesariamente el uso de la API. La clave se guarda sin
+            cifrar en este navegador. Usa un dispositivo de confianza.</small
           >
           <button class="primary">Guardar</button
           ><button type="button" id="forget">Borrar clave</button>

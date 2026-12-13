@@ -405,3 +405,44 @@ test('los paneles abiertos tienen iconos blancos y una barra lateral incluso al 
     'right',
   )
 })
+
+test('perfiles de IA y URL genérica', async ({ page }) => {
+  const calls = []
+  await page.route('https://**/*', async (route) => {
+    const req = route.request()
+    calls.push(req)
+    const text = JSON.stringify({ files: { 'main.typ': '= Documento' } })
+    await route.fulfill({
+      json: req.url().includes('anthropic')
+        ? { content: [{ type: 'text', text }] }
+        : { choices: [{ message: { content: text } }] },
+    })
+  })
+  await page.click('[data-panel=chat]')
+  for (const [provider, host] of [
+    ['deepseek', 'api.deepseek.com'],
+    ['claude', 'api.anthropic.com'],
+    ['openai', 'api.openai.com'],
+    ['generic', 'example.org'],
+  ]) {
+    await page.click('#chat .settings')
+    await page.selectOption('#provider', provider)
+    const generic = provider === 'generic'
+    await expect(page.locator('#url')).toBeVisible({ visible: generic })
+    if (generic) {
+      await page.fill('#url', 'https://example.org/v1/chat/completions')
+      await page.fill('#model', 'custom')
+    }
+    const model = generic ? 'custom' : await page.inputValue('#models')
+    expect(model).toBeTruthy()
+    await page.fill('#key', 'mock')
+    await page.click('#settings-form .primary')
+    await page.fill('#prompt', 'Título')
+    await page.click('#send')
+    await page.click('#reject')
+    const req = calls.at(-1)
+    expect(new URL(req.url()).host).toBe(host)
+    expect(req.postDataJSON().model).toBe(model)
+    if (provider === 'claude') expect(req.headers()['x-api-key']).toBe('mock')
+  }
+})

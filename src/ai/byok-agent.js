@@ -1,5 +1,24 @@
 import { encode, decode } from '../fs/opfs-manager.js'
 
+export const providers = {
+  gemini: {
+    models: ['gemini-3.5-flash', 'gemini-2.5-flash', 'gemini-2.5-pro'],
+  },
+  deepseek: {
+    url: 'https://api.deepseek.com/chat/completions',
+    models: ['deepseek-v4-flash', 'deepseek-v4-pro'],
+  },
+  claude: {
+    url: 'https://api.anthropic.com/v1/messages',
+    models: ['claude-sonnet-4-6', 'claude-haiku-4-5', 'claude-opus-4-6'],
+  },
+  openai: {
+    url: 'https://api.openai.com/v1/chat/completions',
+    models: ['gpt-5-mini', 'gpt-5.4-mini', 'gpt-5.4', 'gpt-4o-mini'],
+  },
+  generic: { models: [] },
+}
+
 export function endpoint({ provider, model, url }) {
   if (!model.trim()) throw Error('Indica el modelo')
   if (provider === 'gemini')
@@ -8,6 +27,10 @@ export function endpoint({ provider, model, url }) {
       encodeURIComponent(model) +
       ':generateContent'
     )
+  if (provider !== 'generic') {
+    if (!providers[provider]?.url) throw Error('Proveedor desconocido')
+    return providers[provider].url
+  }
   const target = new URL(url)
   if (
     target.protocol !== 'https:' &&
@@ -25,13 +48,18 @@ export async function request(config, prompt) {
   const gemini = config.provider === 'gemini'
   const headers = { 'Content-Type': 'application/json' }
   if (gemini) headers['x-goog-api-key'] = config.key
-  else headers.Authorization = 'Bearer ' + config.key
+  else if (config.provider === 'claude') {
+    headers['x-api-key'] = config.key
+    headers['anthropic-version'] = '2023-06-01'
+    headers['anthropic-dangerous-direct-browser-access'] = 'true'
+  } else headers.Authorization = 'Bearer ' + config.key
   const body = gemini
     ? {
         contents: [{ parts: [{ text: prompt }] }],
         generationConfig: { responseMimeType: 'application/json' },
       }
     : { model: config.model, messages: [{ role: 'user', content: prompt }] }
+  if (config.provider === 'claude') body.max_tokens = 8192
   const response = await fetch(endpoint(config), {
     method: 'POST',
     headers,
@@ -45,7 +73,9 @@ export async function request(config, prompt) {
   const data = await response.json()
   const text = gemini
     ? data.candidates?.[0]?.content?.parts?.[0]?.text
-    : data.choices?.[0]?.message?.content
+    : config.provider === 'claude'
+      ? data.content?.find((part) => part.type === 'text')?.text
+      : data.choices?.[0]?.message?.content
   if (!text) throw Error('Respuesta vacía del proveedor')
   return JSON.parse(text.trim().replace(/^```(?:json)?\s*|\s*```$/g, ''))
 }
