@@ -1,13 +1,13 @@
 # Cómo retomar Auto Typst
 
-Actualizado el 13 de diciembre de 2026. La [app pública](https://auto-typst.perkycaramel32.chatgpt.site/) corresponde al código de aplicación del commit `8e0287f`. La entrega se divide entre la rama `codex/vite-typst-smoke` (fases 0 y 1) y `codex/studio` (fases 2 a 4). Comprueba el estado de los PR antes de partir de `main`. El segundo cambio se construyó sobre el primero.
+Actualizado el 13 de diciembre de 2026. La [app pública](https://auto-typst.perkycaramel32.chatgpt.site/) corresponde al código de aplicación del commit `1363439`. La entrega se divide entre la rama `codex/vite-typst-smoke` (fases 0 y 1) y `codex/studio` (fases 2 a 4). Comprueba el estado de los PR antes de partir de `main`. El segundo cambio se construyó sobre el primero.
 
 ## Primeros diez minutos
 
 1. Lee [AGENTS.md](AGENTS.md). Conserva Vite, Vanilla JS ESM y el procesamiento local. Evita introducir un backend, Git dentro de la aplicación o proxies CORS.
 2. Usa Node 24, ejecuta `npm ci` y luego `npm run dev`. Abre la dirección que imprime Vite. OPFS requiere HTTPS o localhost.
-3. Ejecuta `npm test` y `npm run build`. En esta entrega pasaron seis pruebas de Node. Vite avisa del tamaño del módulo de Monaco, que se carga por separado. El aviso no impide generar `dist/`.
-4. Instala Chromium con `npx playwright install chromium` y ejecuta `npm run test:e2e` después del build. Si ya hay Chromium del sistema, usa `CHROMIUM_PATH=/usr/bin/chromium npm run test:e2e`. Las ocho pruebas de navegador pasaron en Chromium. Los proveedores de IA se simulan.
+3. Ejecuta `npm test` y `npm run build`. En esta entrega pasaron ocho pruebas de Node. Vite avisa del tamaño del módulo de Monaco, que se carga por separado. El aviso no impide generar `dist/`.
+4. Instala Chromium con `npx playwright install chromium` y ejecuta `npm run test:e2e` después del build. Si ya hay Chromium del sistema, usa `CHROMIUM_PATH=/usr/bin/chromium npm run test:e2e`. Las doce pruebas de navegador pasaron en Chromium. Los proveedores de IA se simulan.
 5. Para revisar el build manualmente usa `npm run preview`. No lo abras desde file://. Si Playwright espera al servidor sin arrancar, comprueba el puerto 4197 y el host. Vite llegó a escuchar en ::1 mientras la prueba consultaba 127.0.0.1. La configuración actual fija IPv4.
 
 ## Dónde intervenir
@@ -23,6 +23,10 @@ Actualizado el 13 de diciembre de 2026. La [app pública](https://auto-typst.per
 
 ## Fallos reproducidos y decisiones
 
+- Un dólar sin cerrar hacía que la barra de desplazamiento de la vista previa apareciera y desapareciera. El aviso alteraba el alto del contenido, y ResizeObserver cambiaba el ancho y la altura de la hoja en cada fotograma. Mantén #loading fuera de #paper, superpuesto a la vista, y reserva el espacio de la barra. La prueba usa Chromium con barras visibles a 1280 × 900 y compara 15 fotogramas.
+- La exportación fallaba en silencio con un documento inválido. Ambos botones usan `src/editor/pdf-export.js`. Los enlaces de descarga y apertura se conservan hasta cerrar el aviso o editar. El PDF anterior solo se genera a petición desde una copia en memoria de los últimos archivos válidos. La copia se pierde al recargar. El Map comparte los Uint8Array con el proyecto, por lo que hay que sustituirlos en cada edición y evitar mutarlos.
+- La cinta de `src/editor/insert.js` usa DejaVu Sans Mono local para código. Las tablas admiten hasta 50 filas y 12 columnas, con texto literal. Las imágenes se guardan en OPFS antes de insertar la referencia absoluta desde la raíz del proyecto. Deshacer quita la referencia y conserva el recurso para otras páginas. Los nombres repetidos reciben un sufijo numérico.
+- En la barra izquierda los estilos activos se basan en aria-pressed, que actualiza layout.js. Conserva la marca lateral y el contraste de los iconos también con el ratón encima y en móvil.
 - El botón de inyección desapareció de la aplicación. La prueba de Node conserva el bloque de código incorrecto para comprobar el diagnóstico del capítulo. La migración solo cambia la plantilla antigua exacta de main.typ a A4 y solo retira el error si el capítulo coincide con el de prueba completo. Para documentos modificados usa Archivo → Usar papel A4. Las configuraciones de página complejas se deben editar a mano.
 - Al pegar un capítulo largo, había cientos de escrituras pendientes. La vista mostraba cuatro páginas y al recargar quedaba una. Se agruparon las escrituras por ruta y se avisa al intentar salir con cambios pendientes. En móvil el navegador puede omitir el aviso. Sigue siendo importante esperar a Guardado local.
 - Crear un archivo y abrirlo en Monaco no lo incluye por sí solo en Typst. El diálogo añade la directiva al final de main.typ si está marcada la casilla de inclusión. Para un archivo existente usa el icono que aparece en su fila. Comprueba los capítulos anidados antes de incluirlos otra vez directamente.
