@@ -1,18 +1,11 @@
-# auto-typst
+# Auto Typst
 
-Prueba de humo de Typst Studio, fases 0 y 1. Usa Node 22.12+ o 24 y ejecuta
-`npm ci`, `npm test` y `npm run dev`. Para probar los archivos estáticos de
-`dist/`, ejecuta `npm run build` y después `npm run preview`.
+[Acceder a la aplicación](https://auto-typst.perkycaramel32.chatgpt.site/) · [Guía para retomar el proyecto](RETOMAR.md)
 
-Vite inserta un SVG inicial generado con la semilla al arrancar o construir.
-Reinicia Vite si modificas la semilla para actualizar esa imagen inicial.
-El navegador recompila desde memoria y sustituye la imagen. El tiempo de
-la interfaz mide la compilación y la inserción del SVG tras inicializar WASM.
+Editor de Typst en el navegador con Monaco, compilador WASM local, vista SVG, PDF, proyectos ZIP y corrector en tres idiomas. No hace falta una clave para editar o compilar.
 
-Pulsa **Inyectar error** para añadir `#{ \textbf{error} }` al capítulo.
-Typst acepta la barra invertida en texto normal y la rechaza en código.
-El primer diagnóstico apunta a la línea 3, columna 4. **Restaurar capítulo**
-recompila la semilla original.
+Usa Node 22.12+ o 24. Ejecuta `npm ci` y `npm run dev`. Para probar la versión estática ejecuta `npm run build` y `npm run preview`.
 
-Fuentes locales de [typst-assets v0.13.1](https://github.com/typst/typst-assets/tree/v0.13.1/files/fonts).
-Las licencias se incluyen en `src/fonts/NOTICE`.
+El proyecto se guarda en el navegador y pertenece al origen de la página. Exporta un ZIP antes de cambiar de dominio, perfil o dispositivo. El ZIP requiere `main.typ` en la raíz y al importarlo se reemplaza el proyecto actual.
+
+La IA es opcional. Al pulsar **Enviar y aplicar** se envían los archivos Typst al proveedor elegido. Si hay selección, se envía el fragmento con hasta 15 líneas a cada lado. La clave queda en localStorage sin cifrar hasta que se borre. Usa solo endpoints de confianza.
