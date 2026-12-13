@@ -15,7 +15,7 @@ export async function unpack(file) {
 export function pack(files) {
   const zip = new JSZip()
   for (const [path, bytes] of files) zip.file(path, bytes)
-  return zip.generateAsync({type:'blob'})
+  return zip.generateAsync({ type: 'blob' })
 }
 
 export function download(name, blob) {

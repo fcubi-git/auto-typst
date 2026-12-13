@@ -1,31 +1,126 @@
 <!doctype html>
 <html lang="es">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="icon" href="data:,">
-<title>Auto Typst</title>
-<script type="module" src="./src/main.js"></script>
-</head>
-<body>
-<header><strong>Auto Typst</strong>
-<button data-panel="tree">Archivos</button><button data-panel="workspace">Editor</button>
-<button data-panel="right" title="Ctrl + \">Vista previa</button><button data-panel="chat">IA</button>
-<span class="space"></span>
-<button id="load">Importar ZIP</button><input id="zip" type="file" accept=".zip" hidden>
-<button id="export">Exportar ZIP</button><button id="pdf" class="primary">Exportar PDF</button></header>
-<main>
-<section id="tree"><h2>Proyecto <button id="add" title="Crear archivo">＋</button></h2><nav id="files"></nav></section>
-<div class="split"></div>
-<section id="workspace"><nav id="tabs"></nav><div id="editor"></div>
-<h2>Problemas <button id="inject">Inyectar error</button> <span id="counts"></span></h2><div id="issues" role="status"></div></section>
-<div class="split"></div>
-<section id="right"><h2><button id="prev" aria-label="Anterior">‹</button><span id="page">SVG</span><button id="next" aria-label="Siguiente">›</button>
-<span class="space"></span><button id="minus">−</button><span id="scale">100%</span><button id="plus">+</button></h2>
-<div id="paper"><div id="preview"></div></div></section>
-<div class="split"></div>
-<section id="chat" hidden><h2>Asistente</h2></section>
-</main>
-<footer><span id="saved">Iniciando…</span><output></output><span id="version"></span>
-<span class="space"></span><span id="position"></span><label>Ortografía <select id="lang"><option>Off</option><option>ES-ES</option><option>EN-GB</option><option>CA-ES</option></select></label><span id="byok">IA desactivada</span></footer>
-</body></html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="data:," />
+    <title>Auto Typst</title>
+    <script type="module" src="./src/main.js"></script>
+  </head>
+  <body>
+    <header>
+      <strong>Auto Typst</strong> <button data-panel="tree">Archivos</button
+      ><button data-panel="workspace">Editor</button>
+      <button data-panel="right" title="Ctrl + \">Vista previa</button
+      ><button data-panel="chat">IA</button>
+      <span class="space"></span>
+      <button id="load">Importar ZIP</button
+      ><input id="zip" type="file" accept=".zip" hidden />
+      <button id="export">Exportar ZIP</button
+      ><button id="pdf" class="primary">Exportar PDF</button>
+    </header>
+    <main>
+      <section id="tree">
+        <h2>Proyecto <button id="add" title="Crear archivo">＋</button></h2>
+        <nav id="files"></nav>
+      </section>
+      <div class="split"></div>
+      <section id="workspace">
+        <nav id="tabs"></nav>
+        <div id="editor"></div>
+        <h2>
+          Problemas <button id="inject">Inyectar error</button>
+          <span id="counts"></span>
+        </h2>
+        <div id="issues" role="status"></div>
+      </section>
+      <div class="split"></div>
+      <section id="right">
+        <h2>
+          <button id="prev" aria-label="Anterior">‹</button
+          ><span id="page">SVG</span
+          ><button id="next" aria-label="Siguiente">›</button>
+          <span class="space"></span><button id="minus">−</button
+          ><span id="scale">100%</span><button id="plus">+</button>
+        </h2>
+        <div id="paper"><div id="preview"></div></div>
+      </section>
+      <div class="split"></div>
+      <section id="chat" hidden>
+        <h2>Asistente de edición</h2>
+        <details id="settings" open>
+          <summary>Conexión y clave</summary>
+          <form id="settings-form">
+            <fieldset id="controls">
+              <label
+                >Proveedor<select name="provider" id="provider">
+                  <option value="gemini">Gemini</option>
+                  <option value="openai">Compatible con OpenAI</option>
+                </select></label
+              >
+              <label id="address" hidden
+                >URL completa<input
+                  id="url"
+                  name="url"
+                  value="https://api.openai.com/v1/chat/completions"
+              /></label>
+              <label
+                >Modelo<input
+                  id="model"
+                  name="model"
+                  value="gemini-2.5-flash"
+                  required
+              /></label>
+              <label
+                >Clave API<input
+                  type="password"
+                  name="key"
+                  id="key"
+                  required
+                  autocomplete="off"
+              /></label>
+              <small
+                >La clave se guarda sin cifrar en este navegador. Usa un
+                dispositivo de confianza.</small
+              >
+              <button class="primary">Guardar</button
+              ><button type="button" id="forget">Borrar clave</button>
+            </fieldset>
+          </form>
+        </details>
+        <form id="ask">
+          <p id="target"></p>
+          <p>
+            Al enviar se comparten todos los .typ o la selección con hasta 15
+            líneas a cada lado. Se aplican cambios válidos automáticamente.
+            Hasta 3 reintentos con posible coste.
+          </p>
+          <div id="selection-badge" hidden></div>
+          <textarea
+            id="prompt"
+            placeholder="Describe el cambio…"
+            rows="5"
+            disabled
+            required
+          ></textarea>
+          <button id="send" class="primary" disabled>Enviar y aplicar</button>
+          <p id="reply" role="status"></p>
+        </form>
+      </section>
+    </main>
+    <footer>
+      <span id="saved">Iniciando…</span><output></output
+      ><span id="version"></span> <span class="space"></span
+      ><span id="position"></span
+      ><label
+        >Ortografía
+        <select id="lang">
+          <option>Off</option>
+          <option>ES-ES</option>
+          <option>EN-GB</option>
+          <option>CA-ES</option>
+        </select></label
+      ><span id="byok">IA desactivada</span>
+    </footer>
+  </body>
+</html>
