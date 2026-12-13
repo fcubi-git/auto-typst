@@ -7,6 +7,11 @@ import {
   Settings,
   Undo2,
   Redo2,
+  Code,
+  SquareCode,
+  ImagePlus,
+  Image as ImageIcon,
+  Table2,
   Bold,
   Italic,
   AlignLeft,
@@ -36,6 +41,11 @@ import {
 } from 'lucide'
 
 const icons = {
+  Code,
+  SquareCode,
+  ImagePlus,
+  ImageIcon,
+  Table2,
   Files,
   SquarePen,
   Eye,

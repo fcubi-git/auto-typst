@@ -1,5 +1,6 @@
+import { setupInsert } from './insert.js'
 const $ = (id) => document.getElementById(id)
-export function toolbar(ui) {
+export function toolbar(ui, project) {
   const { editor } = ui
   function edit(range, text, selection) {
     if ($('workspace').hidden) ui.open(ui.active)
@@ -21,6 +22,7 @@ export function toolbar(ui) {
     editor.focus()
     sync()
   }
+  setupInsert(ui, project, edit)
   function wrap(mark) {
     const model = editor.getModel()
     const range = editor.getSelection()

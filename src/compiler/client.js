@@ -4,6 +4,7 @@ import regular from '../fonts/LibertinusSerif-Regular.otf?url'
 import bold from '../fonts/LibertinusSerif-Bold.otf?url'
 import italic from '../fonts/LibertinusSerif-Italic.otf?url'
 import boldItalic from '../fonts/LibertinusSerif-BoldItalic.otf?url'
+import mono from '../fonts/DejaVuSansMono.ttf?url'
 import math from '../fonts/NewCMMath-Book.otf?url'
 
 export function startCompiler(report) {
@@ -14,7 +15,7 @@ export function startCompiler(report) {
   const assets = {
     compilerWasm: url(compilerWasm),
     rendererWasm: url(rendererWasm),
-    fonts: [regular, bold, italic, boldItalic, math].map(url),
+    fonts: [regular, bold, italic, boldItalic, mono, math].map(url),
   }
   const pending = new Map()
   let serial = 0,

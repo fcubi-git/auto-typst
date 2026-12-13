@@ -84,6 +84,13 @@ export async function openProject(seed, onEmpty) {
       return dirty.size > 0
     },
     replace: (next) => queue(() => replace(next)),
+    create(path, data) {
+      return queue(async () => {
+        if (files.has(path)) throw Error('Ya existe ' + path)
+        await write(dir, path, data)
+        files.set(path, data)
+      })
+    },
     save(path, data) {
       validatePath(path)
       files.set(path, data)

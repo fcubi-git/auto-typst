@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { createLocalEngine } from './seed-engine.js'
 import { seed } from './src/seed.js'
+import { imagePath, tableSource } from './src/editor/insert.js'
 
 test('compilación multiarchivo y error en el capítulo', async () => {
   const compile = await createLocalEngine()
@@ -94,4 +95,24 @@ test('el PDF incorpora las fuentes de la cinta de formato', async () => {
       name,
     )
   }
+})
+
+test('las imágenes conservan el original si se repite el nombre', () => {
+  const files = new Map()
+  for (const suffix of ['', '-2', '-3']) {
+    const path = imagePath(files, 'Gráfico uno.PNG')
+    assert.equal(path, 'imagenes/Gráfico-uno' + suffix + '.png')
+    files.set(path, new Uint8Array())
+  }
+})
+
+test('la tabla trata el contenido de cada celda como texto', async () => {
+  const compile = await createLocalEngine()
+  const table = tableSource(
+    [['Precio $'], ['#panic("error")'], ['[x] _ * ` @ref']],
+    true,
+  )
+  const { svg, diagnostics } = await compile(new Map([['main.typ', table]]))
+  assert.deepEqual(diagnostics, [])
+  assert.ok(svg.includes('Precio'))
 })

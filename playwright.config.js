@@ -7,7 +7,10 @@ export default defineConfig({
   expect: { timeout: 15000 },
   use: {
     baseURL: 'http://127.0.0.1:4197',
-    launchOptions: { executablePath: process.env.CHROMIUM_PATH },
+    launchOptions: {
+      executablePath: process.env.CHROMIUM_PATH,
+      ignoreDefaultArgs: ['--hide-scrollbars'],
+    },
   },
   webServer: {
     command: 'npm run preview -- --host 127.0.0.1 --port 4197 --strictPort',

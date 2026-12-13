@@ -266,3 +266,142 @@ test('la antigua prueba se abre en A4 sin el error artificial', async ({
   await expect(page.locator('#issues')).toHaveText('Sin problemas')
   await expect(page.locator('#inject')).toHaveCount(0)
 })
+
+async function endOfFile(page) {
+  await page.locator('.view-lines').first().click()
+  await page.keyboard.press('Control+End')
+}
+
+async function checkPdf(page, control, name) {
+  const [file] = await Promise.all([
+    page.waitForEvent('download'),
+    page.click(control),
+  ])
+  expect(file.suggestedFilename()).toBe(name)
+  const data = await readFile(await file.path())
+  expect(data.subarray(0, 5).toString()).toBe('%PDF-')
+  expect(data.subarray(-20).toString()).toContain('%%EOF')
+}
+
+test('un dólar sin cerrar mantiene la hoja estable y permite exportar la última versión válida', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 900 })
+  await endOfFile(page)
+  await page.keyboard.insertText('$')
+  await expect(page.locator('#loading')).toContainText('Última versión válida')
+  await expect(page.locator('#issues .error').first()).toBeVisible()
+  const frames = await page.evaluate(async () => {
+    const samples = []
+    for (let i = 0; i < 15; i++) {
+      await new Promise(requestAnimationFrame)
+      const sheet = document.querySelector('.sheet').getBoundingClientRect()
+      const banner = document.querySelector('#loading').getBoundingClientRect()
+      samples.push(
+        [sheet.width, sheet.top, banner.top, banner.height].join(','),
+      )
+    }
+    return [...new Set(samples)]
+  })
+  expect(frames).toHaveLength(1)
+  await page.click('#download')
+  await expect(page.locator('#pdf-message')).toContainText('main.typ · línea')
+  await checkPdf(page, '#pdf-previous', 'main-ultima-valida.pdf')
+  await page.click('#undo')
+  await expect(page.locator('#loading')).toBeHidden()
+  await expect(page.locator('#issues .error')).toHaveCount(0)
+  await checkPdf(page, '#download', 'main.pdf')
+  await expect(page.locator('#pdf-open')).toHaveAttribute('href', /^blob:/)
+  await checkPdf(page, '#pdf-link', 'main.pdf')
+})
+
+test('código en línea, bloque y tabla con texto literal', async ({ page }) => {
+  await endOfFile(page)
+  await page.keyboard.insertText(' ')
+  await page.click('#inline-code')
+  await page.keyboard.insertText('valor')
+  await page.keyboard.press('Control+End')
+  await page.click('#code-block')
+  await page.keyboard.insertText('const n = 2')
+  await page.keyboard.press('Control+End')
+  await page.click('#insert-table')
+  await page.fill('#rows', '2')
+  await page.fill('#cols', '2')
+  const cells = page.locator('#cells input')
+  await expect(cells).toHaveCount(4)
+  await cells.first().fill('Precio $')
+  await cells.last().fill('#x')
+  await page.click('#table-form .primary')
+  const zip = await JSZip.loadAsync(await download(page, 'export'))
+  const source = await zip.file('main.typ').async('string')
+  expect(source).toContain('`valor`')
+  expect(source).toContain('```\nconst n = 2\n```')
+  expect(source).toContain('table.header([*Precio \\$*]')
+  expect(source).toContain('[\\#x]')
+  const pdf = await download(page, 'pdf')
+  expect(pdf.includes('DejaVuSansMono')).toBe(true)
+  await page.click('#undo')
+  const changed = await JSZip.loadAsync(await download(page, 'export'))
+  expect(await changed.file('main.typ').async('string')).not.toContain(
+    '#table(',
+  )
+})
+
+test('inserta una imagen desde un capítulo, la conserva y permite reutilizarla', async ({
+  page,
+}) => {
+  await page.click('#files button:text("tema1.typ")')
+  await endOfFile(page)
+  await page.click('#insert-image')
+  const buffer = Buffer.from(
+    '<svg xmlns="http://www.w3.org/2000/svg" width="100" height="70"><rect width="100" height="70" fill="green"/></svg>',
+  )
+  await page.setInputFiles('#image-file', {
+    name: 'figura.svg',
+    mimeType: 'image/svg+xml',
+    buffer,
+  })
+  await page.fill('#image-width', '35')
+  await page.click('#image-submit')
+  const images = page.locator('.sheet image.typst-image')
+  await expect(images).toHaveCount(1)
+  await expect(page.locator('#saved')).toHaveText('Guardado local')
+  await page.reload()
+  await expect(images).toHaveCount(1)
+  const zip = await JSZip.loadAsync(await download(page, 'export'))
+  expect(await zip.file('imagenes/figura.svg').async('nodebuffer')).toEqual(
+    buffer,
+  )
+  expect(await zip.file('capitulos/tema1.typ').async('string')).toContain(
+    '#image("/imagenes/figura.svg", width: 35%)',
+  )
+  await endOfFile(page)
+  await page.click('#files [data-path="imagenes/figura.svg"]')
+  await page.click('#image-submit')
+  await expect(images).toHaveCount(2)
+  await page.click('#undo')
+  await expect(images).toHaveCount(1)
+  await checkPdf(page, '#download', 'main.pdf')
+})
+
+test('los paneles abiertos tienen iconos blancos y una barra lateral incluso al pasar el ratón', async ({
+  page,
+}) => {
+  const button = page.locator('[data-panel=tree]')
+  const mark = () =>
+    button.evaluate((el) => getComputedStyle(el, '::before').content)
+  await button.hover()
+  await expect(button).toHaveAttribute('aria-pressed', 'true')
+  await expect(button).toHaveCSS('color', 'rgb(255, 255, 255)')
+  expect(await mark()).not.toBe('none')
+  await button.click()
+  await expect(button).toHaveAttribute('aria-pressed', 'false')
+  await expect(button).not.toHaveCSS('color', 'rgb(255, 255, 255)')
+  expect(await mark()).toBe('none')
+  await page.setViewportSize({ width: 390, height: 810 })
+  await page.click('[data-panel=right]')
+  await expect(page.locator('aside [aria-pressed=true]')).toHaveAttribute(
+    'data-panel',
+    'right',
+  )
+})

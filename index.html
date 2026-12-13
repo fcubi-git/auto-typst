@@ -68,6 +68,27 @@
         ></button>
         <em></em>
         <button
+          id="inline-code"
+          title="Código en línea"
+          data-icon="Code"
+        ></button>
+        <button
+          id="code-block"
+          title="Bloque de código"
+          data-icon="SquareCode"
+        ></button>
+        <button
+          id="insert-image"
+          title="Insertar imagen"
+          data-icon="ImagePlus"
+        ></button>
+        <button
+          id="insert-table"
+          title="Insertar tabla"
+          data-icon="Table2"
+        ></button>
+        <em></em>
+        <button
           id="break"
           data-icon="SeparatorHorizontal"
           title="Insertar salto de página"
@@ -153,14 +174,19 @@
             <option>200%</option>
           </select>
           <button id="plus" data-icon="Plus" title="Acercar"></button>
-          <button id="download" data-icon="Download" title="Descargar PDF">
+          <button
+            id="download"
+            aria-label="Descargar PDF"
+            data-icon="Download"
+            title="Descargar PDF"
+          >
             PDF
           </button>
         </h2>
         <div id="paper">
           <div id="preview"></div>
-          <p id="loading">Preparando el documento…</p>
         </div>
+        <p id="loading" role="status">Preparando el documento…</p>
       </section>
       <div class="split"></div>
       <section id="chat" hidden>
@@ -198,6 +224,15 @@
         </form>
       </section>
     </main>
+    <div id="pdf-notice" hidden>
+      <button id="pdf-close" data-icon="X" title="Cerrar aviso"></button>
+      <strong id="pdf-message" role="status"></strong>
+      <a id="pdf-link" download hidden>Descargar PDF</a>
+      <a id="pdf-open" target="_blank" rel="noopener" hidden>Abrir PDF</a>
+      <button id="pdf-previous" class="primary" hidden>
+        Descargar última versión válida
+      </button>
+    </div>
     <footer>
       <span class="saved"
         ><i data-icon="CheckCheck"></i
@@ -217,6 +252,91 @@
       </label>
       <button class="settings" id="byok">IA desactivada</button>
     </footer>
+    <dialog id="image-dialog">
+      <form id="image-form">
+        <h2>
+          Insertar imagen<button
+            data-close
+            type="button"
+            title="Cerrar"
+            data-icon="X"
+          ></button>
+        </h2>
+        <label id="upload-label"
+          >Subir al proyecto
+          <input
+            type="file"
+            id="image-file"
+            accept=".png,.jpg,.jpeg,.svg"
+            required
+          />
+        </label>
+        <img id="image-preview" hidden alt="Vista previa de la imagen" />
+        <small id="image-path"></small>
+        <label
+          >Ancho de la imagen (% del texto)
+          <input
+            id="image-width"
+            type="number"
+            min="1"
+            max="100"
+            value="65"
+            required
+          />
+        </label>
+        <div class="error" id="image-error" role="alert"></div>
+        <div class="actions">
+          <button type="button" data-close>Cancelar</button>
+          <button class="primary" id="image-submit" disabled>
+            Insertar imagen
+          </button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="table-dialog">
+      <form id="table-form">
+        <h2>
+          Insertar tabla<button
+            data-close
+            type="button"
+            title="Cerrar"
+            data-icon="X"
+          ></button>
+        </h2>
+        <div class="table-options">
+          <label
+            >Filas<input
+              id="rows"
+              type="number"
+              min="1"
+              max="50"
+              value="3"
+              required
+          /></label>
+          <label
+            >Columnas<input
+              id="cols"
+              type="number"
+              min="1"
+              max="12"
+              value="3"
+              required
+          /></label>
+        </div>
+        <label
+          ><input id="header-row" type="checkbox" checked /> Usar la primera
+          fila como encabezado</label
+        >
+        <div id="cells"></div>
+        <small
+          >Escribe el contenido ahora o completa las celdas en el editor.</small
+        >
+        <div class="actions">
+          <button type="button" data-close>Cancelar</button>
+          <button class="primary">Insertar tabla</button>
+        </div>
+      </form>
+    </dialog>
     <dialog id="create">
       <form id="create-form">
         <h2>

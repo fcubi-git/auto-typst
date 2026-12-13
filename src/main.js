@@ -2,6 +2,7 @@ import './styles.css'
 import './editor/icons.js'
 import { layout } from './editor/layout.js'
 import { toolbar } from './editor/toolbar.js'
+import { setupPdf } from './editor/pdf-export.js'
 import { preview } from './editor/preview.js'
 import { chat } from './ai/chat.js'
 import { startCompiler } from './compiler/client.js'
@@ -37,30 +38,34 @@ window.addEventListener('beforeunload', (event) => {
   }
 })
 let project,
+  pdfExport,
   ui,
   timer,
   revision = 0,
   renderId = 0
 
-async function render(mode = 'svg') {
-  const id = mode === 'pdf' ? null : ++renderId
-  if (mode === 'svg' && $('#right').hidden) mode = 'check'
+async function render() {
+  const id = ++renderId
+  const mode = $('#right').hidden ? 'check' : 'svg'
   const start = performance.now()
   const version = revision
-  const { svg, diagnostics, pdf } = await compile(project.files, mode)
-  if (pdf) download('main.pdf', new Blob([pdf], { type: 'application/pdf' }))
-  if (version !== revision || (id && id !== renderId)) return
+  const snapshot = new Map(project.files)
+  const { svg, ok, diagnostics } = await compile(snapshot, mode)
+  if (version !== revision || id !== renderId) return
   ui.mark(diagnostics)
   const failed = diagnostics.some((d) => d.severity === 'error')
+  if (!failed && (ok || svg)) pdfExport.remember(snapshot)
   $('output').textContent = failed
     ? 'Error de compilación'
     : Math.round(performance.now() - start) + ' ms'
   if (mode === 'svg' && !$('#right').hidden) {
     if (svg) preview(svg)
     else {
-      $('#loading').textContent = $('#preview').childElementCount
+      const message = $('#preview').childElementCount
         ? 'Última versión válida. Revisa los errores.'
         : 'Revisa los errores de compilación.'
+      if ($('#loading').textContent !== message)
+        $('#loading').textContent = message
       $('#loading').hidden = false
     }
   }
@@ -133,7 +138,7 @@ function files() {
   $('#export').onclick = run(async () =>
     download('proyecto.zip', await pack(project.files)),
   )
-  $('#download').onclick = $('#pdf').onclick = run(() => render('pdf'))
+  pdfExport = setupPdf(project, compile, ui, () => revision)
   $('#load').onclick = () => $('#zip').click()
   async function replace(next) {
     if (!next.has('main.typ')) throw Error('Falta main.typ en la raíz')
@@ -188,7 +193,7 @@ function files() {
       )
         throw Error('La ruta coincide con un archivo o carpeta existente')
       revision++
-      await project.save(path, encode(''))
+      await project.create(path, encode(''))
       ui.tree()
       if ($('#link').checked) include(path)
       ui.open(path)
@@ -243,7 +248,7 @@ async function start() {
   }
   const { setup } = await editorModule
   ui = setup(project, change, report, include)
-  toolbar(ui)
+  toolbar(ui, project)
   layout(() => render().catch(report))
   files()
   chat(ui, project, compile, () => revision)
@@ -253,6 +258,7 @@ async function start() {
   await render()
 }
 function change(path, text) {
+  pdfExport.onChange()
   const version = ++revision
   $('#saved').textContent = 'Guardando…'
   project

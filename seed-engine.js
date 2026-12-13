@@ -11,11 +11,12 @@ export function createLocalEngine() {
       new URL(import.meta.resolve('@myriaddreamin/typst-ts-renderer/wasm')),
     ),
     fonts: [
-      'LibertinusSerif-Regular',
-      'LibertinusSerif-Bold',
-      'LibertinusSerif-Italic',
-      'LibertinusSerif-BoldItalic',
-      'NewCMMath-Book',
-    ].map((name) => new Uint8Array(readFileSync('src/fonts/' + name + '.otf'))),
+      'LibertinusSerif-Regular.otf',
+      'LibertinusSerif-Bold.otf',
+      'LibertinusSerif-Italic.otf',
+      'LibertinusSerif-BoldItalic.otf',
+      'NewCMMath-Book.otf',
+      'DejaVuSansMono.ttf',
+    ].map((name) => new Uint8Array(readFileSync('src/fonts/' + name))),
   })
 }

@@ -1,6 +1,7 @@
 import * as monaco from 'monaco-editor/editor/editor.api.js'
 import EditorWorker from 'monaco-editor/editor/editor.worker.js?worker'
 import { decode } from '../fs/opfs-manager.js'
+import { isImage } from './insert.js'
 import { icon } from './icons.js'
 import { words } from '../spellcheck/tokenize.js'
 
@@ -229,12 +230,18 @@ export function setup(project, change, report, include) {
       }
       const item = document.createElement('button')
       item.dataset.path = path
-      item.append(icon('FileText'), name)
+      item.classList.toggle('active', path === active)
+      item.append(icon(isImage(path) ? 'ImageIcon' : 'FileText'), name)
       item.title = path
       const row = document.createElement('div')
       row.className = 'row'
       row.append(item)
       parent.append(row)
+      if (isImage(path)) {
+        item.title = 'Insertar ' + path
+        item.onclick = () => ui.insertImage(path)
+        continue
+      }
       if (!path.endsWith('.typ')) {
         item.disabled = true
         continue
@@ -269,7 +276,7 @@ export function setup(project, change, report, include) {
   }
   tree()
   open('main.typ')
-  return {
+  const ui = {
     editor,
     models,
     mark,
@@ -279,4 +286,5 @@ export function setup(project, change, report, include) {
       return active
     },
   }
+  return ui
 }

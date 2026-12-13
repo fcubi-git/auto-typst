@@ -5,10 +5,10 @@
     Arial,
     sans-serif;
   color: #283731;
-  --green: #10784d;
+  --green: #096844;
   --tint: #e5f5ec;
-  --line: #dde5e1;
-  --muted: #61706c;
+  --line: #c8d4ce;
+  --muted: #485e55;
   --soft: #f7faf9;
 }
 * {
@@ -205,23 +205,51 @@ aside {
   align-items: center;
   gap: 9px;
   padding: 10px 0;
-  background: var(--soft);
+  background: #edf3f0;
   border-right: 1px solid var(--line);
 }
 aside button {
+  position: relative;
+  background: white;
+  border: 1px solid #aebfb7;
   height: 36px;
   width: 36px;
-  color: var(--muted);
-  border-radius: 8px;
+  color: #2e463c;
+  border-radius: 7px;
 }
 aside button svg {
   height: 20px;
   width: 20px;
 }
-aside [aria-pressed='true'],
-#files .active {
-  color: var(--green);
-  background: var(--tint);
+aside button:not(:disabled):hover {
+  background: #d3ebdf;
+  border-color: var(--green);
+}
+aside button[aria-pressed='true']:not(:disabled) {
+  color: white;
+  background: #07593c;
+  border-color: #07593c;
+}
+aside button[aria-pressed='true']:hover:not(:disabled) {
+  background: #043d29;
+}
+aside button[aria-pressed='true']::before {
+  content: '';
+  position: absolute;
+  left: -7px;
+  height: 24px;
+  border-left: 4px solid #07593c;
+  border-radius: 2px;
+}
+aside button:focus-visible {
+  outline: 2px solid #174ea6;
+  outline-offset: 1px;
+}
+#files button.active {
+  color: #06472f;
+  background: #c9ebda;
+  font-weight: 600;
+  box-shadow: inset 3px 0 var(--green);
 }
 aside .settings {
   margin-top: auto;
@@ -297,7 +325,7 @@ h2 button:last-child,
 }
 #files svg {
   flex-shrink: 0;
-  color: #7e9088;
+  color: #526b60;
 }
 #files .active svg {
   color: inherit;
@@ -331,7 +359,7 @@ h2 button:last-child,
 #tabs .active {
   background: white;
   color: var(--green);
-  box-shadow: inset 0 2px var(--green);
+  box-shadow: inset 0 3px var(--green);
   font-weight: 600;
 }
 #editor {
@@ -380,6 +408,7 @@ h2 button:last-child,
   color: #945000;
 }
 #right {
+  position: relative;
   display: grid;
   grid-template-rows: 43px minmax(0, 1fr);
 }
@@ -394,11 +423,17 @@ h2 button:last-child,
   font-variant-numeric: tabular-nums;
 }
 #download {
-  color: var(--green);
+  background: var(--green);
+  color: white;
+  padding: 6px 9px;
   font-weight: bold;
   font-size: 12px;
 }
+#download:hover {
+  background: #06472f;
+}
 #paper {
+  scrollbar-gutter: stable;
   overflow: auto;
   background: #edf1ef;
   padding: 20px;
@@ -430,6 +465,11 @@ h2 button:last-child,
   stroke: var(--glyph_stroke);
 }
 #loading {
+  position: absolute;
+  top: 55px;
+  inset-inline: 12px;
+  pointer-events: none;
+  margin: 0;
   text-align: center;
   color: var(--muted);
 }
@@ -561,7 +601,7 @@ dialog button + button {
   gap: 6px;
   padding: 6px;
 }
-@media (max-width: 1020px) {
+@media (max-width: 1190px) {
   #break,
   #syntax {
     font-size: 0;
@@ -576,6 +616,15 @@ dialog button + button {
     grid-template:
       'head head' 89px 'rail body' minmax(0, 1fr)
       'foot foot' 34px / 42px minmax(0, 1fr);
+  }
+  aside button {
+    width: 32px;
+    height: 34px;
+    padding: 4px;
+  }
+  aside button[aria-pressed='true']::before {
+    left: -5px;
+    border-width: 3px;
   }
   header {
     display: grid;
@@ -631,9 +680,10 @@ dialog button + button {
     gap: 0;
   }
 }
-#paper:has(.sheet) #loading {
-  position: sticky;
-  bottom: 0;
+#paper:has(.sheet) + #loading {
+  top: auto;
+  bottom: 12px;
+  border-radius: 6px;
   background: #fff2d6;
   color: #805200;
   padding: 6px;
@@ -663,4 +713,87 @@ dialog button + button {
   #files .include {
     opacity: 1;
   }
+}
+#pdf-notice {
+  position: fixed;
+  right: 16px;
+  bottom: 46px;
+  z-index: 25;
+  width: min(360px, calc(100vw - 32px));
+  background: white;
+  padding: 12px 14px;
+  box-shadow: 0 6px 22px #19342625;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+#pdf-close {
+  float: right;
+}
+#pdf-message {
+  display: block;
+  font-weight: 500;
+  min-height: 26px;
+}
+#pdf-notice a {
+  color: var(--green);
+  font-weight: 600;
+  margin-right: 8px;
+}
+#pdf-previous {
+  margin-top: 8px;
+  white-space: normal;
+}
+#image-preview {
+  display: block;
+  width: 100%;
+  height: 160px;
+  object-fit: contain;
+  background: var(--soft);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  margin-bottom: 8px;
+}
+#image-path {
+  overflow-wrap: anywhere;
+}
+#image-file::file-selector-button {
+  background: var(--tint);
+  border: none;
+  color: var(--green);
+  padding: 6px;
+  cursor: pointer;
+  border-radius: 4px;
+}
+#table-dialog {
+  width: min(540px, 95vw);
+}
+.table-options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+#cells {
+  display: grid;
+  gap: 1px;
+  max-height: 36vh;
+  overflow: auto;
+  background: var(--line);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  margin: 12px 0;
+}
+#cells input {
+  margin: 0;
+  border: none;
+  border-radius: 0;
+  min-width: 0;
+}
+#cells input:focus {
+  outline-offset: -2px;
+}
+#cells .heading-cell {
+  background: var(--soft);
+  font-weight: bold;
 }
