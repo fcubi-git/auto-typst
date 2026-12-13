@@ -27,7 +27,7 @@ export async function createEngine({ compilerWasm, rendererWasm, fonts }) {
     renderer.init({ getModule: () => ({ module_or_path: rendererWasm }) }),
   ])
 
-  return async function compile(files) {
+  return async function compile(files, mode = 'svg') {
     await compiler.reset()
     memory.reset()
     const encoder = new TextEncoder()
@@ -36,8 +36,10 @@ export async function createEngine({ compilerWasm, rendererWasm, fonts }) {
       memory.insertFile('/@memory/' + path, bytes, new Date())
     }
     const { result, diagnostics = [] } = await compiler.compile({
-      root: '/@memory', mainFilePath: '/@memory/main.typ', diagnostics: 'full',
+      format: mode === 'pdf' ? 1 : 0, root: '/@memory', mainFilePath: '/@memory/main.typ', diagnostics: 'full',
     })
+    if (mode === 'pdf') return { pdf: result, diagnostics: diagnostics.map(normalize) }
+    if (mode === 'check') return { diagnostics: diagnostics.map(normalize) }
     const svg = result ? await renderer.renderSvg({ artifactContent: result }) : null
     return { svg, diagnostics: diagnostics.map(normalize) }
   }

@@ -8,12 +8,12 @@
 </head>
 <body>
   <header><strong>Typst Studio</strong><span>Compilación local</span>
-    <button disabled>Inyectar error</button>
+    <button id="load">Importar ZIP</button><input id="zip" type="file" accept=".zip" hidden><button id="export">Exportar ZIP</button><button id="pdf">Exportar PDF</button>
   </header>
   <main>
     <section><h2>Archivos en memoria</h2><div id="files"></div></section>
     <section id="right"><h2>Vista previa SVG <output>Iniciando…</output></h2>
-      <div id="preview"><!-- seed-preview --></div></section>
+      <div id="preview"></div></section>
   </main>
   <footer><h2>Problemas</h2><div id="issues" role="status"></div></footer>
 </body>
