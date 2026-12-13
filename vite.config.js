@@ -4,6 +4,7 @@ export default defineConfig({
   assetsInclude: ['**/*.wasm'],
   worker: { format: 'es' },
   optimizeDeps: {
+    include: ['nspell', 'jszip'],
     exclude: [
       '@myriaddreamin/typst.ts',
       '@myriaddreamin/typst-ts-web-compiler',

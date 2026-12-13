@@ -1,28 +1,32 @@
-* { box-sizing: border-box }
-body { margin: 0; color: #172f38; font: 15px system-ui; display: grid; min-height: 100dvh; grid-template-rows: auto 1fr auto }
-header, h2 { display: flex; align-items: center; gap: 20px; padding: 16px 5% }
-header { background: #102e37; color: white; padding-inline: 3% }
-strong { font: bold 24px Georgia, serif }
-span { color: #9cdbcc }
-button { margin-left: auto; background: #b7f4da; border: 0; border-radius: 6px; padding: 11px 17px; font-weight: bold; cursor: pointer }
-button:hover { background: white }
-main { display: grid; grid-template-columns: 46% 54% }
-section { min-width: 0 }
-h2 { margin: 0; font-size: 13px; border-bottom: 1px solid #d6e0e1; background: #f7faf9 }
-output { margin-left: auto; color: #147161 }
-#files { padding: 0 5% }
-h3 { font: bold 15px monospace; color: #12675e; margin-top: 30px }
-pre, #issues { white-space: pre-wrap; overflow-wrap: anywhere; font: 14px/1.8 monospace }
-pre { padding: 16px; background: #f3f7f7; border-left: 3px solid #67bfad }
-#right { background: #e3ebec; border-left: 1px solid #d6e0e1 }
-#preview { margin: 24px auto; width: min(88%, 50vh) }
-svg { display: block; width: 100%; height: auto; background: white; box-shadow: 0 4px 15px #132f391a }
-footer { border-top: 1px solid #d6e0e1 }
-footer h2, #issues { padding: 12px 3% }
-#issues { min-height: 72px; max-height: 24vh; overflow: auto; color: #146858 }
-#issues.error { color: #ad3131 }
-@media (max-width: 760px) {
-  main { display: block }
-  span { display: none }
-  #right { padding-bottom: 1px }
-}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+:root{font:14px system-ui;color:#203b40;--line:#dce5e5;--mint:#cff3e9;--ink:#11353d}
+body{margin:0;height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+header,footer,h2,#tabs{display:flex;align-items:center;gap:6px;padding:8px 12px}
+header,footer{background:var(--ink);color:white;flex-wrap:wrap}
+footer{font-size:12px;gap:14px}
+strong{font:bold 23px Georgia;margin-right:22px}
+.space{flex:1}
+button,select{cursor:pointer;background:transparent;color:inherit;border:0;border-radius:5px;padding:7px 10px;font:inherit}
+button:hover,button[aria-pressed=true],select{background:#789e9e38}
+option{color:var(--ink)}
+button:disabled{opacity:.55;cursor:default}
+.primary,.active{background:var(--mint);color:var(--ink)}
+main{display:grid;grid-template-rows:minmax(0,1fr);grid-template-columns:16fr 5px 42fr 5px 42fr 0 0;overflow:auto}
+section{min-width:0;min-height:0;overflow:auto;background:#f7fafa}
+.split{cursor:col-resize;background:var(--line);touch-action:none}
+.split:hover{background:#33ae9a}
+h2,#tabs{margin:0;font-size:13px;font-weight:600;height:46px;border-bottom:1px solid var(--line);white-space:nowrap;overflow:auto}
+#add,#counts{margin-left:auto}
+#workspace{display:grid;grid-template-rows:46px minmax(0,1fr) 46px 20%;background:white}
+#editor{min-height:0;overflow:hidden}
+#files,#issues{padding:8px;overflow:auto}
+#files button,#issues button{display:block;width:100%;text-align:left;overflow-wrap:anywhere}
+details{margin-left:10px}
+summary{padding:8px 0;cursor:pointer;font-weight:600}
+#issues{font:12px/1.5 monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.error{color:#b52438}.info{color:#1461bd}.warning{color:#945000}
+#right{display:grid;grid-template-rows:46px minmax(0,1fr)}
+#paper{overflow:auto;background:#e6eded;padding:20px}
+#preview svg{display:block;width:100%;height:auto;background:white;box-shadow:0 3px 14px #16394322}
+@media(max-width:750px){header,footer{gap:3px;padding:4px;font-size:12px}button{padding:6px}strong{font-size:18px}}
