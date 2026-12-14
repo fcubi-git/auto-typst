@@ -10,7 +10,7 @@ La cinta modifica la sintaxis Typst del texto seleccionado o de las líneas acti
 
 El selector inferior permite elegir español, inglés o valenciano. Es independiente del diccionario. Cambiar de idioma recarga la aplicación y conserva los archivos. **Archivo → Nuevo proyecto** permite crear un **Proyecto en blanco** con numeración de páginas y una guía de fuentes o elegir **Plantilla**. Hay seis opciones en el idioma de la interfaz.
 
-En **Examen**, selecciona un PNG o JPG en **Cabecera del examen** antes de pulsar la miniatura para usarlo en todas las páginas. El proyecto conserva la imagen en `imagenes/`. Las cuatro preguntas suman diez puntos y la numeración se ajusta al número de hojas. Para añadir un ejercicio utiliza `#question(5, 2)[Enunciado]` y ajusta la puntuación.
+La plantilla **Examen** muestra la cabecera original del IES El Vinalopó únicamente en la primera página. El proyecto conserva la imagen en `imagenes/`. Las cuatro preguntas suman diez puntos y la numeración se ajusta al número de hojas. Para añadir un ejercicio utiliza `#question(5, 2)[Enunciado]` y ajusta la puntuación.
 
 En **Piano a dos manos**, el fragmento del *Himno a la alegría* está en A4 horizontal. En `main.typ`, edita la melodía en `right` y los acordes en `left`. El archivo `piano.typ` genera los pentagramas en clave de sol y de fa en cuarta línea. Scoryst convierte la notación MEI en una partitura vectorial.
 
