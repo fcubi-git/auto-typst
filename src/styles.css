@@ -874,3 +874,79 @@ dialog button + button {
   max-height: 53vh;
   overflow: auto;
 }
+#github,
+#github-dialog a {
+  color: var(--green);
+  font-weight: 600;
+}
+#github {
+  border: 1px solid var(--line);
+  font-size: 13px;
+}
+#github.connected,
+#session.connected {
+  background: #07593c;
+  color: white;
+}
+#session-dialog button:not(h2 button),
+#migration button {
+  display: flex;
+  width: 100%;
+  margin: 5px 0;
+  white-space: normal;
+}
+#github-dialog {
+  width: min(460px, 95vw);
+  overflow-wrap: anywhere;
+}
+#github-dialog h2,
+#session-dialog h2 {
+  margin: 0;
+}
+#gh-account {
+  padding: 8px 0;
+  color: var(--green);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+#gh-fields {
+  margin: 12px 0 0;
+  padding: 0;
+}
+#gh-status:empty {
+  display: none;
+}
+#gh-status {
+  white-space: pre-wrap;
+}
+#gh-summary {
+  padding: 9px;
+  background: var(--tint);
+  border-radius: 5px;
+  font-weight: 600;
+}
+#gh-summary.public {
+  color: #824100;
+  background: #fff2d6;
+}
+#github-dialog small,
+#settings small {
+  margin: 6px 0 12px;
+}
+@media (max-width: 1050px) {
+  #github {
+    font-size: 0;
+    gap: 0;
+  }
+}
+@media (max-width: 750px) {
+  header {
+    grid-template-columns: auto auto 1fr auto;
+  }
+}
+@media (max-width: 370px) {
+  .brand strong {
+    display: none;
+  }
+}

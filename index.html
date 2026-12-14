@@ -23,6 +23,9 @@
           <hr />
           <button id="load" data-icon="FolderUp">Importar ZIP</button>
           <button id="export" data-icon="Archive">Exportar ZIP</button>
+          <button id="github-menu" data-icon="CloudUpload">
+            Guardar en GitHub
+          </button>
           <button id="pdf" data-icon="FileDown">Exportar PDF</button>
         </div>
       </details>
@@ -109,6 +112,14 @@
         ><i data-icon="BookOpen"></i> Sintaxis de Typst
         <i data-icon="ExternalLink"></i
       ></a>
+      <button
+        id="github"
+        data-icon="CloudUpload"
+        title="Guardar en GitHub"
+        aria-label="Guardar en GitHub"
+      >
+        GitHub
+      </button>
     </header>
     <aside inert data-start aria-label="Paneles">
       <button data-panel="tree" data-icon="Files" title="Archivos"></button>
@@ -132,6 +143,7 @@
         data-icon="Settings"
         title="Configurar IA"
       ></button>
+      <button id="session" data-icon="LogOut" title="Cerrar sesión"></button>
     </aside>
     <main inert data-start>
       <section id="tree">
@@ -460,16 +472,155 @@
               required
               autocomplete="off"
           /></label>
+          <label
+            ><input id="ai-remember" type="checkbox" /> Recordarme en este
+            dispositivo</label
+          >
           <small
-            >Necesitas una clave API del proveedor. La suscripción al chat no
-            incluye necesariamente el uso de la API. La clave se guarda sin
-            cifrar en este navegador. Usa un dispositivo de confianza.</small
+            >Si lo marcas, se guardará sin cifrar. Si lo dejas vacío, se
+            olvidará al recargar o cerrar.</small
           >
           <button class="primary">Guardar</button
           ><button type="button" id="forget">Borrar clave</button>
         </fieldset>
       </form>
       <p id="config-error" class="error" role="alert"></p>
+    </dialog>
+    <dialog id="session-dialog">
+      <h2>
+        Cerrar sesión<button data-close data-icon="X" title="Cerrar"></button>
+      </h2>
+      <p>¿Qué quieres hacer con la clave de IA y el token de GitHub?</p>
+      <p>
+        Al cerrar sesión se borrarán las credenciales y el chat de Auto Typst en
+        todas las pestañas de este navegador. Tus documentos se conservarán.
+      </p>
+      <small
+        >Mantener la sesión guarda las credenciales sin cifrar. Usa solo
+        dispositivos de confianza.</small
+      >
+      <button id="logout" class="primary">
+        Cerrar sesión y olvidar credenciales
+      </button>
+      <button id="keep">Mantener la sesión iniciada</button>
+      <button data-close>Cancelar</button>
+      <p id="session-error" class="error" role="alert"></p>
+    </dialog>
+    <dialog id="migration">
+      <h2>Clave de IA guardada</h2>
+      <p>
+        Hay una clave de la versión anterior en este navegador. ¿Quieres
+        conservarla?
+      </p>
+      <small
+        >Mantener la sesión guarda las credenciales sin cifrar. Usa solo
+        dispositivos de confianza.</small
+      >
+      <button data-choice="once" class="primary">
+        Solo hasta recargar o cerrar
+      </button>
+      <button data-choice="keep">Mantener la sesión iniciada</button>
+      <button data-choice="forget">Borrar clave</button>
+    </dialog>
+    <dialog id="github-dialog">
+      <h2>
+        Guardar en GitHub<button
+          data-close
+          data-icon="X"
+          title="Cerrar"
+        ></button>
+      </h2>
+      <form id="gh-login">
+        <p>Conecta un repositorio existente con al menos un commit.</p>
+        <a
+          target="_blank"
+          rel="noopener noreferrer"
+          href="https://github.com/settings/personal-access-tokens/new?name=Auto%20Typst&amp;expires_in=30&amp;contents=write"
+          data-icon="ExternalLink"
+          >Crear token en GitHub</a
+        >
+        <small
+          >Elige el propietario y solo el repositorio de destino. Comprueba el
+          permiso Contents · Read and write y la caducidad de 30 días. Genera el
+          token y pégalo aquí.</small
+        >
+        <label
+          >Token personal<input
+            required
+            type="password"
+            id="gh-token"
+            autocomplete="off"
+            spellcheck="false"
+        /></label>
+        <label
+          ><input type="checkbox" id="gh-remember" /> Recordarme en este
+          dispositivo</label
+        >
+        <small
+          >Si lo marcas, se guardará sin cifrar. Si lo dejas vacío, se olvidará
+          al recargar o cerrar.</small
+        >
+        <button class="primary">Comprobar conexión</button>
+      </form>
+      <div id="gh-account" hidden>
+        <strong id="gh-user"></strong
+        ><button id="gh-disconnect">Desconectar GitHub</button>
+      </div>
+      <form id="gh-destination" hidden>
+        <label
+          >Repositorio<input
+            required
+            id="gh-repo"
+            list="gh-repos"
+            placeholder="usuario/repositorio"
+            autocomplete="off"
+            spellcheck="false"
+        /></label>
+        <datalist id="gh-repos"></datalist>
+        <button type="button" id="gh-load" data-icon="FolderUp">
+          Cargar ramas
+        </button>
+        <fieldset id="gh-fields" hidden>
+          <label
+            >Rama<input
+              required
+              id="gh-branch"
+              list="gh-branches"
+              autocomplete="off"
+          /></label>
+          <datalist id="gh-branches"></datalist>
+          <label
+            >Carpeta del proyecto<input
+              id="gh-folder"
+              required
+              value="auto-typst"
+              autocomplete="off"
+          /></label>
+          <small
+            >Elige una carpeta nueva para el primer guardado. No se eliminan
+            archivos remotos.</small
+          >
+          <label
+            >Mensaje del commit<input
+              id="gh-message"
+              placeholder="Actualizar proyecto Auto Typst"
+              maxlength="160"
+          /></label>
+          <p id="gh-summary"></p>
+          <button class="primary" data-icon="CloudUpload" id="gh-save">
+            Guardar en GitHub
+          </button>
+        </fieldset>
+      </form>
+      <p id="gh-status" role="status"></p>
+      <a
+        id="gh-link"
+        hidden
+        target="_blank"
+        rel="noopener noreferrer"
+        data-icon="ExternalLink"
+        >Ver commit</a
+      >
     </dialog>
   </body>
 </html>

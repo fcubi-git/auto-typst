@@ -38,6 +38,8 @@ import {
   CircleAlert,
   ChevronUp,
   CheckCheck,
+  CloudUpload,
+  LogOut,
 } from 'lucide'
 
 const icons = {
@@ -79,6 +81,8 @@ const icons = {
   CircleAlert,
   ChevronUp,
   CheckCheck,
+  CloudUpload,
+  LogOut,
 }
 export function icon(name) {
   return createElement(icons[name], {

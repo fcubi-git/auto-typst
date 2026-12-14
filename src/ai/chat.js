@@ -1,8 +1,8 @@
+import { credential, setCredential, onLogout } from '../session.js'
 import { t, locale } from '../i18n.js'
 import { providers, endpoint, request, propose } from './byok-agent.js'
 import { selectionBridge } from '../editor/selection-bridge.js'
 const $ = (id) => document.getElementById(id)
-const storage = 'auto-typst.byok'
 
 function log(message, type = '') {
   const p = document.createElement('p')
@@ -117,7 +117,7 @@ export function chat(ui, project, compile, revision) {
       next.key = next.key.trim()
       if (!next.key) throw Error(t('Introduce la clave'))
       endpoint(next)
-      localStorage.setItem(storage, JSON.stringify(next))
+      setCredential('ai', next, $('ai-remember').checked)
       turns.clear()
       config = next
       $('settings').close()
@@ -126,14 +126,22 @@ export function chat(ui, project, compile, revision) {
       $('config-error').textContent = String(error)
     }
   }
-  $('forget').onclick = () => {
-    localStorage.removeItem(storage)
+  let controller
+  function reset() {
+    controller?.abort()
     turns.clear()
-    config = null
-    pending = null
+    config = pending = null
+    $('key').value = $('prompt').value = ''
+    $('history').replaceChildren()
+    $('diff').replaceChildren()
     status.textContent = ''
     $('settings').close()
     update()
+  }
+  onLogout('ai', reset)
+  $('forget').onclick = () => {
+    setCredential('ai', null, false)
+    reset()
   }
   $('ask').onsubmit = async (event) => {
     event.preventDefault()
@@ -141,6 +149,8 @@ export function chat(ui, project, compile, revision) {
     if (!instruction || busy || !config || pending) return
     const selection = capture()
     const version = revision()
+    controller = new AbortController()
+    const { signal } = controller
     busy = true
     update()
     log(selection.label + ' · ' + instruction, 'question')
@@ -154,9 +164,10 @@ export function chat(ui, project, compile, revision) {
         selection,
         instruction,
         compile,
-        ask: (prompt) => request(config, prompt),
-        current: () => revision() === version,
+        ask: (prompt) => request(config, prompt, signal),
+        current: () => !signal.aborted && revision() === version,
       })
+      if (signal.aborted) return
       if (answer) {
         turns.set(
           selection.path,
@@ -168,13 +179,17 @@ export function chat(ui, project, compile, revision) {
         return
       }
       await compare(ui, selection, updated)
+      if (signal.aborted) {
+        $('diff').replaceChildren()
+        return
+      }
       if (version !== revision())
         throw Error(t('El documento cambió. Vuelve a solicitar la edición.'))
       pending = { selection, replacement, version, instruction }
       status.textContent = t('Compilación correcta. Revisa los cambios.')
       $('prompt').value = ''
     } catch (error) {
-      status.textContent = String(error)
+      if (!signal.aborted) status.textContent = String(error)
     } finally {
       busy = false
       update()
@@ -223,19 +238,23 @@ export function chat(ui, project, compile, revision) {
       t('Cambios aceptados en ') + path + t('. Puedes deshacerlos con Ctrl+Z.'),
     )
   }
-  try {
-    config = JSON.parse(localStorage.getItem(storage))
-    // Older versions used openai for any compatible host.
-    if (
-      config?.provider === 'openai' &&
-      config.url &&
-      config.url !== providers.openai.url
-    )
-      config.provider = 'generic'
-    if (config) endpoint(config)
-  } catch (e) {
-    config = null
-    status.textContent = String(e)
+  function restore() {
+    try {
+      config = credential('ai')
+      // Older versions used openai for any compatible host.
+      if (
+        config?.provider === 'openai' &&
+        config.url &&
+        config.url !== providers.openai.url
+      )
+        config.provider = 'generic'
+      if (config) endpoint(config)
+    } catch (e) {
+      config = null
+      status.textContent = String(e)
+    }
+    update()
   }
-  update()
+  $('migration').addEventListener('close', restore)
+  restore()
 }

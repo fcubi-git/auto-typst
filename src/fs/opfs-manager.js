@@ -87,6 +87,9 @@ export async function openProject(seed, onEmpty) {
 
   return {
     files,
+    get id() {
+      return dir.name
+    },
     get unsaved() {
       return dirty.size > 0
     },

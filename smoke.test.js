@@ -214,3 +214,21 @@ test('el índice y el capítulo reflejan el nuevo título del archivo incluido',
   assert.match(pages[3], /Experimentos/)
   assert.doesNotMatch(svg, /Desarrollo/)
 })
+
+import { safePath } from './src/github/api.js'
+test('GitHub conserva carpetas internas y rechaza rutas fuera del destino', () => {
+  assert.equal(safePath('libros/Capítulo 1/图.png'), 'libros/Capítulo 1/图.png')
+  for (const path of [
+    '',
+    '/foo',
+    '..',
+    'libro/.git/config',
+    '../libro',
+    'a//b',
+    'a\\b',
+    'x/.github/workflows/test.yml',
+    'x:main',
+    'a/./b',
+  ])
+    assert.throws(() => safePath(path))
+})

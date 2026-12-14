@@ -137,10 +137,6 @@
     "Nom indicat pel proveïdor"
   ],
   "Clave API": ["API key", "Clau API"],
-  "Necesitas una clave API del proveedor. La suscripción al chat no incluye necesariamente el uso de la API. La clave se guarda sin cifrar en este navegador. Usa un dispositivo de confianza.": [
-    "You need a provider API key. Chat subscriptions may not include API access. The key is stored unencrypted in this browser. Use a trusted device.",
-    "Necessites una clau API del proveïdor. La subscripció al xat pot no incloure l’ús de l’API. La clau es guarda sense xifrar en este navegador. Usa un dispositiu de confiança."
-  ],
   "Guardar": ["Save", "Guarda"],
   "Borrar clave": ["Delete key", "Esborra la clau"],
   "Guardado local": ["Saved locally", "Guardat localment"],
@@ -314,5 +310,147 @@
   "Título 3": ["Heading 3", "Títol 3"],
   "Título 4": ["Heading 4", "Títol 4"],
   "Título 5": ["Heading 5", "Títol 5"],
-  "Título 6": ["Heading 6", "Títol 6"]
+  "Título 6": ["Heading 6", "Títol 6"],
+  "Cerrar sesión": ["Sign out", "Tanca la sessió"],
+  "¿Qué quieres hacer con la clave de IA y el token de GitHub?": [
+    "What would you like to do with your AI key and GitHub token?",
+    "Què vols fer amb la clau d’IA i el token de GitHub?"
+  ],
+  "Al cerrar sesión se borrarán las credenciales y el chat de Auto Typst en todas las pestañas de este navegador. Tus documentos se conservarán.": [
+    "Signing out clears credentials and chat in all Auto Typst tabs in this browser. Your documents are kept.",
+    "En tancar la sessió s’esborraran les credencials i el xat d’Auto Typst en totes les pestanyes d’este navegador. Es conservaran els documents."
+  ],
+  "Mantener la sesión guarda las credenciales sin cifrar. Usa solo dispositivos de confianza.": [
+    "Staying signed in stores credentials without encryption. Use trusted devices only.",
+    "Mantindre la sessió guarda les credencials sense xifrar. Usa només dispositius de confiança."
+  ],
+  "Cerrar sesión y olvidar credenciales": [
+    "Sign out and forget credentials",
+    "Tanca la sessió i oblida les credencials"
+  ],
+  "Mantener la sesión iniciada": [
+    "Stay signed in",
+    "Mantín la sessió iniciada"
+  ],
+  "Clave de IA guardada": ["Saved AI key", "Clau d’IA guardada"],
+  "Hay una clave de la versión anterior en este navegador. ¿Quieres conservarla?": [
+    "This browser has a key from the previous version. Keep it?",
+    "Hi ha una clau de la versió anterior en este navegador. Vols conservar-la?"
+  ],
+  "Solo hasta recargar o cerrar": [
+    "Until reload or close",
+    "Només fins a recarregar o tancar"
+  ],
+  "No se pudo guardar la sesión.": [
+    "Could not save your session.",
+    "No s’ha pogut guardar la sessió."
+  ],
+  "Guardar en GitHub": ["Save to GitHub", "Guarda en GitHub"],
+  "Conecta un repositorio existente con al menos un commit.": [
+    "Connect an existing repository with at least one commit.",
+    "Connecta un repositori existent amb almenys un commit."
+  ],
+  "Crear token en GitHub": [
+    "Create token on GitHub",
+    "Crea un token en GitHub"
+  ],
+  "Elige el propietario y solo el repositorio de destino. Comprueba el permiso Contents · Read and write y la caducidad de 30 días. Genera el token y pégalo aquí.": [
+    "Select the owner and only the target repository. Check Contents · Read and write and a 30-day expiration. Generate the token and paste it here.",
+    "Tria el propietari i només el repositori de destinació. Comprova el permís Contents · Read and write i la caducitat de 30 dies. Genera el token i apega’l ací."
+  ],
+  "Token personal": ["Personal access token", "Token personal"],
+  "Recordarme en este dispositivo": [
+    "Remember me on this device",
+    "Recorda’m en este dispositiu"
+  ],
+  "Si lo marcas, se guardará sin cifrar. Si lo dejas vacío, se olvidará al recargar o cerrar.": [
+    "If checked, this credential is saved without encryption. Otherwise it is forgotten on reload or close.",
+    "Si ho marques, es guardarà sense xifrar. Si ho deixes buit, s’oblidarà en recarregar o tancar."
+  ],
+  "Comprobar conexión": ["Check connection", "Comprova la connexió"],
+  "Desconectar GitHub": ["Disconnect GitHub", "Desconnecta GitHub"],
+  "Repositorio": ["Repository", "Repositori"],
+  "usuario/repositorio": ["owner/repository", "usuari/repositori"],
+  "Cargar ramas": ["Load branches", "Carrega les branques"],
+  "Rama": ["Branch", "Branca"],
+  "Carpeta del proyecto": ["Project folder", "Carpeta del projecte"],
+  "Elige una carpeta nueva para el primer guardado. No se eliminan archivos remotos.": [
+    "Choose a new folder for the first save. Remote files are never deleted.",
+    "Tria una carpeta nova per a guardar per primera vegada. No s’eliminen fitxers remots."
+  ],
+  "Mensaje del commit": ["Commit message", "Missatge del commit"],
+  "Actualizar proyecto Auto Typst": [
+    "Update Auto Typst project",
+    "Actualitza el projecte Auto Typst"
+  ],
+  "Ver commit": ["View commit", "Vore el commit"],
+  "La rama ha cambiado. Revisa los cambios en GitHub o elige otra carpeta.": [
+    "The branch has changed. Review changes on GitHub or choose another folder.",
+    "La branca ha canviat. Revisa els canvis en GitHub o tria una altra carpeta."
+  ],
+  "Revisa los permisos del token y las reglas de la rama.": [
+    "Check token permissions and branch rules.",
+    "Revisa els permisos del token i les regles de la branca."
+  ],
+  "No se pudo confirmar la operación. Comprueba GitHub antes de repetirla.": [
+    "Could not confirm the operation. Check GitHub before retrying.",
+    "No s’ha pogut confirmar l’operació. Comprova GitHub abans de repetir-la."
+  ],
+  "Token incorrecto, caducado o revocado.": [
+    "Invalid, expired or revoked token.",
+    "Token incorrecte, caducat o revocat."
+  ],
+  "Límite de GitHub alcanzado. Inténtalo más tarde.": [
+    "GitHub rate limit reached. Try again later.",
+    "S’ha arribat al límit de GitHub. Torna-ho a provar més tard."
+  ],
+  "Escribe propietario/repositorio.": [
+    "Enter owner/repository.",
+    "Escriu propietari/repositori."
+  ],
+  "El repositorio necesita un primer commit.": [
+    "The repository needs an initial commit.",
+    "El repositori necessita un primer commit."
+  ],
+  "Ruta de GitHub no válida.": [
+    "Invalid GitHub path.",
+    "Ruta de GitHub no vàlida."
+  ],
+  "Vuelve a cargar las ramas y comprueba el destino.": [
+    "Reload branches and check the destination.",
+    "Torna a carregar les branques i comprova la destinació."
+  ],
+  "La carpeta ya existe. Elige una carpeta nueva.": [
+    "Folder already exists. Choose a new folder.",
+    "La carpeta ja existix. Tria una carpeta nova."
+  ],
+  "Los cambios superan 50 MiB. Exporta un ZIP.": [
+    "Changes exceed 50 MiB. Export a ZIP.",
+    "Els canvis superen 50 MiB. Exporta un ZIP."
+  ],
+  "Conectando con GitHub…": ["Connecting to GitHub…", "Connectant amb GitHub…"],
+  "Introduce el token.": ["Enter a token.", "Introduïx el token."],
+  "La cuenta de GitHub ha cambiado.": [
+    "The GitHub account has changed.",
+    "El compte de GitHub ha canviat."
+  ],
+  "Conexión comprobada.": ["Connection verified.", "Connexió comprovada."],
+  "Privado": ["Private", "Privat"],
+  "Público · Cualquiera podrá ver los archivos": [
+    "Public · Anyone can see these files",
+    "Públic · Qualsevol persona podrà vore els fitxers"
+  ],
+  " archivos": [" files", " fitxers"],
+  "Commit creado. No se pudo guardar la referencia local. Comprueba GitHub.": [
+    "Commit created. Could not record its reference locally. Check GitHub.",
+    "Commit creat. No s’ha pogut guardar la referència local. Comprova GitHub."
+  ],
+  "Proyecto guardado en GitHub.": [
+    "Project saved to GitHub.",
+    "Projecte guardat en GitHub."
+  ],
+  "No hay cambios pendientes.": [
+    "No pending changes.",
+    "No hi ha canvis pendents."
+  ]
 }

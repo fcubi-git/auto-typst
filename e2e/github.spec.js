@@ -1,0 +1,247 @@
+import { test, expect } from '@playwright/test'
+import JSZip from 'jszip'
+import { readFile } from 'node:fs/promises'
+
+const token = 'github_pat_mock_secret'
+const key = 'mock-ai-secret'
+const repo = 'account/book'
+async function github(page) {
+  const state = {
+    head: 'a'.repeat(40),
+    taken: false,
+    commits: [],
+    status: 200,
+    denied: false,
+  }
+  await page.route('https://api.github.com/**', async (route) => {
+    const req = route.request()
+    expect(req.headers().authorization).toBe('Bearer ' + token)
+    expect(req.url()).not.toContain(token)
+    if (state.status !== 200)
+      return route.fulfill({ status: state.status, json: {} })
+    if (req.url().endsWith('/user'))
+      return route.fulfill({ json: { login: 'account' } })
+    if (req.url().includes('/user/repos'))
+      return route.fulfill({ json: [{ full_name: repo }] })
+    const { query, variables } = req.postDataJSON()
+    const ref = { name: 'main', target: { oid: state.head } }
+    const info = {
+      id: 'R',
+      nameWithOwner: repo,
+      isPrivate: true,
+      viewerPermission: 'WRITE',
+      defaultBranchRef: ref,
+      refs: { nodes: [ref] },
+    }
+    if (query.includes('Destination'))
+      return route.fulfill({ json: { data: { repository: info } } })
+    if (query.includes('CheckBranch'))
+      return route.fulfill({
+        json: {
+          data: {
+            node: { ...info, ref, object: state.taken ? { oid: 'old' } : null },
+          },
+        },
+      })
+    expect(variables.input.expectedHeadOid).toBe(state.head)
+    if (state.denied)
+      return route.fulfill({ json: { errors: [{ type: 'FORBIDDEN' }] } })
+    state.commits.push(variables.input)
+    state.head = String(state.commits.length).repeat(40)
+    state.taken = true
+    await route.fulfill({
+      json: { data: { createCommitOnBranch: { commit: { oid: state.head } } } },
+    })
+  })
+  return state
+}
+async function start(page) {
+  await page.goto('/')
+  await expect(page.locator('output')).toContainText('ms')
+}
+async function connect(page, remember = false) {
+  await page.click('#github')
+  await page.fill('#gh-token', token)
+  if (remember) await page.check('#gh-remember')
+  await page.click('#gh-login button')
+}
+async function ai(page) {
+  await page.click('aside .settings')
+  await page.fill('#key', key)
+  await page.click('#settings-form .primary')
+}
+test('GitHub · alta, edición incremental, reanudación, colisión y permisos', async ({
+  page,
+}) => {
+  const state = await github(page)
+  await start(page)
+  const zip = new JSZip()
+  zip.file('main.typ', '#include "sub/a.typ"')
+  zip.file('sub/a.typ', 'Árbol')
+  zip.file('sub/pic.png', Buffer.from([0, 255, 1]))
+  await page.setInputFiles('#zip', {
+    name: 'book.zip',
+    mimeType: 'application/zip',
+    buffer: await zip.generateAsync({ type: 'nodebuffer' }),
+  })
+  await Promise.all([page.waitForEvent('load'), page.click('#proceed')])
+  await expect(page.locator('output')).toContainText('ms')
+  await connect(page, true)
+  await expect(page.locator('#gh-user')).toHaveText('@account')
+  await page.click('#gh-load')
+  await expect(page.locator('#gh-branch')).toHaveValue('main')
+  await page.fill('#gh-folder', 'apuntes')
+  await page.fill('#gh-message', 'Primera edición')
+  const status = page.locator('#gh-status')
+  state.taken = true
+  await page.click('#gh-save')
+  await expect(status).toContainText('ya existe')
+  state.taken = false
+  state.denied = true
+  await page.click('#gh-save')
+  await expect(status).toContainText('permisos')
+  state.denied = false
+  await page.click('#gh-save')
+  await expect(status).toContainText('guardado')
+  expect(state.commits).toHaveLength(1)
+  const input = state.commits[0]
+  expect(input.message.headline).toBe('Primera edición')
+  const files = new Map(
+    input.fileChanges.additions.map((f) => [
+      f.path,
+      Buffer.from(f.contents, 'base64'),
+    ]),
+  )
+  expect(files.size).toBe(3)
+  expect(files.get('apuntes/sub/a.typ').toString()).toBe('Árbol')
+  expect([...files.get('apuntes/sub/pic.png')]).toEqual([0, 255, 1])
+  expect(input.fileChanges.deletions).toBeUndefined()
+  await expect(page.locator('#gh-link')).toHaveAttribute(
+    'href',
+    'https://github.com/' + repo + '/commit/' + state.head,
+  )
+  await page.click('#gh-save')
+  await expect(status).toContainText('No hay cambios')
+  await page.keyboard.press('Escape')
+  await page.click('#session')
+  await page.click('#keep')
+  await page.reload()
+  await expect(page.locator('output')).toContainText('ms')
+  await page.click('#files button:text("a.typ")')
+  await page.locator('.view-lines').first().click()
+  await page.keyboard.press('Control+End')
+  await page.keyboard.insertText(' verde')
+  await page.click('#github')
+  await expect(page.locator('#gh-folder')).toHaveValue('apuntes')
+  await page.click('#gh-save')
+  await expect(status).toContainText('guardado')
+  expect(state.commits[1].fileChanges.additions.map((f) => f.path)).toEqual([
+    'apuntes/sub/a.typ',
+  ])
+  state.head = 'f'.repeat(40)
+  await page.click('#gh-save')
+  await expect(status).toContainText('rama ha cambiado')
+  expect(state.commits).toHaveLength(2)
+  state.status = 401
+  await page.click('#gh-save')
+  await expect(status).toContainText('caducado')
+  await expect(page.locator('#gh-token')).toHaveValue('')
+  expect(await page.evaluate(() => JSON.stringify(localStorage))).not.toContain(
+    token,
+  )
+})
+test('sesión temporal, permanencia opcional y cierre en todas las pestañas', async ({
+  page,
+  context,
+}) => {
+  await github(page)
+  await start(page)
+  await ai(page)
+  await connect(page)
+  await expect(page.locator('#gh-user')).toBeVisible()
+  await page.keyboard.press('Escape')
+  const saved = () => page.evaluate(() => JSON.stringify(localStorage))
+  expect(await saved()).not.toContain(token)
+  expect(await saved()).not.toContain(key)
+  expect(
+    await page.evaluate(
+      () =>
+        !window.dispatchEvent(new Event('beforeunload', { cancelable: true })),
+    ),
+  ).toBe(true)
+  await page.click('#session')
+  await page.click('#keep')
+  expect(await saved()).toContain(token)
+  expect(await saved()).toContain(key)
+  await page.click('#menu summary')
+  const [dl] = await Promise.all([
+    page.waitForEvent('download'),
+    page.click('#export'),
+  ])
+  const zip = await JSZip.loadAsync(await readFile(await dl.path()))
+  for (const file of zip.file(/./)) {
+    const content = await file.async('string')
+    expect(content).not.toContain(key)
+    expect(content).not.toContain(token)
+  }
+  const other = await context.newPage()
+  await start(other)
+  await expect(other.locator('#github')).toHaveClass(/connected/)
+  await expect(other.locator('#prompt')).toBeEnabled()
+  await page.click('#session')
+  await page.click('#logout')
+  for (const tab of [page, other]) {
+    await expect(tab.locator('#prompt')).toBeDisabled()
+    await expect(tab.locator('#github')).not.toHaveClass(/connected/)
+    await expect(tab.locator('#preview .sheet')).toBeVisible()
+  }
+  expect(await saved()).not.toContain(key)
+  expect(await saved()).not.toContain(token)
+})
+test('migración de clave anterior y olvido al recargar', async ({ page }) => {
+  await start(page)
+  await page.evaluate(
+    (key) =>
+      localStorage.setItem(
+        'auto-typst.byok',
+        JSON.stringify({ provider: 'gemini', model: 'test', key }),
+      ),
+    key,
+  )
+  await page.reload()
+  await page.click('[data-choice=once]')
+  await expect(page.locator('#prompt')).toBeEnabled()
+  expect(await page.evaluate(() => JSON.stringify(localStorage))).not.toContain(
+    key,
+  )
+  page.once('dialog', (d) => d.accept())
+  await page.reload()
+  await expect(page.locator('output')).toContainText('ms')
+  await expect(page.locator('#prompt')).toBeDisabled()
+})
+
+test('un token rechazado no se guarda y un fallo de red mantiene el proyecto local', async ({
+  page,
+}) => {
+  const state = await github(page)
+  state.status = 401
+  await start(page)
+  await connect(page, true)
+  await expect(page.locator('#gh-status')).toContainText('caducado')
+  await expect(page.locator('#gh-token')).toHaveValue('')
+  expect(await page.evaluate(() => JSON.stringify(localStorage))).not.toContain(
+    token,
+  )
+  state.status = 200
+  await page.fill('#gh-token', token)
+  await page.click('#gh-login button')
+  await page.click('#gh-load')
+  await expect(page.locator('#gh-branch')).toHaveValue('main')
+  await page.route('https://api.github.com/graphql', (r) => r.abort())
+  await page.click('#gh-save')
+  await expect(page.locator('#gh-status')).toContainText('Comprueba GitHub')
+  expect(state.commits).toHaveLength(0)
+  await page.keyboard.press('Escape')
+  await expect(page.locator('#saved')).toHaveText('Guardado local')
+  await expect(page.locator('.sheet')).toBeVisible()
+})

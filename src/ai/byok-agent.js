@@ -44,7 +44,7 @@ export function endpoint({ provider, model, url }) {
   return target.href
 }
 
-export async function request(config, prompt) {
+export async function request(config, prompt, signal) {
   if (!config.key) throw Error(t('Falta la clave'))
   const gemini = config.provider === 'gemini'
   const headers = { 'Content-Type': 'application/json' }
@@ -68,7 +68,9 @@ export async function request(config, prompt) {
     credentials: 'omit',
     redirect: 'error',
     referrerPolicy: 'no-referrer',
-    signal: AbortSignal.timeout(60000),
+    signal: signal
+      ? AbortSignal.any([signal, AbortSignal.timeout(60000)])
+      : AbortSignal.timeout(60000),
   })
   if (!response.ok) throw Error(t('Proveedor HTTP ') + response.status)
   const data = await response.json()

@@ -1,3 +1,5 @@
+import { setupSession, warnOnExit } from './session.js'
+import { setupGithub } from './github/ui.js'
 import { locale, t, translatePage } from './i18n.js'
 import { templates } from './templates.js'
 import './styles.css'
@@ -35,8 +37,9 @@ const seedPreview =
 const projectReady = openProject(example, showExample)
 const editorModule = import('./editor/monaco-setup.js')
 const compile = startCompiler(report)
+let internalReload = false
 window.addEventListener('beforeunload', (event) => {
-  if (project?.unsaved) {
+  if (project?.unsaved || (!internalReload && warnOnExit())) {
     event.preventDefault()
     event.returnValue = true
   }
@@ -170,6 +173,7 @@ function files() {
     protect.oncancel = (e) => e.preventDefault()
     try {
       await project.replace(incoming)
+      internalReload = true
       location.reload()
     } catch (e) {
       protect.inert = false
@@ -185,6 +189,7 @@ function files() {
     try {
       await project.flush()
       localStorage.setItem('auto-typst.locale', $('#locale').value)
+      internalReload = true
       location.reload()
     } catch (e) {
       document.body.inert = false
@@ -330,7 +335,9 @@ async function start() {
   toolbar(ui, project)
   layout(() => render().catch(report))
   files()
+  setupSession()
   chat(ui, project, compile, () => revision)
+  setupGithub(project)
   document.querySelectorAll('[data-start]').forEach((el) => (el.inert = false))
   $('#version').textContent = 'WASM 0.7.0'
   $('#saved').textContent = t('Guardado local')

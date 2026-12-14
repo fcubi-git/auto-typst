@@ -70,6 +70,12 @@ export function preview(svg) {
   const root = template.content.querySelector('svg')
   if (!root) throw Error('Typst no devolvió un SVG válido')
   root.querySelectorAll('script,foreignObject').forEach((el) => el.remove())
+  // Document content must not execute code in the origin holding credentials.
+  for (const node of [root, ...root.querySelectorAll('*')]) {
+    for (const attr of node.getAttributeNames()) {
+      if (/^on/i.test(attr)) node.removeAttribute(attr)
+    }
+  }
   root.querySelectorAll('a').forEach((el) => el.replaceWith(...el.childNodes))
   root.querySelectorAll('style').forEach((style) => {
     if (style.textContent.includes('.tsel')) style.remove()
