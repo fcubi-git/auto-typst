@@ -16,6 +16,10 @@ Los proyectos nuevos usan A4. Para adaptar un documento anterior selecciona **Ar
 
 **Insertar imagen** admite PNG, JPEG y SVG. Elige el ancho en porcentaje y confirma la inserción. La imagen se guarda en `imagenes/` dentro del proyecto. Pulsa su nombre en el árbol para volver a usarla. **Insertar tabla** permite elegir las dimensiones, activar la fila de cabecera y escribir los datos antes de crear la tabla.
 
+**Insertar gráfico** está junto a la tabla. Sitúa el cursor en el documento o capítulo y pulsa una miniatura para insertar código Typst editable. Hay ejemplos de funciones, ondas, barras, dispersión, fasores, geometría y CSV. Puedes escribir también `#import "@preview/lilaq:0.6.0" as lq` o `#import "@preview/cetz:0.5.2"`. Son paquetes comunitarios de Typst Universe incluidos en la web. El navegador los carga cuando se usan y compila automáticamente la vista y el PDF. Otras versiones requieren añadirlas al registro local.
+
+Para **Datos CSV**, elige datos de ejemplo, un archivo del proyecto o **Subir CSV…** y pulsa la miniatura. Usa texto UTF-8 con cabecera, comas entre columnas y punto para decimales. El ejemplo lee las dos primeras columnas como números. Los archivos nuevos quedan en `datos/` y viajan con el proyecto en ZIP y GitHub. Deshacer quita el código insertado y conserva el archivo.
+
 **PDF** en la vista previa y **Archivo → Exportar PDF** generan el documento. Si el navegador bloquea la descarga automática, usa **Descargar PDF** o **Abrir PDF** en el aviso. Si hay un error de compilación, puedes descargar la última versión válida de la sesión cuando esté disponible.
 
 Espera a que aparezca **Guardado local** antes de cerrar. Al volver con la misma dirección, dispositivo y perfil, el navegador abre el último proyecto. Pulsa ese indicador para descargar una copia ZIP. Los datos pueden perderse si borras el almacenamiento del navegador o cierras una sesión privada.

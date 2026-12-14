@@ -1,13 +1,13 @@
 # Cómo retomar Auto Typst
 
-Actualizado el 14 de diciembre de 2026. La [app pública](https://auto-typst.perkycaramel32.chatgpt.site/) corresponde al código de aplicación del commit `061b342`. La entrega se divide entre la rama `codex/vite-typst-smoke` (fases 0 y 1) y `codex/studio` (fases 2 a 4). Comprueba el estado de los PR antes de partir de `main`. El segundo cambio se construyó sobre el primero.
+Actualizado el 14 de diciembre de 2026. La [app pública](https://auto-typst.perkycaramel32.chatgpt.site/) corresponde al código de aplicación del commit `4cd8bf6`. La entrega se divide entre la rama `codex/vite-typst-smoke` (fases 0 y 1) y `codex/studio` (fases 2 a 4). Comprueba el estado de los PR antes de partir de `main`. El segundo cambio se construyó sobre el primero.
 
 ## Primeros diez minutos
 
 1. Lee [AGENTS.md](AGENTS.md). Conserva Vite, Vanilla JS ESM y el procesamiento local. Evita introducir un backend, Git dentro de la aplicación o proxies CORS.
 2. Usa Node 24, ejecuta `npm ci` y luego `npm run dev`. Abre la dirección que imprime Vite. OPFS requiere HTTPS o localhost.
-3. Ejecuta `npm test` y `npm run build`. En esta entrega pasaron doce pruebas de Node. Vite avisa del tamaño del módulo de Monaco, que se carga por separado. El aviso no impide generar `dist/`.
-4. Instala Chromium con `npx playwright install chromium` y ejecuta `npm run test:e2e` después del build. Si ya hay Chromium del sistema, usa `CHROMIUM_PATH=/usr/bin/chromium npm run test:e2e`. La última revisión ejecutó las 21 pruebas de navegador en Chromium. Los proveedores de IA y GitHub se simulan en estas pruebas.
+3. Ejecuta `npm test` y `npm run build`. En esta entrega pasaron 13 pruebas de Node. Vite avisa del tamaño del módulo de Monaco, que se carga por separado. El aviso no impide generar `dist/`.
+4. Instala Chromium con `npx playwright install chromium` y ejecuta `npm run test:e2e` después del build. Si ya hay Chromium del sistema, usa `CHROMIUM_PATH=/usr/bin/chromium npm run test:e2e`. La última revisión ejecutó las 23 pruebas de navegador en Chromium. Los proveedores de IA y GitHub se simulan en estas pruebas.
 5. Para revisar el build manualmente usa `npm run preview`. No lo abras desde file://. Si Playwright espera al servidor sin arrancar, comprueba el puerto 4197 y el host. Vite llegó a escuchar en ::1 mientras la prueba consultaba 127.0.0.1. La configuración actual fija IPv4.
 
 ## Dónde intervenir
@@ -20,6 +20,13 @@ Actualizado el 14 de diciembre de 2026. La [app pública](https://auto-typst.per
 | Editor | `src/editor/monaco-setup.js` mantiene un modelo por .typ. Los marcadores typst y spellcheck deben seguir separados. `layout.js` controla los paneles y `preview.js` usa las clases y atributos del SVG del renderer. Revisa la paginación al actualizarlo. |
 | Ortografía | `src/spellcheck/` carga recursos locales bajo demanda en un worker. Vite resuelve los archivos .aff y .dic desde los paquetes dictionary-*. Las licencias están en public/licenses. |
 | IA | `src/ai/chat.js` abre los ajustes en un diálogo y muestra una comparación por archivo. Solo Aceptar escribe la propuesta. Rechazar la descarta. La edición manual invalida las propuestas pendientes. `byok-agent.js` valida propuestas en una copia del VFS. `selection-bridge.js` captura el rango y reconstruye el documento para compilarlo sin exponer los demás archivos al proveedor. |
+
+## Gráficos y paquetes
+
+- El motor de esta entrega usa Typst 0.14.2. El registro síncrono de `src/compiler/packages.js` anota los paquetes que faltan. El worker los descarga del mismo origen entre pasadas, sin ejecutar otras compilaciones en paralelo. Se descomprimen una vez por sesión del worker. Después de cada `memory.reset()` hay que volver a montar los archivos. Con rutas fuera de `/@memory/` se produjo un error de acceso denegado.
+- Para actualizar versiones, revisa las dependencias, guarda los tar.gz originales como `public/packages/*.bin`, actualiza la lista permitida, los hashes y licencias en `public/licenses/typst-packages.txt`, la galería y el mensaje de la IA. La lista se limita a CeTZ 0.5.2, Lilaq 0.6.0, oxifmt, elembic, tiptoe y zero. Evita cambiar los bytes de una versión ya publicada.
+- La galería usa bloques locales para poder repetir las importaciones. El CSV usa una ruta desde la raíz para funcionar también en capítulos. El editor solo abre .typ. Para sustituir los datos se puede subir otro CSV o editar el ZIP. Si falta la cabecera se omitirá el primer punto. Para cambiar el tamaño de los puntos en Lilaq 0.6.0 usa el argumento `size` de `scatter` con un valor por punto.
+- Comprueba que un proyecto sin gráficos no pide /packages/ y que cambiar el texto tras insertar un gráfico no vuelve a pedir los paquetes. En una medición local de Chromium con la suite en marcha, la primera hoja apareció en 1,03 s y la recompilación de los ejemplos tardó 49–83 ms. La primera carga de cada biblioteca tuvo un coste adicional. Son referencias locales, no tiempos garantizados.
 
 ## Fallos reproducidos y decisiones
 
