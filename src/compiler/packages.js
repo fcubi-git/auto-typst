@@ -1,5 +1,18 @@
 // The WASM resolver is synchronous. Collect misses and fetch between passes.
 const packages = new Set([
+  'cetz-0.3.4',
+  'cetz-0.4.2',
+  'circuiteria-0.2.1',
+  'digidraw-0.9.2',
+  'fletcher-0.5.8',
+  'jogs-0.2.4',
+  'k-mapper-1.4.0',
+  'keyle-0.3.0',
+  'oxifmt-0.2.1',
+  'pintorita-0.1.4',
+  'scoryst-0.2.0',
+  'tidy-0.3.0',
+  'zap-0.6.0',
   'cetz-0.5.2',
   'lilaq-0.6.0',
   'elembic-1.1.1',

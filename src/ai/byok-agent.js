@@ -1,3 +1,4 @@
+import { libraryHint } from './library.js'
 import { t } from '../i18n.js'
 import { encode } from '../fs/opfs-manager.js'
 
@@ -153,7 +154,7 @@ export async function propose({
     'Si pregunta, saluda, pide una explicación o no pide expresamente modificar el documento, contesta con {"answer":"respuesta natural"} sin edición. Si pide editar, aplica estas reglas:',
     'Historial de esta conversación: ' + JSON.stringify(history),
     instructions[action],
-    'Para gráficos usa los paquetes disponibles en el editor, @preview/lilaq:0.6.0 para datos y funciones o @preview/cetz:0.5.2 para dibujos.',
+    libraryHint(instruction, selected, history),
     whole
       ? ''
       : 'Formato {"replacement":"texto nuevo"}. before y after son de solo lectura y contiguos al fragmento. Respeta los espacios y la puntuación. No repitas el contexto.',
@@ -183,12 +184,15 @@ export async function propose({
       throw Error(t('La propuesta no contiene cambios.'))
     const candidate = new Map(files)
     candidate.set(path, encode(updated))
-    const { ok, diagnostics } = await compile(candidate, 'check')
+    const { ok, diagnostics, svg } = await compile(
+      candidate,
+      updated.includes('@preview/') ? 'svg' : 'check',
+    )
     check()
     const errors = diagnostics.filter((d) => d.severity === 'error')
     if (ok === false && !errors.length)
       throw Error(t('Compilación sin resultado'))
-    if (!errors.length) return { updated, replacement }
+    if (!errors.length) return { updated, replacement, svg }
     // Never relay compiler output from other files to the provider.
     if (attempt === 3 || errors.some((d) => d.file !== path))
       throw Error(

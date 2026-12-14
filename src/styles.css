@@ -950,10 +950,7 @@ dialog button + button {
     display: none;
   }
 }
-#chart-dialog {
-  width: min(580px, 95vw);
-}
-#charts,
+
 .chart-data {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -1001,8 +998,101 @@ dialog button + button {
 #chart-error {
   color: #991432;
 }
-@media (max-width: 500px) {
+
+#chart-dialog {
+  width: min(820px, 95vw);
+}
+#charts,
+#library-charts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(158px, 100%), 1fr));
+  gap: 9px;
+}
+#charts {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+#library-charts {
+  margin-top: 12px;
+}
+#chart-dialog [data-chart] {
+  margin: 0;
+  justify-content: center;
+  text-align: center;
+  gap: 4px;
+}
+[data-chart] img {
+  width: 100%;
+  height: 62px;
+  object-fit: contain;
+}
+[data-chart] small {
+  font-weight: 400;
+}
+#ask #ideas {
+  float: left;
+  border: 1px solid var(--green);
+  color: var(--green);
+}
+#idea-dialog {
+  width: min(710px, 95vw);
+}
+#idea-dialog p {
+  font-size: 14px;
+  color: var(--muted);
+}
+#idea-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+  gap: 10px;
+}
+#idea-list button {
+  padding: 12px;
+  display: block;
+  margin: 0;
+  text-align: left;
+  white-space: normal;
+  line-height: 1.45;
+  border: 1px solid var(--line);
+  font-size: 13px;
+}
+#idea-list strong {
+  display: block;
+  color: var(--green);
+  margin-bottom: 5px;
+  font-size: 14px;
+}
+#idea-list button:is(:hover, :focus-visible) {
+  background: var(--tint);
+  border-color: var(--green);
+}
+@media (max-width: 740px) {
   #charts {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 440px) {
+  #charts,
+  #library-charts {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+}
+
+#proposal-dialog {
+  width: min(780px, 95vw);
+  padding-top: 0;
+}
+#proposal-dialog h2 {
+  position: sticky;
+  top: 0;
+  background: white;
+  padding: 10px 0;
+}
+#proposed-image {
+  width: 100%;
+  border: 1px solid var(--line);
+}
+#view-proposal {
+  color: var(--green);
+  font-weight: 600;
+  background: var(--tint);
 }

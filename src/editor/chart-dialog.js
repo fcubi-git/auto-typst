@@ -1,3 +1,4 @@
+import { library } from '../ai/library.js'
 import { t } from '../i18n.js'
 import { charts, sampleCSV } from './charts.js'
 import { encode } from '../fs/opfs-manager.js'
@@ -8,6 +9,21 @@ export function setupCharts(ui, project, edit) {
   const source = $('chart-source')
   const upload = $('chart-upload')
   const error = $('chart-error')
+  const samples = new Map()
+  for (const entry of library) {
+    if (['cetz', 'lilaq'].includes(entry.name)) continue
+    samples.set(entry.label, entry.code)
+    const button = document.createElement('button')
+    button.dataset.chart = entry.label
+    const img = document.createElement('img')
+    img.alt = ''
+    img.loading = 'lazy'
+    img.src = 'examples/' + entry.name + '.webp'
+    const note = document.createElement('small')
+    note.textContent = entry.name
+    button.append(img, t(entry.label), note)
+    $('library-charts').append(button)
+  }
   $('insert-chart').onclick = () => {
     error.textContent = ''
     upload.value = ''
@@ -48,7 +64,7 @@ export function setupCharts(ui, project, edit) {
       try {
         const name = button.dataset.chart
         const path = name === 'Datos CSV' ? await csvPath() : undefined
-        const code = charts(path)[name]
+        const code = samples.get(name) ?? charts(path)[name]
         dialog.close()
         edit(ui.editor.getSelection().collapseToEnd(), '\n\n' + code + '\n\n')
       } catch (e) {

@@ -1,4 +1,69 @@
 {
+  "Compilando…": ["Compiling…", "Compilant…"],
+  "Ver propuesta": ["View proposal", "Mostra la proposta"],
+  "Vista previa de la propuesta": [
+    "Proposal preview",
+    "Vista prèvia de la proposta"
+  ],
+  "Ideas": ["Ideas", "Idees"],
+  "Sugerencias para la IA": ["AI prompt ideas", "Suggeriments per a la IA"],
+  "Elige una idea para añadirla al mensaje. Puedes editarla antes de enviarla.": [
+    "Choose an idea to add to your message. You can edit it before sending.",
+    "Tria una idea per a afegir-la al missatge. Pots editar-la abans d'enviar-la."
+  ],
+  "Partitura horizontal": ["Single-line score", "Partitura horitzontal"],
+  "Atajos de Windows": ["Windows shortcuts", "Dreceres de Windows"],
+  "Ciclo científico": ["Scientific method", "Cicle científic"],
+  "Circuito RLC": ["RLC circuit", "Circuit RLC"],
+  "Cronograma AND": ["AND timing diagram", "Cronograma AND"],
+  "Del sensor al procesador": [
+    "Sensor to processor",
+    "Del sensor al processador"
+  ],
+  "Mapa de Karnaugh": ["Karnaugh map", "Mapa de Karnaugh"],
+  "Secuencia web": ["Web sequence", "Seqüència web"],
+  "Dibujo vectorial": ["Vector drawing", "Dibuix vectorial"],
+  "Gráficas de datos": ["Data plots", "Gràfics de dades"],
+  "Crea con Scoryst una partitura horizontal de cuatro compases en do mayor y 4/4. Haz que los dos primeros sean una pregunta y los otros dos una respuesta. Añade un ejercicio de solfeo.": [
+    "Use Scoryst to compose a single-line score of four bars in C major and 4/4. Make the first two a question and the last two an answer. Add a sight-reading exercise.",
+    "Crea amb Scoryst una partitura horitzontal de quatre compassos en do major i 4/4. Fes que els dos primers siguen una pregunta i els altres dos una resposta. Afig un exercici de solfeig."
+  ],
+  "Prepara con Keyle una chuleta de diez atajos de Windows para clase. Agrúpalos por ventanas, edición y capturas. Dibuja las teclas y añade un pequeño reto.": [
+    "Use Keyle to make a classroom guide to ten Windows shortcuts. Group them by windows, editing and screenshots. Draw the keys and add a short challenge.",
+    "Prepara amb Keyle una guia de deu dreceres de Windows per a classe. Agrupa-les per finestres, edició i captures. Dibuixa les tecles i afig un repte breu."
+  ],
+  "Diseña con Fletcher un diagrama de flujo para diagnosticar por qué no imprime una impresora. Incluye decisiones de sí o no y una vuelta a la prueba inicial.": [
+    "Use Fletcher to draw a troubleshooting flowchart for a printer that will not print. Include yes/no decisions and a loop back to the initial test.",
+    "Dissenya amb Fletcher un diagrama de flux per a diagnosticar per què no imprimeix una impressora. Inclou decisions de sí o no i una tornada a la prova inicial."
+  ],
+  "Dibuja con Zap un circuito RLC serie con fuente de alterna, resistencia de 100 Ω, bobina de 50 mH y condensador de 10 µF. Indica el sentido de la corriente y calcula la resonancia.": [
+    "Use Zap to draw a series RLC circuit with an AC source, a 100 Ω resistor, a 50 mH inductor and a 10 µF capacitor. Mark the current direction and calculate the resonant frequency.",
+    "Dibuixa amb Zap un circuit RLC en sèrie amb font alterna, resistència de 100 Ω, bobina de 50 mH i condensador de 10 µF. Indica el sentit del corrent i calcula la ressonància."
+  ],
+  "Crea con Digidraw un cronograma de ocho intervalos para dos señales A y B y su salida XOR. Explica cuándo cambia la salida.": [
+    "Use Digidraw to create an eight-step timing diagram with signals A and B and their XOR output. Explain when the output changes.",
+    "Crea amb Digidraw un cronograma de huit intervals per a dos senyals A i B i l'eixida XOR. Explica quan canvia l'eixida."
+  ],
+  "Representa con Circuiteria un invernadero automático con sensor de humedad, controlador y bomba de agua. Conecta los bloques con flechas y explica la realimentación.": [
+    "Use Circuiteria to model an automated greenhouse with a humidity sensor, controller and water pump. Connect the blocks with arrows and explain the feedback loop.",
+    "Representa amb Circuiteria un hivernacle automàtic amb sensor d'humitat, controlador i bomba d'aigua. Connecta els blocs amb fletxes i explica la realimentació."
+  ],
+  "Genera con K-mapper un mapa de Karnaugh de cuatro variables para los minterms 0, 2, 8 y 10. Agrupa las cuatro esquinas y deduce la función simplificada.": [
+    "Use K-mapper to generate a four-variable Karnaugh map for minterms 0, 2, 8 and 10. Group the four corners and derive the simplified function.",
+    "Genera amb K-mapper un mapa de Karnaugh de quatre variables per als minterms 0, 2, 8 i 10. Agrupa les quatre cantonades i deduïx la funció simplificada."
+  ],
+  "Crea con Pintorita un diagrama de secuencia UML del préstamo de un libro. Incluye al lector, la biblioteca y el catálogo, con sus peticiones y respuestas.": [
+    "Use Pintorita to draw a UML sequence diagram for borrowing a book. Include the reader, library and catalogue with requests and responses.",
+    "Crea amb Pintorita un diagrama de seqüència UML del préstec d'un llibre. Inclou el lector, la biblioteca i el catàleg, amb les peticions i respostes."
+  ],
+  "Dibuja con CeTZ una octava de piano con siete teclas blancas y cinco negras. Resalta do, mi y sol en verde y escribe el nombre de cada nota debajo.": [
+    "Use CeTZ to draw a piano octave with seven white keys and five black ones. Highlight C, E and G in green and name each note below.",
+    "Dibuixa amb CeTZ una octava de piano amb set tecles blanques i cinc negres. Ressalta do, mi i sol en verd i escriu el nom de cada nota davall."
+  ],
+  "Representa con Lilaq dos ondas sinusoidales desfasadas 90 grados durante dos periodos. Usa colores distintos e identifica la señal adelantada.": [
+    "Use Lilaq to plot two sine waves 90 degrees apart over two periods. Use different colours and identify the leading wave.",
+    "Representa amb Lilaq dos ones sinusoidals desfasades 90 graus durant dos períodes. Usa colors diferents i identifica el senyal avançat."
+  ],
   "Insertar gráfico": ["Insert chart", "Insereix un gràfic"],
   "Datos de ejemplo": ["Sample data", "Dades d’exemple"],
   "Subir CSV…": ["Upload CSV…", "Puja un CSV…"],

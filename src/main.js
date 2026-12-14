@@ -1,3 +1,4 @@
+import { showSvg } from './editor/svg-image.js'
 import { setupSession, warnOnExit } from './session.js'
 import { setupGithub } from './github/ui.js'
 import { locale, t, translatePage } from './i18n.js'
@@ -57,7 +58,16 @@ async function render() {
   const start = performance.now()
   const version = revision
   const snapshot = new Map(project.files)
+  const notice = setTimeout(() => {
+    if (version === revision && id === renderId)
+      $('output').textContent = t('Compilando…')
+  }, 900)
   const { svg, ok, diagnostics } = await compile(snapshot, mode)
+    .catch((error) => {
+      if (id === renderId) $('output').textContent = t('Error de compilación')
+      throw error
+    })
+    .finally(() => clearTimeout(notice))
   if (version !== revision || id !== renderId) return
   ui.mark(diagnostics)
   const failed = diagnostics.some((d) => d.severity === 'error')
@@ -217,20 +227,7 @@ function files() {
       compile(next, 'svg')
         .then(({ svg }) => {
           if (!svg) return
-          // The renderer emits HTML-compatible SVG, including non-XML text spans.
-          const fragment = document.createElement('template')
-          fragment.innerHTML = svg
-          const root = fragment.content.querySelector('svg')
-          root
-            .querySelectorAll('script,foreignObject')
-            .forEach((el) => el.remove())
-          root.setAttribute('fill', 'none')
-          const xml = new XMLSerializer().serializeToString(root)
-          const url = URL.createObjectURL(
-            new Blob([xml], { type: 'image/svg+xml' }),
-          )
-          img.onload = img.onerror = () => URL.revokeObjectURL(url)
-          img.src = url
+          showSvg(img, svg)
         })
         .catch(console.warn)
     }

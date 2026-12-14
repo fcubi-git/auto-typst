@@ -1,3 +1,4 @@
+import './typst-language.js'
 import { t } from '../i18n.js'
 import * as monaco from 'monaco-editor/editor/editor.api.js'
 import EditorWorker from 'monaco-editor/editor/editor.worker.js?worker'
@@ -7,24 +8,13 @@ import { icon } from './icons.js'
 import { words } from '../spellcheck/tokenize.js'
 
 self.MonacoEnvironment = { getWorker: () => new EditorWorker() }
-monaco.languages.register({ id: 'typst', extensions: ['.typ'] })
-monaco.languages.setMonarchTokensProvider('typst', {
-  tokenizer: {
-    root: [
-      [/\/\/.*/, 'comment'],
-      [/#[-\w]+/, 'keyword'],
-      [/"[^"]*"/, 'string'],
-      [/^=+.*/, 'type'],
-      [/\$[^$]*\$/, 'number'],
-      [/@[-\w]+/, 'tag'],
-    ],
-  },
-})
-
 const $ = (s) => document.querySelector(s)
 export function setup(project, change, report, include) {
   const editor = monaco.editor.create($('#editor'), {
     model: null,
+    theme: 'studio',
+    matchBrackets: 'always',
+    bracketPairColorization: { enabled: true },
     automaticLayout: true,
     minimap: { enabled: false },
     wordWrap: 'on',

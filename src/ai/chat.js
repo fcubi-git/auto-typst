@@ -1,3 +1,5 @@
+import { showSvg } from '../editor/svg-image.js'
+import { setupIdeas } from './ideas.js'
 import { credential, setCredential, onLogout } from '../session.js'
 import { t, locale } from '../i18n.js'
 import { providers, endpoint, request, propose } from './byok-agent.js'
@@ -37,6 +39,15 @@ export function chat(ui, project, compile, revision) {
   const capture = selectionBridge(ui, $('selection-badge'), $('ai-mode'))
   const status = $('reply')
   const turns = new Map()
+  $('view-proposal').onclick = () => {
+    if (!pending?.svg) return
+    showSvg($('proposed-image'), pending.svg)
+    $('proposal-dialog').showModal()
+  }
+  $('proposal-dialog').onclose = () =>
+    $('proposed-image').removeAttribute('src')
+  setupIdeas($('idea-dialog'), $('idea-list'), $('prompt'))
+  $('ideas').onclick = () => $('idea-dialog').showModal()
   $('prompt').onkeydown = (event) => {
     if (event.key !== 'Enter' || event.shiftKey || event.isComposing) return
     event.preventDefault()
@@ -57,8 +68,11 @@ export function chat(ui, project, compile, revision) {
       : t('IA desactivada')
     $('prompt').disabled = $('send').disabled = !config || busy || !!pending
     $('clear-chat').disabled = busy || !!pending
+    $('ideas').disabled = busy || !!pending
     $('controls').disabled = busy
     $('ai-mode').disabled = busy || !!pending
+    $('view-proposal').hidden = !pending?.svg
+    if (!pending) $('proposal-dialog').close()
     $('review').hidden = !pending
     $('target').textContent = config
       ? t('Modelo · ') +
@@ -157,14 +171,20 @@ export function chat(ui, project, compile, revision) {
     const history = turns.get(selection.path) ?? []
     status.textContent = t('Pensando…')
     try {
-      const { answer, updated, replacement } = await propose({
+      const { answer, updated, replacement, svg } = await propose({
         history,
         language: { es: 'español', en: 'English', va: 'valencià' }[locale],
         files: new Map(project.files),
         selection,
         instruction,
-        compile,
-        ask: (prompt) => request(config, prompt, signal),
+        compile: (...args) => {
+          status.textContent = t('Compilando…')
+          return compile(...args)
+        },
+        ask: (prompt) => {
+          status.textContent = t('Pensando…')
+          return request(config, prompt, signal)
+        },
         current: () => !signal.aborted && revision() === version,
       })
       if (signal.aborted) return
@@ -185,7 +205,7 @@ export function chat(ui, project, compile, revision) {
       }
       if (version !== revision())
         throw Error(t('El documento cambió. Vuelve a solicitar la edición.'))
-      pending = { selection, replacement, version, instruction }
+      pending = { selection, replacement, version, instruction, svg }
       status.textContent = t('Compilación correcta. Revisa los cambios.')
       $('prompt').value = ''
     } catch (error) {

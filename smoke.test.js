@@ -255,3 +255,32 @@ test('galería multiarchivo con paquetes locales y PDF vectorial', async () => {
   files.set('sub/g.typ', '#import "@preview/cetz:9.9.9"')
   assert.equal((await compile(files)).diagnostics[0].file, 'sub/g.typ')
 })
+
+import { examples } from './src/editor/examples.js'
+import { libraryHint, library } from './src/ai/library.js'
+test('las guías de IA se eligen por petición y no se adjuntan ejemplos irrelevantes', () => {
+  assert.equal(library.length, 10)
+  for (const entry of library) {
+    const hint = libraryHint(entry.name, '')
+    assert.ok(hint.includes(entry.code))
+  }
+  assert.ok(libraryHint('Dibuja un pentagrama', '').includes(examples.scoryst))
+  assert.ok(!libraryHint('Corrige el texto', '').includes(examples.scoryst))
+  assert.ok(libraryHint('Windows shortcuts', '').includes(examples.keyle))
+  assert.ok(
+    libraryHint('Un mapa de Karnaugh', '').includes(examples['k-mapper']),
+  )
+})
+test('ocho bibliotecas en capítulos, con SVG y PDF', async () => {
+  const compile = await createLocalEngine()
+  const files = new Map([['main.typ', '#include "sub/e.typ"']])
+  for (const [name, code] of Object.entries(examples)) {
+    files.set('sub/e.typ', code)
+    const result = await compile(files)
+    assert.deepEqual(result.diagnostics, [], name)
+    assert.ok(/<path|<image [^>]+data:image\/svg/.test(result.svg), name)
+    const { pdf, diagnostics } = await compile(files, 'pdf')
+    assert.deepEqual(diagnostics, [], name)
+    assert.equal(Buffer.from(pdf.subarray(0, 5)).toString(), '%PDF-', name)
+  }
+})

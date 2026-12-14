@@ -228,6 +228,9 @@
           <div id="history"></div>
           <p id="reply" role="status"></p>
           <div id="review" hidden>
+            <button id="view-proposal" data-icon="Eye" hidden>
+              Ver propuesta
+            </button>
             <div id="diff"></div>
             <div class="actions">
               <button id="reject">Rechazar</button
@@ -248,6 +251,13 @@
             aria-label="Mensaje"
           ></textarea>
           <small>Intro para enviar · Mayús + Intro para nueva línea</small
+          ><button
+            id="ideas"
+            type="button"
+            data-icon="Lightbulb"
+            title="Sugerencias para la IA"
+          >
+            Ideas</button
           ><button id="send" class="primary" disabled>Enviar</button>
         </form>
       </section>
@@ -365,6 +375,30 @@
         </div>
       </form>
     </dialog>
+    <dialog id="proposal-dialog">
+      <h2>
+        Vista previa de la propuesta<button
+          data-close
+          data-icon="X"
+          title="Cerrar"
+        ></button>
+      </h2>
+      <img id="proposed-image" alt="Vista previa de la propuesta" />
+    </dialog>
+    <dialog id="idea-dialog">
+      <h2>
+        Sugerencias para la IA<button
+          data-icon="X"
+          title="Cerrar"
+          data-close
+        ></button>
+      </h2>
+      <p>
+        Elige una idea para añadirla al mensaje. Puedes editarla antes de
+        enviarla.
+      </p>
+      <div id="idea-list"></div>
+    </dialog>
     <dialog id="chart-dialog">
       <h2>
         Insertar gráfico<button
@@ -466,6 +500,7 @@
           >Geometría
         </button>
       </div>
+      <div id="library-charts"></div>
       <div class="chart-data">
         <button data-chart="Datos CSV">
           <svg

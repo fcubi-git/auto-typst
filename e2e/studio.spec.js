@@ -669,3 +669,87 @@ test('gráficos bajo demanda, CSV, PDF y ZIP', async ({ page }) => {
     'csv("/datos/medida.csv")',
   )
 })
+
+test('Monaco ilumina ambas posiciones de cada par anidado y distingue sintaxis', async ({
+  page,
+}) => {
+  await endOfFile(page)
+  await page.keyboard.press('Control+a')
+  await page.keyboard.insertText('#{text([hola])}')
+  const pairs = page.locator('#editor .bracket-match')
+  for (const key of ['Home', 'ArrowRight', 'ArrowRight'])
+    await page.keyboard.press(key)
+  await expect(pairs).toHaveCount(2)
+  const positions = () =>
+    pairs.evaluateAll((nodes) =>
+      nodes.map((el) => el.offsetLeft).sort((a, b) => a - b),
+    )
+  const outer = await positions()
+  for (let i = 0; i < 4; i++) await page.keyboard.press('ArrowRight')
+  await expect
+    .poll(async () => (await positions())[0])
+    .toBeGreaterThan(outer[0])
+  const middle = await positions()
+  await page.keyboard.press('ArrowRight')
+  await expect
+    .poll(async () => (await positions())[0])
+    .toBeGreaterThan(middle[0])
+  await expect(
+    page
+      .locator('.view-line span')
+      .filter({ hasText: /^text$/ })
+      .last(),
+  ).toHaveCSS('color', 'rgb(106, 51, 164)')
+})
+test('galería de partitura y sugerencia editable de atajos con validación', async ({
+  page,
+}) => {
+  const { examples } = await import('../src/editor/examples.js')
+  const prompts = []
+  await page.route(
+    'https://generativelanguage.googleapis.com/**',
+    async (route) => {
+      prompts.push(route.request().postDataJSON().contents[0].parts[0].text)
+      const text = JSON.stringify({ replacement: '\n\n' + examples.keyle })
+      await route.fulfill({
+        json: { candidates: [{ content: { parts: [{ text }] } }] },
+      })
+    },
+  )
+  await endOfFile(page)
+  const paths = page.locator('#preview image.typst-image')
+  const count = await paths.count()
+  await page.click('#insert-chart')
+  await expect(page.locator('#library-charts button')).toHaveCount(8)
+  await page.click('[data-chart="Partitura horizontal"]')
+  await expect.poll(() => paths.count()).toBeGreaterThan(count)
+  await page.click('[data-panel=chat]')
+  await page.click('#chat .settings')
+  await page.fill('#key', 'mock')
+  await page.click('#settings-form .primary')
+  await page.fill('#prompt', 'Para 1º de ESO.')
+  await page.click('#ideas')
+  await expect(page.locator('#idea-list button')).toHaveCount(10)
+  await page.click('[data-library="keyle"]')
+  await expect(page.locator('#prompt')).toHaveValue(
+    /^Para 1º de ESO.\n.*Windows/,
+  )
+  expect(prompts).toHaveLength(0)
+  await page.press('#prompt', 'Enter')
+  await expect(page.locator('#accept')).toBeVisible()
+  await page.click('#view-proposal')
+  await expect
+    .poll(() =>
+      page.locator('#proposed-image').evaluate((img) => img.naturalWidth),
+    )
+    .toBeGreaterThan(0)
+  await page.click('#proposal-dialog [data-close]')
+  expect(prompts[0]).toContain('keyle.config()')
+  expect(prompts[0]).not.toContain('pintorita.render(')
+  await page.click('#accept')
+  await checkPdf(page, '#download', 'main.pdf')
+  const zip = await JSZip.loadAsync(await download(page, 'export'))
+  const source = await zip.file('main.typ').async('string')
+  expect(source).toContain('@preview/scoryst')
+  expect(source).toContain('@preview/keyle')
+})
