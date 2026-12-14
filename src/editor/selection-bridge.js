@@ -1,43 +1,66 @@
-export function selectionBridge(ui, badge) {
-  function capture() {
-    const range = ui.editor.getSelection()
-    if (!range || range.isEmpty()) return null
+// Monaco counts UTF-16 offsets and includes the model's actual line endings.
+export function selectionBridge(ui, badge, mode) {
+  function target() {
     const model = ui.editor.getModel()
-    const source = model.getValue()
-    const start = model.getOffsetAt(range.getStartPosition())
-    const end = model.getOffsetAt(range.getEndPosition())
-    const lines = source.split('\n')
-    return {
-      path: ui.active,
-      range,
-      before: lines
-        .slice(
-          Math.max(0, range.startLineNumber - 16),
-          range.startLineNumber - 1,
-        )
-        .join('\n'),
-      selected: source.slice(start, end),
-      after: lines
-        .slice(range.endLineNumber, range.endLineNumber + 15)
-        .join('\n'),
-      assemble: (text) => source.slice(0, start) + text + source.slice(end),
-    }
+    const selection = ui.editor.getSelection()
+    const action = mode.value
+    const range =
+      action === 'end'
+        ? model.getFullModelRange().collapseToEnd()
+        : action === 'cursor'
+          ? selection.collapseToEnd()
+          : action === 'file'
+            ? model.getFullModelRange()
+            : selection
+    const start = range.getStartPosition()
+    const end = range.getEndPosition()
+    const position = (p) => p.lineNumber + ':' + p.column
+    const label =
+      ui.active +
+      (action === 'file'
+        ? ''
+        : ' · ' +
+          position(start) +
+          (range.isEmpty() ? '' : ' – ' + position(end)))
+    return { path: ui.active, action, range, label }
   }
+
+  let previousPath, hadSelection
   function update() {
-    const range = ui.editor.getSelection()
-    badge.hidden = !range || range.isEmpty()
-    badge.textContent = badge.hidden
-      ? ''
-      : '✂ Archivo ' +
-        ui.active +
-        ' (líneas ' +
-        range.startLineNumber +
-        '–' +
-        range.endLineNumber +
-        ')'
+    const selection = ui.editor.getSelection()
+    if (!selection) return
+    const selected = !selection.isEmpty()
+    if (previousPath !== ui.active || selected !== hadSelection) {
+      mode.replaceChildren()
+      if (selected) {
+        mode.add(new Option('Editar selección', 'edit'))
+        mode.add(new Option('Completar selección', 'complete'))
+      } else {
+        mode.add(new Option('Insertar en el cursor', 'cursor'))
+      }
+      mode.add(new Option('Insertar al final del archivo', 'end'))
+      mode.add(new Option('Editar archivo activo', 'file'))
+      previousPath = ui.active
+      hadSelection = selected
+    }
+    badge.hidden = false
+    badge.textContent = target().label
   }
+  mode.onchange = update
   ui.editor.onDidChangeCursorSelection(update)
   ui.editor.onDidChangeModel(update)
   update()
-  return capture
+  return () => {
+    const info = target()
+    const model = ui.editor.getModel()
+    const source = model.getValue()
+    const start = model.getOffsetAt(info.range.getStartPosition())
+    const end = model.getOffsetAt(info.range.getEndPosition())
+    const before = source.slice(0, start)
+    const selected = source.slice(start, end)
+    const after = source.slice(end)
+    // Complete appends at the right boundary without overwriting the selection.
+    if (info.action === 'complete') info.range = info.range.collapseToEnd()
+    return { ...info, before, selected, after, eol: model.getEOL() }
+  }
 }

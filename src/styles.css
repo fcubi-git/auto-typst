@@ -531,7 +531,21 @@ small {
 #ask button {
   float: right;
 }
+#ai-mode {
+  width: 100%;
+  border: 1px solid #aebfb7;
+  font-weight: 600;
+  color: #06472f;
+}
+#ask small {
+  display: block;
+  line-height: 1.35;
+  margin-bottom: 5px;
+}
 #selection-badge {
+  margin: 5px 0;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
   background: var(--tint);
   padding: 7px;
   border-radius: 4px;

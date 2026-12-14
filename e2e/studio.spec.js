@@ -65,7 +65,7 @@ test('diagnósticos simultáneos, navegación y paneles', async ({ page }) => {
   await expect(page.locator('#right')).toBeVisible()
 })
 
-test('BYOK simulado, selección, deshacer y reintento global', async ({
+test('BYOK simulado, selección, deshacer y reintento en el capítulo activo', async ({
   page,
 }) => {
   await page.click('[data-panel=chat]')
@@ -86,7 +86,12 @@ test('BYOK simulado, selección, deshacer y reintento global', async ({
     calls.push(req.postDataJSON())
     const text = JSON.stringify({ replacement: 'Reemplazo' })
     const content = JSON.stringify({
-      files: { 'main.typ': calls.length === 3 ? '#{' : '= Nuevo' },
+      changes: [
+        {
+          find: 'Impedancia inductiva',
+          replace: calls.length === 3 ? '#{' : 'Nuevo',
+        },
+      ],
     })
     await route.fulfill({
       json: req.url().includes('googleapis')
@@ -122,9 +127,11 @@ test('BYOK simulado, selección, deshacer y reintento global', async ({
   await page.click('#chat .settings')
   await page.selectOption('#provider', 'openai')
   await save()
+  await page.selectOption('#ai-mode', 'file')
   await page.fill('#prompt', 'Nuevo título')
   await page.click('#send')
-  await expect(page.locator('#diff')).toContainText('main.typ')
+  await expect(page.locator('#diff')).toContainText('capitulos/tema1.typ')
+  expect(JSON.stringify(calls)).not.toContain('Circuitos eléctricos')
   await page.click('#accept')
   await expect(page.locator('.view-lines').first()).toContainText('Nuevo')
   expect(calls).toHaveLength(4)
@@ -411,7 +418,7 @@ test('perfiles de IA y URL genérica', async ({ page }) => {
   await page.route('https://**/*', async (route) => {
     const req = route.request()
     calls.push(req)
-    const text = JSON.stringify({ files: { 'main.typ': '= Documento' } })
+    const text = JSON.stringify({ replacement: 'Documento ' })
     await route.fulfill({
       json: req.url().includes('anthropic')
         ? { content: [{ type: 'text', text }] }
@@ -445,4 +452,60 @@ test('perfiles de IA y URL genérica', async ({ page }) => {
     expect(req.postDataJSON().model).toBe(model)
     if (provider === 'claude') expect(req.headers()['x-api-key']).toBe('mock')
   }
+})
+
+test('la IA respeta los dos lados de una selección, el cursor y el final del capítulo', async ({
+  page,
+}) => {
+  const contexts = []
+  const replies = ['faltante', ' con texto', '\n\nÚltimo párrafo']
+  await page.route(
+    'https://generativelanguage.googleapis.com/**',
+    async (route) => {
+      const prompt = route.request().postDataJSON().contents[0].parts[0].text
+      contexts.push(JSON.parse(prompt.split('\nDocumento: ')[1]))
+      const text = JSON.stringify({ replacement: replies.shift() })
+      await route.fulfill({
+        json: { candidates: [{ content: { parts: [{ text }] } }] },
+      })
+    },
+  )
+  await page.click('[data-panel=chat]')
+  await page.click('#chat .settings')
+  await page.fill('#key', 'mock')
+  await page.click('#settings-form .primary')
+  await page.click('#files button:text("tema1.typ")')
+  await endOfFile(page)
+  const intro = 'Inicio remoto\n\n' + 'Párrafo.\n'.repeat(20)
+  await page.keyboard.insertText('\n\n' + intro + 'Antes  después.')
+  await page.keyboard.press('Home')
+  for (let i = 0; i < 6; i++) await page.keyboard.press('ArrowRight')
+  const ask = async (instruction) => {
+    await page.fill('#prompt', instruction)
+    await page.click('#send')
+    await page.click('#accept')
+  }
+  await expect(page.locator('#ai-mode')).toHaveValue('cursor')
+  await ask('Añade una palabra')
+  expect(contexts[0].before.endsWith(intro + 'Antes ')).toBe(true)
+  expect(contexts[0].after).toBe(' después.')
+  await page.keyboard.press('Control+End')
+  await page.keyboard.press('Home')
+  for (let i = 0; i < 6; i++) await page.keyboard.press('ArrowRight')
+  for (let i = 0; i < 8; i++) await page.keyboard.press('Shift+ArrowRight')
+  await page.selectOption('#ai-mode', 'complete')
+  await ask('Completa')
+  expect(contexts[1]).toEqual({ ...contexts[0], selected: 'faltante' })
+  await page.keyboard.press('Control+Home')
+  await page.selectOption('#ai-mode', 'end')
+  await ask('Añade un párrafo')
+  expect(contexts[2].after).toBe('')
+  expect(contexts[2].before.endsWith('Antes faltante con texto después.')).toBe(
+    true,
+  )
+  expect(JSON.stringify(contexts)).not.toContain('Circuitos eléctricos')
+  const zip = await JSZip.loadAsync(await download(page, 'export'))
+  expect(await zip.file('capitulos/tema1.typ').async('string')).toBe(
+    contexts[2].before + '\n\nÚltimo párrafo',
+  )
 })

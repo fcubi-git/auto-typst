@@ -44,14 +44,24 @@ test('BYOK limita los reintentos y descarta respuestas obsoletas sin escribir', 
   let calls = 0
   const options = {
     files,
+    selection: {
+      path: 'main.typ',
+      action: 'cursor',
+      before: 'Original',
+      selected: '',
+      after: '',
+      eol: '\n',
+    },
     instruction: 'cambio',
     current: () => true,
     ask: async () => {
       calls++
-      return { files: { 'main.typ': '#{' } }
+      return { replacement: '#{' }
     },
     compile: async () => ({
-      diagnostics: [{ severity: 'error', message: 'inválido' }],
+      diagnostics: [
+        { severity: 'error', file: 'main.typ', message: 'inválido' },
+      ],
     }),
   }
   await assert.rejects(propose(options), /inválido/)
@@ -115,4 +125,64 @@ test('la tabla trata el contenido de cada celda como texto', async () => {
   const { svg, diagnostics } = await compile(new Map([['main.typ', table]]))
   assert.deepEqual(diagnostics, [])
   assert.ok(svg.includes('Precio'))
+})
+
+test('la IA solo recibe el archivo activo y no reenvía errores de otros archivos', async () => {
+  const path = 'capitulo.typ'
+  const files = new Map([
+    ['main.typ', encode('privado')],
+    [path, encode('uno dos uno')],
+  ])
+  const options = {
+    files,
+    selection: {
+      path,
+      action: 'file',
+      before: '',
+      selected: 'uno dos uno',
+      after: '',
+      eol: '\n',
+    },
+    instruction: 'cambia dos',
+    current: () => true,
+    ask: async (prompt) => {
+      assert.doesNotMatch(prompt, /privado|main\.typ/)
+      return { changes: [{ find: 'dos', replace: 'tres' }] }
+    },
+    compile: async (candidate) => {
+      assert.equal(decode(candidate.get(path)), 'uno tres uno')
+      assert.equal(decode(candidate.get('main.typ')), 'privado')
+      return { ok: true, diagnostics: [] }
+    },
+  }
+  assert.equal((await propose(options)).updated, 'uno tres uno')
+  await assert.rejects(
+    propose({
+      ...options,
+      ask: async () => ({ changes: [{ find: 'uno', replace: 'X' }] }),
+    }),
+    /única/,
+  )
+  await assert.rejects(
+    propose({ ...options, ask: async () => ({ files: { 'main.typ': 'X' } }) }),
+    /Faltan/,
+  )
+  let calls = 0
+  await assert.rejects(
+    propose({
+      ...options,
+      compile: async () => {
+        calls++
+        return {
+          ok: false,
+          diagnostics: [
+            { file: 'main.typ', severity: 'error', message: 'privado' },
+          ],
+        }
+      },
+    }),
+    /privado/,
+  )
+  assert.equal(calls, 1)
+  assert.equal(decode(files.get(path)), 'uno dos uno')
 })
