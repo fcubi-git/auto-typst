@@ -1185,30 +1185,6 @@ dialog button + button {
   object-fit: contain;
   object-position: center;
 }
-#exam-custom {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  flex-wrap: wrap;
-  font-size: 13px;
-  border-top: 1px solid var(--line);
-  margin-top: 16px;
-  padding-top: 12px;
-}
-#exam-custom input {
-  width: auto;
-  max-width: 100%;
-  margin: 0;
-  padding: 4px;
-}
-#exam-custom input::file-selector-button {
-  color: var(--green);
-  background: var(--tint);
-  border: 0;
-  border-radius: 4px;
-  cursor: pointer;
-  padding: 6px;
-}
 :root.dark {
   color-scheme: dark;
   color: #e4efea;

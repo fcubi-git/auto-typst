@@ -2,7 +2,7 @@ import { showSvg } from './editor/svg-image.js'
 import { setupSession, warnOnExit } from './session.js'
 import { setupGithub } from './github/ui.js'
 import { locale, t, translatePage } from './i18n.js'
-import { templates, blankProject } from './templates.js'
+import { templates, blankProject, examHeader } from './templates.js'
 import './styles.css'
 import './editor/icons.js'
 import { layout } from './editor/layout.js'
@@ -186,13 +186,19 @@ function files() {
   $('#templates').onclick = async () => {
     $('#gallery').showModal()
     if ($('#cards').children.length) return
-    for (const entry of templates(locale)) {
-      const button = document.createElement('button')
-      const img = document.createElement('img')
-      img.alt = ''
-      button.append(img, entry.name)
-      $('#cards').append(button)
-      function renderCard(files) {
+    const error = $('#gallery-error')
+    error.textContent = ''
+    try {
+      const response = await fetch('templates/' + examHeader)
+      if (!response.ok) throw Error(examHeader + ' HTTP ' + response.status)
+      const bytes = new Uint8Array(await response.arrayBuffer())
+      if ($('#cards').children.length) return
+      for (const { name, files } of templates(locale, bytes)) {
+        const button = document.createElement('button')
+        const img = document.createElement('img')
+        img.alt = ''
+        button.append(img, name)
+        $('#cards').append(button)
         const next = new Map(
           [...files].map(([path, value]) => [
             path,
@@ -206,41 +212,19 @@ function files() {
         if (files.has('piano.typ')) {
           img.className = 'landscape'
           img.src = 'examples/piano.webp'
-          return
+          continue
         }
         compile(next, 'svg')
           .then(({ svg, diagnostics }) => {
             if (!svg) throw Error(diagnostics.map((d) => d.message).join(' · '))
             showSvg(img, svg)
           })
-          .catch((error) => {
-            $('#exam-error').textContent = error.message
+          .catch((e) => {
+            error.textContent = e.message
           })
       }
-      renderCard(entry.files)
-      if (entry.exam)
-        $('#exam-header').onchange = async (event) => {
-          const file = event.target.files[0]
-          $('#exam-error').textContent = ''
-          if (!file) return renderCard(entry.files)
-          try {
-            button.disabled = true
-            const ext = { 'image/png': 'png', 'image/jpeg': 'jpg' }[file.type]
-            if (!ext) throw Error()
-            const bitmap = await createImageBitmap(file)
-            bitmap.close()
-            const bytes = new Uint8Array(await file.arrayBuffer())
-            renderCard(
-              templates(locale, ext, bytes).find((item) => item.exam).files,
-            )
-          } catch {
-            event.target.value = ''
-            renderCard(entry.files)
-            $('#exam-error').textContent = t('Selecciona un PNG o JPG válido.')
-          } finally {
-            button.disabled = false
-          }
-        }
+    } catch (e) {
+      error.textContent = e.message
     }
   }
   $('#zip').onchange = run(async (event) => {

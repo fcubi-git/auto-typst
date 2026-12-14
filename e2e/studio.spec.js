@@ -782,26 +782,23 @@ test('tema oscuro, proyecto en blanco y configuración sin clave', async ({
   await page.uncheck('#dark')
   await expect(page.locator('html')).not.toHaveClass(/dark/)
 })
-test('examen con cabecera local, cuatro páginas y ZIP autocontenido', async ({
+test('examen con cabecera original solo en primera página y ZIP autocontenido', async ({
   page,
 }) => {
-  const bytes = await page.locator('.brand').screenshot()
+  const name = 'cabecera-docum-vinalopo-26-27.png'
+  const bytes = await readFile('public/templates/' + name)
   await page.click('#menu > summary')
   await page.click('#new-project summary')
   await page.click('#templates')
-  await page.setInputFiles('#exam-header', {
-    name: 'cabecera.png',
-    mimeType: 'image/png',
-    buffer: bytes,
-  })
   await page.getByRole('button', { name: 'Examen', exact: true }).click()
   await page.click('#proceed')
   await expect(page.locator('.sheet')).toHaveCount(4)
-  await expect(page.locator('.sheet image.typst-image')).toHaveCount(4)
+  await expect(page.locator('.sheet image.typst-image')).toHaveCount(1)
+  await expect(
+    page.locator('.sheet').first().locator('image.typst-image'),
+  ).toHaveCount(1)
   const zip = await JSZip.loadAsync(await download(page, 'export'))
-  expect(await zip.file('imagenes/cabecera.png').async('nodebuffer')).toEqual(
-    bytes,
-  )
+  expect(await zip.file('imagenes/' + name).async('nodebuffer')).toEqual(bytes)
   expect(await zip.file('main.typ').async('string')).toContain('Ley de Coulomb')
   await checkPdf(page, '#download', 'main.pdf')
 })

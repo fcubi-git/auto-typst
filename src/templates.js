@@ -12,7 +12,9 @@ export function blankProject(locale) {
 `
 }
 
-export function templates(locale, header, imageBytes) {
+export const examHeader = 'cabecera-docum-vinalopo-26-27.png'
+
+export function templates(locale, headerBytes) {
   const pick = (es, en, va) => ({ es, en, va })[locale]
   const common =
     '#set page(paper: "a4", margin: 24mm)\n#set text(lang: "' +
@@ -39,7 +41,6 @@ export function templates(locale, header, imageBytes) {
     'Programació didàctica',
   )
   const item = (name, body, extra = {}) => ({
-    exam: name === exam,
     name,
     files: new Map(
       Object.entries({ 'main.typ': common + body + '\n', ...extra }),
@@ -129,7 +130,9 @@ ${pick('Ofrece apoyos visuales y tiempos flexibles.', 'Provide visual aids and f
       `
 #set page(
   margin: (top: 40mm, bottom: 23mm, x: 21mm),
-  header: ${header ? 'image("imagenes/cabecera.' + header + '", width: 100%, height: 20mm, fit: "contain")' : 'none'},
+  header: context if counter(page).get().first() == 1 {
+    image("imagenes/${examHeader}", width: 100%)
+  },
   header-ascent: 24%,
   numbering: "1/1",
 )
@@ -181,7 +184,7 @@ ${pick('Ofrece apoyos visuales y tiempos flexibles.', 'Provide visual aids and f
   ${pick('Usa el sistema internacional. Recuerda que', 'Use SI units. Remember that', 'Usa el sistema internacional. Recorda que')} $1 thin "µC" = 10^(-6) "C"$.
 ]
 `,
-      header ? { ['imagenes/cabecera.' + header]: imageBytes } : {},
+      { ['imagenes/' + examHeader]: headerBytes },
     ),
     item(
       pick('Piano a dos manos', 'Piano for two hands', 'Piano a dos mans'),

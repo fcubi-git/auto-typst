@@ -187,15 +187,28 @@ test('la IA solo recibe el archivo activo y no reenvía errores de otros archivo
   assert.equal(decode(files.get(path)), 'uno dos uno')
 })
 
-import { templates, blankProject } from './src/templates.js'
+import { readFileSync } from 'node:fs'
+import { templates, blankProject, examHeader } from './src/templates.js'
 test('las seis plantillas compilan en los tres idiomas', async () => {
   const compile = await createLocalEngine()
   for (const locale of ['es', 'en', 'va']) {
-    const gallery = templates(locale)
+    const gallery = templates(
+      locale,
+      new Uint8Array(readFileSync('public/templates/' + examHeader)),
+    )
     assert.equal(gallery.length, 6)
     for (const [index, { files }] of gallery.entries()) {
+      assert.equal(files.has('imagenes/' + examHeader), index === 3)
       const { svg, diagnostics } = await compile(files)
       assert.deepEqual(diagnostics, [])
+      if (index === 3)
+        assert.deepEqual(
+          svg
+            .split('class="typst-page"')
+            .slice(1)
+            .map((page) => page.includes('class="typst-image"')),
+          [true, false, false, false],
+        )
       assert.equal(
         svg.match(/class="typst-page"/g).length,
         [2, 1, 1, 4, 1, 5][index],
