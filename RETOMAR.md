@@ -1,13 +1,13 @@
 # Cómo retomar Auto Typst
 
-Actualizado el 14 de diciembre de 2026. La [app pública](https://auto-typst.perkycaramel32.chatgpt.site/) corresponde al código de aplicación del commit `54f47ac`. La entrega se divide entre la rama `codex/vite-typst-smoke` (fases 0 y 1) y `codex/studio` (fases 2 a 4). Comprueba el estado de los PR antes de partir de `main`. El segundo cambio se construyó sobre el primero.
+Actualizado el 14 de diciembre de 2026. La [app pública](https://auto-typst.perkycaramel32.chatgpt.site/) corresponde al código de aplicación del commit `2f107f7`. La entrega se divide entre la rama `codex/vite-typst-smoke` (fases 0 y 1) y `codex/studio` (fases 2 a 4). Comprueba el estado de los PR antes de partir de `main`. El segundo cambio se construyó sobre el primero.
 
 ## Primeros diez minutos
 
 1. Lee [AGENTS.md](AGENTS.md). Conserva Vite, Vanilla JS ESM y el procesamiento local. Evita introducir un backend, Git dentro de la aplicación o proxies CORS.
 2. Usa Node 24, ejecuta `npm ci` y luego `npm run dev`. Abre la dirección que imprime Vite. OPFS requiere HTTPS o localhost.
-3. Ejecuta `npm test` y `npm run build`. En esta entrega pasaron nueve pruebas de Node. Vite avisa del tamaño del módulo de Monaco, que se carga por separado. El aviso no impide generar `dist/`.
-4. Instala Chromium con `npx playwright install chromium` y ejecuta `npm run test:e2e` después del build. Si ya hay Chromium del sistema, usa `CHROMIUM_PATH=/usr/bin/chromium npm run test:e2e`. La última revisión ejecutó las catorce pruebas de navegador en Chromium. Los proveedores de IA se simulan.
+3. Ejecuta `npm test` y `npm run build`. En esta entrega pasaron diez pruebas de Node. Vite avisa del tamaño del módulo de Monaco, que se carga por separado. El aviso no impide generar `dist/`.
+4. Instala Chromium con `npx playwright install chromium` y ejecuta `npm run test:e2e` después del build. Si ya hay Chromium del sistema, usa `CHROMIUM_PATH=/usr/bin/chromium npm run test:e2e`. La última revisión ejecutó las dieciséis pruebas de navegador en Chromium. Los proveedores de IA se simulan.
 5. Para revisar el build manualmente usa `npm run preview`. No lo abras desde file://. Si Playwright espera al servidor sin arrancar, comprueba el puerto 4197 y el host. Vite llegó a escuchar en ::1 mientras la prueba consultaba 127.0.0.1. La configuración actual fija IPv4.
 
 ## Dónde intervenir
@@ -37,12 +37,20 @@ Actualizado el 14 de diciembre de 2026. La [app pública](https://auto-typst.per
 - El diccionario catalán completo superó 20 segundos al expandir afijos. El worker selecciona raíces candidatas y delega su validación a nspell. Es una heurística que puede omitir formas encadenadas. El tokenizador tampoco es un parser completo de Typst. Prueba comentarios, etiquetas, ecuaciones y directivas al cambiarlo.
 - El atajo Ctrl + barra invertida pausa la vista previa. Si falta la vista en pantallas estrechas, actívala con el ojo de la barra izquierda.
 
+## Plantillas, recuperación e idiomas
+
+- El manifiesto OPFS active admite el UUID antiguo y el nuevo JSON con name y previous. El cambio de proyecto se encola tras las escrituras y se bloquea si quedan rutas sin guardar. Solo se elimina la copia más antigua después de escribir el manifiesto. La recuperación intercambia las dos referencias. El ZIP de seguridad se crea a partir de los datos en memoria, también si ha fallado el almacenamiento local.
+- Se comprobó el guardado cerrando Chromium y abriéndolo de nuevo con un perfil persistente. El navegador decide si muestra el aviso de cierre con escrituras pendientes. La navegación privada y la limpieza del almacenamiento pueden borrar ambas copias. Evita abrir varias pestañas de edición simultáneas.
+- La interfaz se traduce en src/i18n.js antes de cargar los documentos. En messages.json cada entrada española contiene las versiones inglesa y valenciana, en ese orden. El cambio de idioma espera a que se guarden los archivos y recarga la página. Los mensajes externos de Typst y del navegador pueden tener otro idioma.
+- src/templates.js genera cuatro documentos en tres idiomas. Las miniaturas usan el compilador local. El SVG de Typst contiene marcas HTML que hay que serializar como XML para mostrarlo mediante img. Prueba los doce documentos al actualizar el compilador.
+- Evita reconstruir dist durante Playwright. Una recarga durante el build puede pedir módulos que ya no están disponibles.
+
 ## Datos, seguridad y limitaciones
 
 - Cada origen, perfil y dispositivo conserva su propio proyecto. La URL privada, la pública y localhost tienen almacenes distintos. Exporta un ZIP antes de cambiar de URL, limpiar datos o importar otro proyecto. Espera el estado Guardado local antes de cerrar. Evita editar desde dos pestañas a la vez. No hay sincronización ni historial persistente.
 - Importa ZIP de confianza con main.typ en la raíz. El proyecto se reemplaza tras confirmar. No hay límite explícito de expansión. Proyectos grandes pueden agotar memoria o cuota. Los recursos binarios se conservan, pero solo los archivos .typ son editables.
 - La clave de IA se guarda sin cifrar en localStorage bajo auto-typst.byok. No la pongas en archivos, registros ni variables de Vite. Usa Borrar clave en dispositivos compartidos. El proveedor debe permitir CORS y aceptar la ruta y el modelo configurados. No se verificaron credenciales, cuotas ni modelos reales.
-- Cada solicitud envía el archivo activo completo. Las API se usan sin estado y sin sincronización periódica. El modo de archivo devuelve cambios por coincidencia exacta y única. La validación es local y se detienen los reintentos si hay errores en otro archivo. Antes se perdían el prefijo y el sufijo de una selección dentro de una línea. Conserva los índices UTF-16 de Monaco y los saltos de línea del modelo. Completar inserta en el extremo derecho de la selección y Editar sustituye el rango original. Una petición puede producir cuatro llamadas por errores de compilación. Se descartan respuestas si cambia el proyecto. El motor comprueba main.typ y sus dependencias. Los archivos desconectados y el significado del texto requieren revisión humana. Ctrl+Z deshace por archivo.
+- Cada solicitud envía el archivo activo completo y hasta ocho intercambios de ese archivo durante la sesión. Las respuestas de conversación usan el campo answer y se muestran como texto sin ejecutar HTML. Las API se usan sin estado y sin sincronización periódica. El modo de archivo devuelve cambios por coincidencia exacta y única. La validación es local y se detienen los reintentos si hay errores en otro archivo. Antes se perdían el prefijo y el sufijo de una selección dentro de una línea. Conserva los índices UTF-16 de Monaco y los saltos de línea del modelo. Completar inserta en el extremo derecho de la selección y Editar sustituye el rango original. Una petición puede producir cuatro llamadas por errores de compilación. Se descartan respuestas si cambia el proyecto. El motor comprueba main.typ y sus dependencias. Los archivos desconectados y el significado del texto requieren revisión humana. Ctrl+Z deshace por archivo.
 - Antes de ampliar el uso público, prioriza límites de tamaño y cuota en ZIP, recuperación de escrituras fallidas, pruebas en Safari y Firefox y recuperación del historial entre sesiones.
 
 ## Volver a publicar
