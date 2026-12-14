@@ -6,13 +6,17 @@ Editor de Typst en el navegador con Monaco, compilador WASM local, vista SVG, PD
 
 Usa Node 22.12+ o 24. Ejecuta `npm ci` y `npm run dev`. Para probar la versión estática ejecuta `npm run build` y `npm run preview`.
 
-La cinta modifica la sintaxis Typst del texto seleccionado o de las líneas activas. Incluye deshacer, rehacer, títulos, listas, alineación, código en línea y en bloque, imágenes, tablas y saltos de página. Usa la barra izquierda para alternar archivos, editor, vista continua y asistente. Los botones verdes con una marca lateral indican qué paneles están abiertos. Configura la IA con el engranaje y el diccionario en la barra inferior.
+La cinta modifica la sintaxis Typst del texto seleccionado o de las líneas activas. Incluye deshacer, rehacer, títulos, listas, alineación, código en línea y en bloque, imágenes, tablas y saltos de página. Usa la barra izquierda para alternar archivos, editor, vista continua y asistente. Los botones verdes con una marca lateral indican qué paneles están abiertos. El engranaje de la barra izquierda abre **Opciones**. Puedes activar el modo oscuro sin configurar la IA. La hoja y el PDF conservan los colores del documento. El robot abre el asistente. El desplegable del diccionario está en la barra inferior.
 
-El selector inferior permite elegir español, inglés o valenciano. Es independiente del diccionario. Cambiar de idioma recarga la aplicación y conserva los archivos. **Archivo → Plantillas** muestra un informe con portada, una carta, una programación didáctica, un examen y un libro con capítulos en el idioma de la interfaz.
+El selector inferior permite elegir español, inglés o valenciano. Es independiente del diccionario. Cambiar de idioma recarga la aplicación y conserva los archivos. **Archivo → Nuevo proyecto** permite crear un **Proyecto en blanco** con numeración de páginas y una guía de fuentes o elegir **Plantilla**. Hay seis opciones en el idioma de la interfaz.
+
+En **Examen**, selecciona un PNG o JPG en **Cabecera del examen** antes de pulsar la miniatura para usarlo en todas las páginas. El proyecto conserva la imagen en `imagenes/`. Las cuatro preguntas suman diez puntos y la numeración se ajusta al número de hojas. Para añadir un ejercicio utiliza `#question(5, 2)[Enunciado]` y ajusta la puntuación.
+
+En **Piano a dos manos**, el fragmento del *Himno a la alegría* está en A4 horizontal. En `main.typ`, edita la melodía en `right` y los acordes en `left`. El archivo `piano.typ` genera los pentagramas en clave de sol y de fa en cuarta línea. Scoryst convierte la notación MEI en una partitura vectorial.
 
 En **Libro con capítulos**, edita el título y la autoría en `main.typ`. Los capítulos se guardan en `capitulos/01.typ`, `02.typ` y `03.typ`. Para añadir otro crea `capitulos/04.typ`, deja marcada la inclusión en el maestro y empieza el archivo con `= Título del capítulo`. El índice y la numeración se actualizan automáticamente.
 
-Los proyectos nuevos usan A4. Para adaptar un documento anterior selecciona **Archivo → Usar papel A4**. El maestro es `main.typ`. Al crear un capítulo, deja marcada la opción de incluirlo para verlo en la vista previa y el PDF.
+Los proyectos nuevos usan A4. Para modificar el papel edita `#set page` en el documento. El maestro es `main.typ`. Al crear un capítulo, deja marcada la opción de incluirlo para verlo en la vista previa y el PDF.
 
 **Insertar imagen** admite PNG, JPEG y SVG. Elige el ancho en porcentaje y confirma la inserción. La imagen se guarda en `imagenes/` dentro del proyecto. Pulsa su nombre en el árbol para volver a usarla. **Insertar tabla** permite elegir las dimensiones, activar la fila de cabecera y escribir los datos antes de crear la tabla.
 
