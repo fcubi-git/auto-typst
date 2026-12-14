@@ -1,4 +1,18 @@
-export function templates(locale) {
+export function blankProject(locale) {
+  const guide = {
+    es: 'Cambia el nombre entre comillas para elegir la fuente.',
+    en: 'Change the name in quotes to choose the font.',
+    va: 'Canvia el nom entre cometes per a triar la font.',
+  }[locale]
+  return `#set page(paper: "a4", margin: 2cm, numbering: "1/1")
+// ${guide}
+// Serif → "Libertinus Serif" · Sans serif → "DejaVu Sans" · Mono → "DejaVu Sans Mono"
+#set text(font: "Libertinus Serif", lang: "${locale === 'va' ? 'ca' : locale}", size: 12pt)
+
+`
+}
+
+export function templates(locale, header, imageBytes) {
   const pick = (es, en, va) => ({ es, en, va })[locale]
   const common =
     '#set page(paper: "a4", margin: 24mm)\n#set text(lang: "' +
@@ -25,6 +39,7 @@ export function templates(locale) {
     'Programació didàctica',
   )
   const item = (name, body, extra = {}) => ({
+    exam: name === exam,
     name,
     files: new Map(
       Object.entries({ 'main.typ': common + body + '\n', ...extra }),
@@ -112,22 +127,92 @@ ${pick('Ofrece apoyos visuales y tiempos flexibles.', 'Provide visual aids and f
     item(
       exam,
       `
-= ${exam} · ${subject}
-*${pick('Nombre', 'Name', 'Nom')}* #line(length: 65%) #h(1fr) / 10
+#set page(
+  margin: (top: 40mm, bottom: 23mm, x: 21mm),
+  header: ${header ? 'image("imagenes/cabecera.' + header + '", width: 100%, height: 20mm, fit: "contain")' : 'none'},
+  header-ascent: 24%,
+  numbering: "1/1",
+)
+#text(size: 19pt, fill: accent, weight: "bold")[${exam} · ${pick('Electrotecnia', 'Electrical engineering', 'Electrotècnia')}]
+#v(4mm)
+#table(
+  columns: (1fr, 32mm, 40mm), stroke: 0.6pt + rgb("#879f97"),
+  inset: 3mm, align: top, rows: 18mm,
+  [*${pick('Nombre y apellidos', 'Full name', 'Nom i cognoms')}*], [*${group}*], [*${date}*],
+)
 
-${group}: #line(length: 22%) #h(1fr) ${date}: #line(length: 28%)
-#line(length: 100%, stroke: 1pt + accent)
+#v(3mm)
+#emph[${pick('Justifica cada respuesta e indica las unidades. Tiempo disponible', 'Show your working and include units. Time allowed', 'Justifica cada resposta i indica les unitats. Temps disponible')}: 50 min.]
 
-#emph[${pick('Justifica cada respuesta. Tiempo disponible', 'Explain each answer. Time allowed', 'Justifica cada resposta. Temps disponible')}: 50 min.]
-
-#let question(n, points, body) = block(width: 100%)[
-  *#n.* #body #h(1fr) #text(fill: accent)[*#points / 10*]
-  #v(40mm)
+// ${pick('n es el número de la pregunta y points indica cuánto vale.', 'n is the question number and points is its mark value.', 'n és el número de la pregunta i points indica quant val.')}
+// ${pick('body recibe el enunciado escrito entre corchetes.', 'body receives the question text in square brackets.', 'body rep l’enunciat escrit entre claudàtors.')}
+// ${pick('La cuadrícula separa el número, el enunciado y los puntos.', 'The grid separates the number, question and marks.', 'La quadrícula separa el número, l’enunciat i els punts.')}
+// ${pick('Cada llamada abre una página salvo la primera. El pie cuenta las páginas automáticamente.', 'Each call after the first starts a new page. Pages are counted automatically.', 'Cada crida obri una pàgina llevat de la primera. El peu compta les pàgines automàticament.')}
+#let question(n, points, body) = [
+  #if n > 1 { pagebreak() }
+  #line(length: 100%, stroke: 1pt + accent)
+  #grid(columns: (auto, 1fr, auto), column-gutter: 3mm,
+    text(fill: accent, weight: "bold")[#n.],
+    body,
+    text(fill: accent, weight: "bold")[#points ${pick('puntos', 'marks', 'punts')}],
+  )
+  #v(8mm)
+  #for i in range(12) {
+    line(length: 100%, stroke: 0.35pt + rgb("#c5d2ce"))
+    v(6mm)
+  }
 ]
-#question(1, 3)[${pick('Define el concepto de energía.', 'Define energy.', 'Definix el concepte d’energia.')}]
-#question(2, 3)[${pick('Explica un ejemplo de transformación de energía.', 'Explain one example of energy conversion.', 'Explica un exemple de transformació d’energia.')}]
-#question(3, 4)[${pick('Calcula la energía consumida por una lámpara de 20 W en 3 horas.', 'Calculate the energy used by a 20 W lamp in 3 hours.', 'Calcula l’energia consumida per una làmpada de 20 W en 3 hores.')}]
+
+#question(1, 3)[
+  *${pick('Ley de Ohm', 'Ohm’s law', 'Llei d’Ohm')}* \n
+  ${pick('Una resistencia de $R = 12 thin Omega$ disipa una potencia de $P = 48 thin "W"$ en corriente continua. Calcula la intensidad que circula por la resistencia y la tensión entre sus extremos. Comprueba el resultado con la ley de Ohm.', 'A resistor of $R = 12 thin Omega$ dissipates $P = 48 thin "W"$ in a DC circuit. Calculate the current through it and the voltage across it. Check your result using Ohm’s law.', 'Una resistència de $R = 12 thin Omega$ dissipa una potència de $P = 48 thin "W"$ en corrent continu. Calcula la intensitat que circula per la resistència i la tensió entre els extrems. Comprova el resultat amb la llei d’Ohm.')}
+]
+#question(2, 2)[${pick('Dos resistores de 6 Ω y 12 Ω se conectan en paralelo a una fuente de 24 V. Dibuja el esquema y calcula la resistencia equivalente y la corriente de cada rama.', 'Two resistors of 6 Ω and 12 Ω are connected in parallel across a 24 V supply. Draw the circuit and calculate the equivalent resistance and the current in each branch.', 'Dos resistors de 6 Ω i 12 Ω es connecten en paral·lel a una font de 24 V. Dibuixa l’esquema i calcula la resistència equivalent i el corrent de cada branca.')}]
+#question(3, 2)[${pick('Una lámpara de 20 W funciona 3 horas al día durante 30 días. Calcula la energía consumida en kWh y su coste a 0,20 €/kWh.', 'A 20 W lamp runs for 3 hours a day for 30 days. Calculate its energy use in kWh and the cost at €0.20 per kWh.', 'Una làmpada de 20 W funciona 3 hores al dia durant 30 dies. Calcula l’energia consumida en kWh i el cost a 0,20 €/kWh.')}]
+#question(4, 3)[
+  *${pick('Ley de Coulomb', 'Coulomb’s law', 'Llei de Coulomb')}*
+
+  ${pick('Dos partículas puntuales en el vacío tienen cargas', 'Two point particles in a vacuum have charges', 'Dos partícules puntuals en el buit tenen càrregues')}
+  $q_1 = +2 thin "µC"$ ${pick('y', 'and', 'i')} $q_2 = -3 thin "µC"$.
+  ${pick('Están separadas por una distancia de 30 cm. Calcula el módulo de la fuerza electrostática que actúa sobre cada partícula. Dibuja los dos vectores de fuerza y explica por qué las partículas se atraen.', 'They are 30 cm apart. Calculate the magnitude of the electrostatic force on each particle. Draw both force vectors and explain why the particles attract each other.', 'Estan separades per una distància de 30 cm. Calcula el mòdul de la força electroestàtica que actua sobre cada partícula. Dibuixa els dos vectors de força i explica per què les partícules s’atrauen.')}
+
+  $ F = k frac(abs(q_1 q_2), r^2) quad k approx ${pick('8","99', '8.99', '8","99')} times 10^9 thin ("N" dot "m"^2)/("C"^2) $
+
+  ${pick('Usa el sistema internacional. Recuerda que', 'Use SI units. Remember that', 'Usa el sistema internacional. Recorda que')} $1 thin "µC" = 10^(-6) "C"$.
+]
 `,
+      header ? { ['imagenes/cabecera.' + header]: imageBytes } : {},
+    ),
+    item(
+      pick('Piano a dos manos', 'Piano for two hands', 'Piano a dos mans'),
+      `
+#import "@preview/scoryst:0.2.0": score
+#import "piano.typ": staff
+#set page(flipped: true, margin: (x: 20mm, y: 22mm))
+#set par(justify: false)
+#text(11pt, tracking: 1.6pt, fill: accent)[PIANO   /   ${pick('INICIACIÓN', 'BEGINNER', 'INICIACIÓ')}]
+#line(length: 100%, stroke: 1pt + accent)
+#v(6mm)
+#text(30pt, weight: "bold")[${pick('Himno a la alegría', 'Ode to Joy', 'Himne a l’alegria')}]
+#h(1fr) Ludwig van Beethoven
+
+#text(14pt)[${pick('Sinfonía n.º 9 · Fragmento en do mayor', 'Symphony No. 9 · Excerpt in C major', 'Simfonia núm. 9 · Fragment en do major')}]
+#v(1fr)
+// ${pick('Cada cadena representa un compás. Las notas corresponden a do, re, mi, fa, sol, la y si.', 'Each string is one bar. Note names are C, D, E, F, G, A and B.', 'Cada cadena representa un compàs. Les notes corresponen a do, re, mi, fa, sol, la i si.')}
+// ${pick('Melodía en clave de sol', 'Melody in treble clef', 'Melodia en clau de sol')}
+#let right = ("eefg","gfed","ccde","edd","eefg","gfed","ccde","dcc")
+// ${pick('Acordes en clave de fa en cuarta línea. El número indica la octava.', 'Bass clef chords. Numbers indicate octaves.', 'Acords en clau de fa en quarta línia. El número indica l’octava.')}
+#let c = "c3e3g3"
+#let g = "g2b2d3"
+#let left = ((c,), (g,), (c,), (g,), (c,), (g,), (c,), (g,c))
+#score(staff(right, left), width: 100%, options: (breaks: "none", page-width: 2800, adjust-page-width: true))
+#v(1fr)
+#line(length: 100%, stroke: 0.5pt + accent)
+#text(fill: accent)[*${pick('Mano derecha', 'Right hand', 'Mà dreta')}*] · ${pick('Melodía en clave de sol', 'Melody in treble clef', 'Melodia en clau de sol')}
+#h(1fr)
+#text(fill: accent)[*${pick('Mano izquierda', 'Left hand', 'Mà esquerra')}*] · ${pick('Acordes en clave de fa', 'Chords in bass clef', 'Acords en clau de fa')}
+`,
+      { 'piano.typ': piano },
     ),
     item(
       pick('Libro con capítulos', 'Book with chapters', 'Llibre amb capítols'),
@@ -186,3 +271,29 @@ ${group}: #line(length: 22%) #h(1fr) ${date}: #line(length: 28%)
     ),
   ]
 }
+
+const piano = `#let melody(notes) = notes.clusters().enumerate().map(((i, n)) => {
+  let rhythm = if notes.len() == 3 { ("4' dots='1","8","2").at(i) } else { "4" }
+  "<note pname='" + n + "' oct='4' dur='" + rhythm + "'/>"
+}).join()
+#let chords(bar) = bar.map(notes => {
+  let tones = notes.matches(regex("[a-g][0-9]")).map(pair => {
+    "<note pname='" + pair.text.at(0) + "' oct='" + pair.text.at(1) + "'/>"
+  }).join()
+  "<chord dur='" + str(bar.len()) + "'>" + tones + "</chord>"
+}).join()
+#let staff(right,left) = {
+ let bars = right.enumerate().map(((i, notes)) => {
+  let end = if i == right.len()-1 {" right='end'"} else {""}
+  ("<measure n='" + str(i+1) + "'" + end + ">"
+    + "<staff n='1'><layer n='1'>" + melody(notes) + "</layer></staff>"
+    + "<staff n='2'><layer n='1'>" + chords(left.at(i)) + "</layer></staff></measure>")
+}).join()
+ "<mei xmlns='http://www.music-encoding.org/ns/mei' meiversion='5.0'>
+<music><body><mdiv><score><scoreDef meter.count='4' meter.unit='4'>
+<staffGrp symbol='brace' bar.thru='true'>
+<staffDef n='1' lines='5' clef.shape='G' clef.line='2'/>
+<staffDef n='2' lines='5' clef.shape='F' clef.line='4'/>
+</staffGrp></scoreDef><section>" + bars + "</section></score></mdiv></body></music></mei>"
+}
+`

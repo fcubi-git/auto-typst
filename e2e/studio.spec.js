@@ -189,7 +189,7 @@ test('incluir un capítulo nuevo, desbordamiento y documento maestro', async ({
   await expect(page.locator('.sheet').nth(2)).toBeAttached()
 })
 
-test('proyecto existente, A4 manual y estilos reversibles', async ({
+test('proyecto existente, tamaño personalizado y estilos reversibles', async ({
   page,
 }) => {
   const zip = new JSZip()
@@ -206,12 +206,9 @@ test('proyecto existente, A4 manual y estilos reversibles', async ({
   await confirmImport
   await expect(page.locator('.sheet')).toHaveAttribute('width', '454')
   await page.click('#menu summary')
-  await page.click('#a4')
-  await expect(page.locator('.sheet')).toHaveAttribute('width', '596')
-  await page.click('#undo')
-  await expect(page.locator('.sheet')).toHaveAttribute('width', '454')
-  await page.click('#redo')
-  await expect(page.locator('.sheet')).toHaveAttribute('height', '842')
+  await expect(page.locator('#a4')).toHaveCount(0)
+  await page.click('#menu summary')
+  await page.locator('.view-lines').first().click()
   await page.keyboard.press('Control+End')
   await page.click('[data-align=right]')
   await page.click('[data-align=left]')
@@ -222,7 +219,7 @@ test('proyecto existente, A4 manual y estilos reversibles', async ({
   await expect(page.locator('#saved')).toHaveText('Guardado local')
   await page.reload()
   await expect(page.locator('#lang')).toHaveValue('EN-GB')
-  await expect(page.locator('.sheet')).toHaveAttribute('width', '596')
+  await expect(page.locator('.sheet')).toHaveAttribute('width', '454')
 })
 
 test('la barra lateral conserva el ancho del editor y permite alternar paneles en móvil', async ({
@@ -552,9 +549,9 @@ test('idiomas, copia ZIP y recuperación del proyecto anterior', async ({
   await page.keyboard.insertText(' Texto guardado')
   await expect(page.locator('#saved')).toHaveText('Guardado local')
   for (const [lang, label] of [
-    ['en', 'Templates'],
-    ['va', 'Plantilles'],
-    ['es', 'Plantillas'],
+    ['en', 'Template'],
+    ['va', 'Plantilla'],
+    ['es', 'Plantilla'],
   ]) {
     await Promise.all([
       page.waitForEvent('load'),
@@ -564,8 +561,9 @@ test('idiomas, copia ZIP y recuperación del proyecto anterior', async ({
     await expect(page.locator('output')).toContainText('ms')
   }
   await page.click('#menu summary')
+  await page.click('#new-project summary')
   await page.click('#templates')
-  await expect(page.locator('#cards button')).toHaveCount(5)
+  await expect(page.locator('#cards button')).toHaveCount(6)
   await page.waitForFunction(
     () =>
       [...document.querySelectorAll('#cards img')].every(
@@ -578,6 +576,7 @@ test('idiomas, copia ZIP y recuperación del proyecto anterior', async ({
   await page.press('#protect', 'Escape')
   await expect(page.locator('#protect')).toBeHidden()
   await page.click('#menu summary')
+  await page.click('#new-project summary')
   await page.click('#templates')
   await page.click('#cards button:first-child')
   const [file] = await Promise.all([
@@ -602,6 +601,7 @@ test('libro con capítulos independientes e índice automático', async ({
   page,
 }) => {
   await page.click('#menu summary')
+  await page.click('#new-project summary')
   await page.click('#templates')
   await page.getByRole('button', { name: 'Libro con capítulos' }).click()
   await page.click('#proceed')
@@ -752,4 +752,56 @@ test('galería de partitura y sugerencia editable de atajos con validación', as
   const source = await zip.file('main.typ').async('string')
   expect(source).toContain('@preview/scoryst')
   expect(source).toContain('@preview/keyle')
+})
+
+test('tema oscuro, proyecto en blanco y configuración sin clave', async ({
+  page,
+}) => {
+  await page.click('#options')
+  await page.check('#dark')
+  await page.keyboard.press('Escape')
+  await expect(page.locator('.monaco-editor').first()).toHaveClass(/vs-dark/)
+  await expect(page.locator('.sheet').first()).toHaveCSS(
+    'background-color',
+    'rgb(255, 255, 255)',
+  )
+  await page.click('#menu > summary')
+  await page.click('#new-project summary')
+  await page.click('#new')
+  await page.click('#proceed')
+  await expect(page.locator('html')).toHaveClass(/dark/)
+  await expect(page.locator('#editor .view-lines').first()).toContainText(
+    'DejaVu Sans',
+  )
+  await expect(page.locator('output')).toContainText('ms')
+  const zip = await JSZip.loadAsync(await download(page, 'export'))
+  expect(await zip.file('main.typ').async('string')).toContain(
+    'numbering: "1/1"',
+  )
+  await page.click('#options')
+  await page.uncheck('#dark')
+  await expect(page.locator('html')).not.toHaveClass(/dark/)
+})
+test('examen con cabecera local, cuatro páginas y ZIP autocontenido', async ({
+  page,
+}) => {
+  const bytes = await page.locator('.brand').screenshot()
+  await page.click('#menu > summary')
+  await page.click('#new-project summary')
+  await page.click('#templates')
+  await page.setInputFiles('#exam-header', {
+    name: 'cabecera.png',
+    mimeType: 'image/png',
+    buffer: bytes,
+  })
+  await page.getByRole('button', { name: 'Examen', exact: true }).click()
+  await page.click('#proceed')
+  await expect(page.locator('.sheet')).toHaveCount(4)
+  await expect(page.locator('.sheet image.typst-image')).toHaveCount(4)
+  const zip = await JSZip.loadAsync(await download(page, 'export'))
+  expect(await zip.file('imagenes/cabecera.png').async('nodebuffer')).toEqual(
+    bytes,
+  )
+  expect(await zip.file('main.typ').async('string')).toContain('Ley de Coulomb')
+  await checkPdf(page, '#download', 'main.pdf')
 })

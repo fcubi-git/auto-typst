@@ -52,7 +52,7 @@ monaco.languages.setMonarchTokensProvider('typst', {
     ],
   },
 })
-monaco.editor.defineTheme('studio', {
+const light = {
   base: 'vs',
   inherit: true,
   rules: [
@@ -70,5 +70,29 @@ monaco.editor.defineTheme('studio', {
     'editorBracketMatch.background': '#FFDF69',
     'editorBracketMatch.border': '#986000',
     'editorBracketMatch.foreground': '#17251B',
+  },
+}
+monaco.editor.defineTheme('studio', light)
+monaco.editor.defineTheme('studio-dark', {
+  base: 'vs-dark',
+  inherit: true,
+  rules: [
+    { token: 'heading', foreground: '84EDC3', fontStyle: 'bold' },
+    { token: 'keyword', foreground: '91C5FF' },
+    { token: 'function', foreground: 'D4AEFF' },
+    { token: 'math', foreground: 'FFAED6' },
+    { token: 'number', foreground: '83E3D7' },
+    { token: 'string', foreground: 'FFBE90' },
+    { token: 'comment', foreground: '99B1A7' },
+    { token: 'strong', fontStyle: 'bold' },
+    { token: 'emphasis', fontStyle: 'italic' },
+    { token: 'tag', foreground: 'FFDC85' },
+  ],
+  colors: {
+    ...light.colors,
+    'editor.background': '#192320',
+    'editor.foreground': '#F0F6F4',
+    'editorLineNumber.foreground': '#99AEA6',
+    'editorLineNumber.activeForeground': '#8DF3C7',
   },
 })

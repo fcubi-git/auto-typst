@@ -2,7 +2,7 @@ import { showSvg } from './editor/svg-image.js'
 import { setupSession, warnOnExit } from './session.js'
 import { setupGithub } from './github/ui.js'
 import { locale, t, translatePage } from './i18n.js'
-import { templates } from './templates.js'
+import { templates, blankProject } from './templates.js'
 import './styles.css'
 import './editor/icons.js'
 import { layout } from './editor/layout.js'
@@ -30,6 +30,10 @@ const run = (fn) => (event) =>
     .then(() => fn(event))
     .catch(report)
 translatePage()
+document.documentElement.classList.toggle(
+  'dark',
+  localStorage.getItem('auto-typst.theme') === 'dark',
+)
 const example = seed()
 const seedPreview =
   import.meta.env.PROD && innerWidth > 750
@@ -112,39 +116,10 @@ function include(path) {
 }
 
 function files() {
-  $('#a4').onclick = () => {
-    ui.open('main.typ')
-    const model = ui.editor.getModel()
-    const source = model.getValue()
-    // Replace the old demo dimensions, leaving all other page options intact.
-    const setup = '#set page(paper: "a4")'
-    let next = source.replace(legacyPage, pageSetup)
-    if (next === source) {
-      const first = /^#set page\(([^()\n]*)\)/m
-      if (first.test(source)) {
-        next = source.replace(first, (_, options) => {
-          const extra = options
-            .split(',')
-            .map((p) => p.trim())
-            .filter(
-              (p) => p && !/^(?:width|height|paper|flipped)\s*:|^"/.test(p),
-            )
-          return '#set page(' + ['paper: "a4"', ...extra].join(', ') + ')'
-        })
-      } else if (!source.includes('#set page(')) next = setup + '\n' + source
-      else
-        return alert(
-          'La página tiene una configuración personalizada. Edita #set page en main.typ para cambiarla.',
-        )
-    }
-    if (source === next) return
-    ui.editor.pushUndoStop()
-    ui.editor.executeEdits('a4', [
-      { range: model.getFullModelRange(), text: next },
-    ])
-    ui.editor.pushUndoStop()
-  }
   const menu = $('#menu')
+  menu.ontoggle = () => {
+    if (!menu.open) $('#new-project').open = false
+  }
   document.addEventListener('click', (e) => {
     if (!menu.contains(e.target) || e.target.closest('#menu button'))
       menu.open = false
@@ -211,25 +186,61 @@ function files() {
   $('#templates').onclick = async () => {
     $('#gallery').showModal()
     if ($('#cards').children.length) return
-    for (const { name, files } of templates(locale)) {
+    for (const entry of templates(locale)) {
       const button = document.createElement('button')
       const img = document.createElement('img')
       img.alt = ''
-      button.append(img, name)
+      button.append(img, entry.name)
       $('#cards').append(button)
-      const next = new Map(
-        [...files].map(([path, text]) => [path, encode(text)]),
-      )
-      button.onclick = () => {
-        $('#gallery').close()
-        replace(next)
+      function renderCard(files) {
+        const next = new Map(
+          [...files].map(([path, value]) => [
+            path,
+            typeof value === 'string' ? encode(value) : value,
+          ]),
+        )
+        button.onclick = () => {
+          $('#gallery').close()
+          replace(next)
+        }
+        if (files.has('piano.typ')) {
+          img.className = 'landscape'
+          img.src = 'examples/piano.webp'
+          return
+        }
+        compile(next, 'svg')
+          .then(({ svg, diagnostics }) => {
+            if (!svg) throw Error(diagnostics.map((d) => d.message).join(' · '))
+            showSvg(img, svg)
+          })
+          .catch((error) => {
+            $('#exam-error').textContent = error.message
+          })
       }
-      compile(next, 'svg')
-        .then(({ svg }) => {
-          if (!svg) return
-          showSvg(img, svg)
-        })
-        .catch(console.warn)
+      renderCard(entry.files)
+      if (entry.exam)
+        $('#exam-header').onchange = async (event) => {
+          const file = event.target.files[0]
+          $('#exam-error').textContent = ''
+          if (!file) return renderCard(entry.files)
+          try {
+            button.disabled = true
+            const ext = { 'image/png': 'png', 'image/jpeg': 'jpg' }[file.type]
+            if (!ext) throw Error()
+            const bitmap = await createImageBitmap(file)
+            bitmap.close()
+            const bytes = new Uint8Array(await file.arrayBuffer())
+            renderCard(
+              templates(locale, ext, bytes).find((item) => item.exam).files,
+            )
+          } catch {
+            event.target.value = ''
+            renderCard(entry.files)
+            $('#exam-error').textContent = t('Selecciona un PNG o JPG válido.')
+          } finally {
+            button.disabled = false
+          }
+        }
     }
   }
   $('#zip').onchange = run(async (event) => {
@@ -237,23 +248,8 @@ function files() {
     event.target.value = ''
     if (file) await replace(await unpack(file))
   })
-  $('#new').onclick = run(() =>
-    replace(
-      new Map([
-        [
-          'main.typ',
-          encode(
-            pageSetup +
-              '\n#set text(lang: "' +
-              (locale === 'va' ? 'ca' : locale) +
-              '")\n\n= ' +
-              t('Nuevo documento') +
-              '\n',
-          ),
-        ],
-      ]),
-    ),
-  )
+  $('#new').onclick = () =>
+    replace(new Map([['main.typ', encode(blankProject(locale))]]))
   $('#new-file').onclick = $('#add').onclick = () => {
     $('#create-form').reset()
     $('#path-error').textContent = ''

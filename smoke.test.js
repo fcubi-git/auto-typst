@@ -187,18 +187,18 @@ test('la IA solo recibe el archivo activo y no reenvía errores de otros archivo
   assert.equal(decode(files.get(path)), 'uno dos uno')
 })
 
-import { templates } from './src/templates.js'
-test('las cinco plantillas compilan en los tres idiomas', async () => {
+import { templates, blankProject } from './src/templates.js'
+test('las seis plantillas compilan en los tres idiomas', async () => {
   const compile = await createLocalEngine()
   for (const locale of ['es', 'en', 'va']) {
     const gallery = templates(locale)
-    assert.equal(gallery.length, 5)
+    assert.equal(gallery.length, 6)
     for (const [index, { files }] of gallery.entries()) {
       const { svg, diagnostics } = await compile(files)
       assert.deepEqual(diagnostics, [])
       assert.equal(
         svg.match(/class="typst-page"/g).length,
-        [2, 1, 1, 1, 5][index],
+        [2, 1, 1, 4, 1, 5][index],
       )
     }
   }
@@ -283,4 +283,36 @@ test('ocho bibliotecas en capítulos, con SVG y PDF', async () => {
     assert.deepEqual(diagnostics, [], name)
     assert.equal(Buffer.from(pdf.subarray(0, 5)).toString(), '%PDF-', name)
   }
+})
+
+test('proyecto en blanco numerado con las tres familias locales', async () => {
+  const compile = await createLocalEngine()
+  for (const font of ['Libertinus Serif', 'DejaVu Sans', 'DejaVu Sans Mono']) {
+    const source = blankProject('es').replace(
+      'font: "Libertinus Serif"',
+      'font: "' + font + '"',
+    )
+    const { svg, diagnostics } = await compile(
+      new Map([['main.typ', source + 'Página A\n#pagebreak()\nPágina B']]),
+    )
+    assert.deepEqual(diagnostics, [])
+    assert.equal(svg.match(/class="typst-page"/g).length, 2)
+    assert.match(source, /numbering: "1\/1"/)
+  }
+})
+test('piano apaisado en un solo sistema con claves de sol y fa y acordes', async () => {
+  const compile = await createLocalEngine()
+  const { files } = templates('es').find((t) => t.files.has('piano.typ'))
+  const { svg, diagnostics } = await compile(files)
+  assert.deepEqual(diagnostics, [])
+  assert.match(svg, /data-page-width="842" data-page-height="596"/)
+  const score = Buffer.from(
+    svg.match(/data:image\/svg\+xml;base64,([^"]+)/)[1],
+    'base64',
+  ).toString()
+  assert.equal(score.match(/class="system"/g).length, 1)
+  assert.equal(score.match(/class="measure"/g).length, 8)
+  assert.equal(score.match(/class="chord"/g).length, 9)
+  assert.match(score, /E050-/)
+  assert.match(score, /E062-/)
 })

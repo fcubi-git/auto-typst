@@ -10,9 +10,17 @@ import { words } from '../spellcheck/tokenize.js'
 self.MonacoEnvironment = { getWorker: () => new EditorWorker() }
 const $ = (s) => document.querySelector(s)
 export function setup(project, change, report, include) {
+  const dark = $('#dark')
+  dark.checked = document.documentElement.classList.contains('dark')
+  const theme = () => (dark.checked ? 'studio-dark' : 'studio')
+  dark.onchange = () => {
+    document.documentElement.classList.toggle('dark', dark.checked)
+    monaco.editor.setTheme(theme())
+    localStorage.setItem('auto-typst.theme', dark.checked ? 'dark' : 'light')
+  }
   const editor = monaco.editor.create($('#editor'), {
     model: null,
-    theme: 'studio',
+    theme: theme(),
     matchBrackets: 'always',
     bracketPairColorization: { enabled: true },
     automaticLayout: true,

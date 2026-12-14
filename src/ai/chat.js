@@ -113,6 +113,7 @@ export function chat(ui, project, compile, revision) {
   $('provider').onchange = () => choose($('provider').value)
   for (const button of document.querySelectorAll('.settings')) {
     button.onclick = () => {
+      $('ai-options').open = button.id !== 'options'
       $('settings-form').reset()
       $('provider').value = config?.provider ?? 'gemini'
       choose($('provider').value)

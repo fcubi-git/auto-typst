@@ -13,13 +13,19 @@
       <details id="menu">
         <summary>Archivo <i data-icon="ChevronDown"></i></summary>
         <div>
-          <button id="templates" data-icon="BookOpen">Plantillas</button>
+          <details id="new-project">
+            <summary>
+              <i data-icon="FilePlus2"></i>Nuevo proyecto<i
+                data-icon="ChevronDown"
+              ></i>
+            </summary>
+            <button id="new" data-icon="FileText">Proyecto en blanco</button>
+            <button id="templates" data-icon="BookOpen">Plantilla</button>
+          </details>
           <button id="restore" data-icon="Undo2" hidden>
             Recuperar proyecto anterior
           </button>
-          <button id="new" data-icon="FilePlus2">Nuevo proyecto</button>
           <button id="new-file" data-icon="FileText">Nuevo archivo</button>
-          <button id="a4" data-icon="FileText">Usar papel A4</button>
           <hr />
           <button id="load" data-icon="FolderUp">Importar ZIP</button>
           <button id="export" data-icon="Archive">Exportar ZIP</button>
@@ -140,13 +146,29 @@
       ></button>
       <button
         data-panel="chat"
-        data-icon="MessageSquareText"
+        aria-label="Asistente de IA"
         title="Asistente de IA"
-      ></button>
+      >
+        <svg
+          viewBox="0 0 24 24"
+          width="22"
+          height="22"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          aria-hidden="true"
+        >
+          <rect x="3.5" y="6.5" width="17" height="14" rx="5" />
+          <path d="M12 6V3M2 12v3m20-3v3M8 11v1m8-1v1m-7 4q3 3 6 0" />
+          <circle cx="12" cy="2.5" r="1" fill="currentColor" />
+        </svg>
+      </button>
       <button
         class="settings"
+        id="options"
         data-icon="Settings"
-        title="Configurar IA"
+        title="Opciones"
       ></button>
       <button id="session" data-icon="LogOut" title="Cerrar sesión"></button>
     </aside>
@@ -307,6 +329,13 @@
         Plantillas<button data-close title="Cerrar" data-icon="X"></button>
       </h2>
       <div id="cards"></div>
+      <label id="exam-custom"
+        >Cabecera del examen<input
+          id="exam-header"
+          type="file"
+          accept="image/png,image/jpeg"
+      /></label>
+      <p id="exam-error" role="alert" class="error"></p>
     </dialog>
     <dialog id="protect">
       <h2>
@@ -605,61 +634,66 @@
       </form>
     </dialog>
     <dialog id="settings">
-      <h2>
-        Configuración de IA<button
-          data-close
-          title="Cerrar"
-          data-icon="X"
-        ></button>
-      </h2>
-      <form id="settings-form">
-        <fieldset id="controls">
-          <label
-            >Proveedor<select name="provider" id="provider">
-              <option value="gemini">Gemini</option>
-              <option value="deepseek">DeepSeek</option>
-              <option value="claude">Claude (Anthropic)</option>
-              <option value="openai">ChatGPT (OpenAI)</option>
-              <option value="generic">Proveedor genérico</option>
-            </select></label
-          >
-          <label id="address" hidden
-            >URL completa de Chat Completions<input
-              id="url"
-              name="url"
-              type="url"
-              required
-              placeholder="https://ejemplo.com/v1/chat/completions"
-          /></label>
-          <label>Modelo<select id="models"></select></label>
-          <label id="custom-model"
-            >Identificador del modelo<input
-              id="model"
-              name="model"
-              placeholder="Nombre indicado por el proveedor"
-              required
-          /></label>
-          <label
-            >Clave API<input
-              type="password"
-              name="key"
-              id="key"
-              required
-              autocomplete="off"
-          /></label>
-          <label
-            ><input id="ai-remember" type="checkbox" /> Recordarme en este
-            dispositivo</label
-          >
-          <small
-            >Si lo marcas, se guardará sin cifrar. Si lo dejas vacío, se
-            olvidará al recargar o cerrar.</small
-          >
-          <button class="primary">Guardar</button
-          ><button type="button" id="forget">Borrar clave</button>
-        </fieldset>
-      </form>
-      <p id="config-error" class="error" role="alert"></p>
+      <h2>Opciones<button data-close title="Cerrar" data-icon="X"></button></h2>
+      <section id="appearance">
+        <h3>Apariencia</h3>
+        <label
+          ><span>Modo oscuro</span
+          ><input id="dark" type="checkbox" role="switch"
+        /></label>
+        <small>La hoja conserva los colores del documento.</small>
+      </section>
+      <details id="ai-options">
+        <summary>Configuración de IA<i data-icon="ChevronDown"></i></summary>
+        <form id="settings-form">
+          <fieldset id="controls">
+            <label
+              >Proveedor<select name="provider" id="provider">
+                <option value="gemini">Gemini</option>
+                <option value="deepseek">DeepSeek</option>
+                <option value="claude">Claude (Anthropic)</option>
+                <option value="openai">ChatGPT (OpenAI)</option>
+                <option value="generic">Proveedor genérico</option>
+              </select></label
+            >
+            <label id="address" hidden
+              >URL completa de Chat Completions<input
+                id="url"
+                name="url"
+                type="url"
+                required
+                placeholder="https://ejemplo.com/v1/chat/completions"
+            /></label>
+            <label>Modelo<select id="models"></select></label>
+            <label id="custom-model"
+              >Identificador del modelo<input
+                id="model"
+                name="model"
+                placeholder="Nombre indicado por el proveedor"
+                required
+            /></label>
+            <label
+              >Clave API<input
+                type="password"
+                name="key"
+                id="key"
+                required
+                autocomplete="off"
+            /></label>
+            <label
+              ><input id="ai-remember" type="checkbox" /> Recordarme en este
+              dispositivo</label
+            >
+            <small
+              >Si lo marcas, se guardará sin cifrar. Si lo dejas vacío, se
+              olvidará al recargar o cerrar.</small
+            >
+            <button class="primary">Guardar</button
+            ><button type="button" id="forget">Borrar clave</button>
+          </fieldset>
+        </form>
+        <p id="config-error" class="error" role="alert"></p>
+      </details>
     </dialog>
     <dialog id="session-dialog">
       <h2>

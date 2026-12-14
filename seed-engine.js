@@ -19,6 +19,7 @@ export function createLocalEngine() {
       'LibertinusSerif-BoldItalic.otf',
       'NewCMMath-Book.otf',
       'DejaVuSansMono.ttf',
+      'DejaVuSans.ttf',
     ].map((name) => new Uint8Array(readFileSync('src/fonts/' + name))),
   })
 }

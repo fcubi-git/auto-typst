@@ -67,6 +67,7 @@ async function connect(page, remember = false) {
 }
 async function ai(page) {
   await page.click('aside .settings')
+  await page.click('#ai-options summary')
   await page.fill('#key', key)
   await page.click('#settings-form .primary')
 }

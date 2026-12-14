@@ -1,4 +1,18 @@
 {
+  "Cabecera del examen": ["Exam header", "Capçalera de l’examen"],
+  "Selecciona un PNG o JPG válido.": [
+    "Choose a valid PNG or JPG.",
+    "Tria un PNG o JPG vàlid."
+  ],
+  "Plantilla": ["Template", "Plantilla"],
+  "Proyecto en blanco": ["Blank project", "Projecte en blanc"],
+  "Opciones": ["Options", "Opcions"],
+  "Apariencia": ["Appearance", "Aparença"],
+  "Modo oscuro": ["Dark mode", "Mode fosc"],
+  "La hoja conserva los colores del documento.": [
+    "The page keeps the document colours.",
+    "El full conserva els colors del document."
+  ],
   "Compilando…": ["Compiling…", "Compilant…"],
   "Ver propuesta": ["View proposal", "Mostra la proposta"],
   "Vista previa de la propuesta": [
@@ -89,7 +103,6 @@
   "Nuevo proyecto": ["New project", "Projecte nou"],
   "Nuevo archivo": ["New file", "Fitxer nou"],
   "Nuevo documento": ["New document", "Document nou"],
-  "Usar papel A4": ["Use A4 paper", "Usa paper A4"],
   "Importar ZIP": ["Import ZIP", "Importa un ZIP"],
   "Exportar ZIP": ["Export ZIP", "Exporta un ZIP"],
   "Exportar PDF": ["Export PDF", "Exporta un PDF"],
