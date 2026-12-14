@@ -1,13 +1,13 @@
 # Cómo retomar Auto Typst
 
-Actualizado el 13 de diciembre de 2026. La [app pública](https://auto-typst.perkycaramel32.chatgpt.site/) corresponde al código de aplicación del commit `7ea961c`. La entrega se divide entre la rama `codex/vite-typst-smoke` (fases 0 y 1) y `codex/studio` (fases 2 a 4). Comprueba el estado de los PR antes de partir de `main`. El segundo cambio se construyó sobre el primero.
+Actualizado el 14 de diciembre de 2026. La [app pública](https://auto-typst.perkycaramel32.chatgpt.site/) corresponde al código de aplicación del commit `54f47ac`. La entrega se divide entre la rama `codex/vite-typst-smoke` (fases 0 y 1) y `codex/studio` (fases 2 a 4). Comprueba el estado de los PR antes de partir de `main`. El segundo cambio se construyó sobre el primero.
 
 ## Primeros diez minutos
 
 1. Lee [AGENTS.md](AGENTS.md). Conserva Vite, Vanilla JS ESM y el procesamiento local. Evita introducir un backend, Git dentro de la aplicación o proxies CORS.
 2. Usa Node 24, ejecuta `npm ci` y luego `npm run dev`. Abre la dirección que imprime Vite. OPFS requiere HTTPS o localhost.
-3. Ejecuta `npm test` y `npm run build`. En esta entrega pasaron ocho pruebas de Node. Vite avisa del tamaño del módulo de Monaco, que se carga por separado. El aviso no impide generar `dist/`.
-4. Instala Chromium con `npx playwright install chromium` y ejecuta `npm run test:e2e` después del build. Si ya hay Chromium del sistema, usa `CHROMIUM_PATH=/usr/bin/chromium npm run test:e2e`. La última revisión ejecutó las dos pruebas de IA en Chromium. Los proveedores de IA se simulan.
+3. Ejecuta `npm test` y `npm run build`. En esta entrega pasaron nueve pruebas de Node. Vite avisa del tamaño del módulo de Monaco, que se carga por separado. El aviso no impide generar `dist/`.
+4. Instala Chromium con `npx playwright install chromium` y ejecuta `npm run test:e2e` después del build. Si ya hay Chromium del sistema, usa `CHROMIUM_PATH=/usr/bin/chromium npm run test:e2e`. La última revisión ejecutó las catorce pruebas de navegador en Chromium. Los proveedores de IA se simulan.
 5. Para revisar el build manualmente usa `npm run preview`. No lo abras desde file://. Si Playwright espera al servidor sin arrancar, comprueba el puerto 4197 y el host. Vite llegó a escuchar en ::1 mientras la prueba consultaba 127.0.0.1. La configuración actual fija IPv4.
 
 ## Dónde intervenir
@@ -19,7 +19,7 @@ Actualizado el 13 de diciembre de 2026. La [app pública](https://auto-typst.per
 | Persistencia | `src/fs/opfs-manager.js` mantiene un Map de Uint8Array y encola escrituras. El archivo active apunta a la carpeta de proyecto. Una importación escribe primero en otra carpeta y cambia el puntero al terminar. `zip-io.js` maneja datos binarios sin convertirlos a texto. |
 | Editor | `src/editor/monaco-setup.js` mantiene un modelo por .typ. Los marcadores typst y spellcheck deben seguir separados. `layout.js` controla los paneles y `preview.js` usa las clases y atributos del SVG del renderer. Revisa la paginación al actualizarlo. |
 | Ortografía | `src/spellcheck/` carga recursos locales bajo demanda en un worker. Vite resuelve los archivos .aff y .dic desde los paquetes dictionary-*. Las licencias están en public/licenses. |
-| IA | `src/ai/chat.js` abre los ajustes en un diálogo y muestra una comparación por archivo. Solo Aceptar escribe la propuesta. Rechazar la descarta. La edición manual invalida las propuestas pendientes. `byok-agent.js` valida propuestas en una copia del VFS. `selection-bridge.js` captura el rango y reconstruye el documento para compilarlo sin exponer el resto al proveedor. |
+| IA | `src/ai/chat.js` abre los ajustes en un diálogo y muestra una comparación por archivo. Solo Aceptar escribe la propuesta. Rechazar la descarta. La edición manual invalida las propuestas pendientes. `byok-agent.js` valida propuestas en una copia del VFS. `selection-bridge.js` captura el rango y reconstruye el documento para compilarlo sin exponer los demás archivos al proveedor. |
 
 ## Fallos reproducidos y decisiones
 
@@ -42,7 +42,7 @@ Actualizado el 13 de diciembre de 2026. La [app pública](https://auto-typst.per
 - Cada origen, perfil y dispositivo conserva su propio proyecto. La URL privada, la pública y localhost tienen almacenes distintos. Exporta un ZIP antes de cambiar de URL, limpiar datos o importar otro proyecto. Espera el estado Guardado local antes de cerrar. Evita editar desde dos pestañas a la vez. No hay sincronización ni historial persistente.
 - Importa ZIP de confianza con main.typ en la raíz. El proyecto se reemplaza tras confirmar. No hay límite explícito de expansión. Proyectos grandes pueden agotar memoria o cuota. Los recursos binarios se conservan, pero solo los archivos .typ son editables.
 - La clave de IA se guarda sin cifrar en localStorage bajo auto-typst.byok. No la pongas en archivos, registros ni variables de Vite. Usa Borrar clave en dispositivos compartidos. El proveedor debe permitir CORS y aceptar la ruta y el modelo configurados. No se verificaron credenciales, cuotas ni modelos reales.
-- El modo global comparte los .typ y solo modifica rutas .typ existentes. La selección envía el fragmento y hasta 15 líneas a cada lado. Una petición puede producir cuatro llamadas por errores de compilación. Se descartan respuestas si cambia el proyecto. El motor comprueba main.typ y sus dependencias. Los archivos desconectados y el significado del texto requieren revisión humana. Ctrl+Z deshace por archivo.
+- Cada solicitud envía el archivo activo completo. Las API se usan sin estado y sin sincronización periódica. El modo de archivo devuelve cambios por coincidencia exacta y única. La validación es local y se detienen los reintentos si hay errores en otro archivo. Antes se perdían el prefijo y el sufijo de una selección dentro de una línea. Conserva los índices UTF-16 de Monaco y los saltos de línea del modelo. Completar inserta en el extremo derecho de la selección y Editar sustituye el rango original. Una petición puede producir cuatro llamadas por errores de compilación. Se descartan respuestas si cambia el proyecto. El motor comprueba main.typ y sus dependencias. Los archivos desconectados y el significado del texto requieren revisión humana. Ctrl+Z deshace por archivo.
 - Antes de ampliar el uso público, prioriza límites de tamaño y cuota en ZIP, recuperación de escrituras fallidas, pruebas en Safari y Firefox y recuperación del historial entre sesiones.
 
 ## Volver a publicar
