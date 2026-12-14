@@ -1,4 +1,20 @@
 {
+  "Insertar gráfico": ["Insert chart", "Insereix un gràfic"],
+  "Datos de ejemplo": ["Sample data", "Dades d’exemple"],
+  "Subir CSV…": ["Upload CSV…", "Puja un CSV…"],
+  "Elige un archivo CSV.": ["Choose a CSV file.", "Tria un fitxer CSV."],
+  "Archivo CSV": ["CSV file", "Fitxer CSV"],
+  "Primera fila de encabezados y dos columnas numéricas separadas por comas.": [
+    "A header row followed by two comma-separated numeric columns.",
+    "Primera fila de capçaleres i dues columnes numèriques separades per comes."
+  ],
+  "Función matemática": ["Math function", "Funció matemàtica"],
+  "Onda sinusoidal": ["Sine wave", "Ona sinusoidal"],
+  "Barras": ["Bar chart", "Barres"],
+  "Dispersión": ["Scatter plot", "Dispersió"],
+  "Diagrama fasorial": ["Phasor diagram", "Diagrama fasorial"],
+  "Geometría": ["Geometry", "Geometria"],
+  "Datos CSV": ["CSV data", "Dades CSV"],
   "Archivo": ["File", "Fitxer"],
   "Plantillas": ["Templates", "Plantilles"],
   "Recuperar proyecto anterior": [

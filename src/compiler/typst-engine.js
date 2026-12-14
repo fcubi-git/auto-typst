@@ -1,3 +1,4 @@
+import { packageRegistry } from './packages.js'
 import {
   createTypstCompiler,
   createTypstRenderer,
@@ -6,8 +7,14 @@ import {
   MemoryAccessModel,
 } from '@myriaddreamin/typst.ts'
 
-export async function createEngine({ compilerWasm, rendererWasm, fonts }) {
+export async function createEngine({
+  compilerWasm,
+  rendererWasm,
+  fonts,
+  loadPackage,
+}) {
   const memory = new MemoryAccessModel()
+  const registry = packageRegistry(memory, loadPackage)
   const compiler = createTypstCompiler()
   const renderer = createTypstRenderer()
   await Promise.all([
@@ -15,6 +22,7 @@ export async function createEngine({ compilerWasm, rendererWasm, fonts }) {
       getModule: () => ({ module_or_path: compilerWasm }),
       beforeBuild: [
         initOptions.withAccessModel(memory),
+        initOptions.withPackageRegistry(registry),
         loadFonts(fonts, { assets: false }),
       ],
     }),
@@ -22,6 +30,13 @@ export async function createEngine({ compilerWasm, rendererWasm, fonts }) {
   ])
 
   return async function compile(files, mode = 'svg') {
+    let output
+    do {
+      output = await pass(files, mode)
+    } while (await registry.retry())
+    return output
+  }
+  async function pass(files, mode) {
     await compiler.reset()
     memory.reset()
     const encoder = new TextEncoder()

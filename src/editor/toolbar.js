@@ -1,3 +1,4 @@
+import { setupCharts } from './chart-dialog.js'
 import { setupInsert } from './insert.js'
 const $ = (id) => document.getElementById(id)
 export function toolbar(ui, project) {
@@ -23,6 +24,7 @@ export function toolbar(ui, project) {
     sync()
   }
   setupInsert(ui, project, edit)
+  setupCharts(ui, project, edit)
   function wrap(mark) {
     const model = editor.getModel()
     const range = editor.getSelection()

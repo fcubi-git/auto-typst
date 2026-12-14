@@ -1,0 +1,23 @@
+Auto Typst distributes the unmodified Typst Universe archives below.
+Each /packages/NAME-VERSION.bin is the original gzip-compressed tar archive
+from https://packages.typst.org/preview/NAME-VERSION.tar.gz, including its
+license, authors and package manifest. Extract it with tar -xzf.
+
+cetz 0.5.2        LGPL-3.0-or-later
+lilaq 0.6.0       MIT
+elembic 1.1.1     MIT OR Apache-2.0
+oxifmt 1.0.0      MIT OR Apache-2.0
+tiptoe 0.4.0      MIT
+zero 0.6.1        MIT
+
+CeTZ (including cetz-core) source and build instructions:
+https://github.com/cetz-package/cetz
+Package sources: https://github.com/typst/packages/tree/main/packages/preview
+
+SHA-256
+77cf8490114ae04c6e665a11efa691d284a0cadb9719771b5708c1197292f23f  public/packages/cetz-0.5.2.bin
+e3a8ec6b2ad5f43d93ae31dd5742de7256c57719675636179cd818f26ca7bb88  public/packages/elembic-1.1.1.bin
+41e7839e9e4eaf5c0b5ec93f23d387233bce439fe226326b06c2fa01f2fc251f  public/packages/lilaq-0.6.0.bin
+7d17a1fc8ad01740ec3cb2b03c7360a4225ff9318e5710765fa98ea6fd59594f  public/packages/oxifmt-1.0.0.bin
+1be772c335902a7554b5164a5a4145bfd886867ac1b26478b74d5e4bf9eb6b3f  public/packages/tiptoe-0.4.0.bin
+87ffec0d591551ab5d1465c40582e4441876dd8f70ef88a2d577297f5977768f  public/packages/zero-0.6.1.bin

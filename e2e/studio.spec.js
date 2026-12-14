@@ -632,3 +632,40 @@ test('libro con capítulos independientes e índice automático', async ({
   )
   await checkPdf(page, '#download', 'main.pdf')
 })
+
+test('gráficos bajo demanda, CSV, PDF y ZIP', async ({ page }) => {
+  const packages = []
+  page.on('request', (req) => {
+    if (req.url().includes('/packages/'))
+      packages.push(req.url().split('/').pop())
+  })
+  await page.reload()
+  await expect(page.locator('output')).toContainText('ms')
+  await endOfFile(page)
+  const paths = page.locator('#preview path')
+  const before = await paths.count()
+  await page.click('#insert-chart')
+  expect(packages).toEqual([])
+  await page.selectOption('#chart-source', '/')
+  await page.setInputFiles('#chart-upload', {
+    name: 'medida.csv',
+    mimeType: 'text/csv',
+    buffer: Buffer.from('x,y\n0,2\n1,4\n2,1\n'),
+  })
+  await page.click('[data-chart="Datos CSV"]')
+  await expect.poll(() => paths.count()).toBeGreaterThan(before)
+  expect(packages).toContain('lilaq-0.6.0.bin')
+  expect(packages).not.toContain('cetz-0.5.2.bin')
+  await page.click('#insert-chart')
+  await page.click('[data-chart="Geometría"]')
+  await expect.poll(() => packages).toContain('cetz-0.5.2.bin')
+  await checkPdf(page, '#download', 'main.pdf')
+  expect(new Set(packages).size).toBe(packages.length)
+  const zip = await JSZip.loadAsync(await download(page, 'export'))
+  expect(await zip.file('datos/medida.csv').async('string')).toBe(
+    'x,y\n0,2\n1,4\n2,1\n',
+  )
+  expect(await zip.file('main.typ').async('string')).toContain(
+    'csv("/datos/medida.csv")',
+  )
+})

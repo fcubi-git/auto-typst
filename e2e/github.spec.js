@@ -245,3 +245,28 @@ test('un token rechazado no se guarda y un fallo de red mantiene el proyecto loc
   await expect(page.locator('#saved')).toHaveText('Guardado local')
   await expect(page.locator('.sheet')).toBeVisible()
 })
+
+test('GitHub conserva el código del gráfico y sus datos CSV', async ({
+  page,
+}) => {
+  const state = await github(page)
+  await start(page)
+  await page.locator('.view-lines').first().click()
+  await page.keyboard.press('Control+End')
+  await page.click('#insert-chart')
+  await page.click('[data-chart="Datos CSV"]')
+  await connect(page)
+  await page.click('#gh-load')
+  await expect(page.locator('#gh-branch')).toHaveValue('main')
+  await page.fill('#gh-folder', 'apuntes')
+  await page.click('#gh-save')
+  await expect(page.locator('#gh-status')).toContainText('guardado')
+  const files = new Map(
+    state.commits[0].fileChanges.additions.map((f) => [
+      f.path,
+      Buffer.from(f.contents, 'base64').toString(),
+    ]),
+  )
+  expect(files.get('apuntes/main.typ')).toContain('csv("/datos/serie.csv")')
+  expect(files.get('apuntes/datos/serie.csv')).toContain('x,y\n0,2')
+})

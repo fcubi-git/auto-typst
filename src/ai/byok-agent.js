@@ -153,6 +153,7 @@ export async function propose({
     'Si pregunta, saluda, pide una explicación o no pide expresamente modificar el documento, contesta con {"answer":"respuesta natural"} sin edición. Si pide editar, aplica estas reglas:',
     'Historial de esta conversación: ' + JSON.stringify(history),
     instructions[action],
+    'Para gráficos usa los paquetes disponibles en el editor, @preview/lilaq:0.6.0 para datos y funciones o @preview/cetz:0.5.2 para dibujos.',
     whole
       ? ''
       : 'Formato {"replacement":"texto nuevo"}. before y after son de solo lectura y contiguos al fragmento. Respeta los espacios y la puntuación. No repitas el contexto.',

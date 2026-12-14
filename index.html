@@ -94,6 +94,11 @@
           title="Insertar tabla"
           data-icon="Table2"
         ></button>
+        <button
+          id="insert-chart"
+          title="Insertar gráfico"
+          data-icon="ChartSpline"
+        ></button>
         <em></em>
         <button
           id="break"
@@ -359,6 +364,141 @@
           </button>
         </div>
       </form>
+    </dialog>
+    <dialog id="chart-dialog">
+      <h2>
+        Insertar gráfico<button
+          data-close
+          title="Cerrar"
+          data-icon="X"
+        ></button>
+      </h2>
+      <div id="charts">
+        <button data-chart="Función matemática">
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 100 62"
+            fill="none"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path stroke="#b6c8c0" d="M1 54H99M5 5V59" />
+            <path
+              stroke="#007450"
+              stroke-width="3"
+              d="M12 7 Q50 105 88 7"
+            /></svg
+          >Función matemática</button
+        ><button data-chart="Onda sinusoidal">
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 100 62"
+            fill="none"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path stroke="#b6c8c0" d="M1 54H99M5 5V59" />
+            <path
+              stroke="#007450"
+              stroke-width="3"
+              d="M2 32 Q14 0 26 32 T50 32 T74 32 T98 32"
+            /></svg
+          >Onda sinusoidal</button
+        ><button data-chart="Barras">
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 100 62"
+            fill="none"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path stroke="#b6c8c0" d="M1 54H99M5 5V59" />
+            <path
+              stroke="#007450"
+              stroke-width="3"
+              d="M14 54V35H25V54Z M34 54V8H45V54Z M54 54V28H65V54Z M74 54V16H85V54Z"
+            /></svg
+          >Barras</button
+        ><button data-chart="Dispersión">
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 100 62"
+            fill="none"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path stroke="#b6c8c0" d="M1 54H99M5 5V59" />
+            <path
+              stroke="#007450"
+              stroke-width="6"
+              d="M9 49h1 M25 34h1 M41 42h1 M57 26h1 M73 10h1 M89 18h1"
+            /></svg
+          >Dispersión</button
+        ><button data-chart="Diagrama fasorial">
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 100 62"
+            fill="none"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path stroke="#b6c8c0" d="M1 54H99M5 5V59" />
+            <path
+              stroke="#007450"
+              stroke-width="3"
+              d="M17 7V53H90 M17 53L77 13V53 M67 14L77 13L73 23 M72 21L77 13L82 21 M69 48L77 53L69 58"
+            /></svg
+          >Diagrama fasorial</button
+        ><button data-chart="Geometría">
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 100 62"
+            fill="none"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path stroke="#b6c8c0" d="M1 54H99M5 5V59" />
+            <path
+              stroke="#007450"
+              stroke-width="3"
+              d="M50 6a25 25 0 1 0 .01 0 M50 6L28.35 43.5H71.65Z"
+            /></svg
+          >Geometría
+        </button>
+      </div>
+      <div class="chart-data">
+        <button data-chart="Datos CSV">
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 100 62"
+            fill="none"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path stroke="#b6c8c0" d="M1 54H99M5 5V59" />
+            <path
+              stroke="#007450"
+              stroke-width="3"
+              d="M6 48L28 32L50 40L72 8L94 16"
+            /></svg
+          >Datos CSV
+        </button>
+        <div>
+          <label>Archivo CSV<select id="chart-source"></select></label
+          ><input
+            id="chart-upload"
+            type="file"
+            accept=".csv"
+            aria-label="Archivo CSV"
+            hidden
+          />
+          <p>
+            Primera fila de encabezados y dos columnas numéricas separadas por
+            comas.
+          </p>
+          <div id="chart-error" role="alert"></div>
+        </div>
+      </div>
     </dialog>
     <dialog id="table-dialog">
       <form id="table-form">

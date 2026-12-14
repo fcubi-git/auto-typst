@@ -13,6 +13,7 @@ export function startCompiler(report) {
   })
   const url = (path) => new URL(path, document.baseURI).href
   const assets = {
+    packageBase: url('packages/'),
     compilerWasm: url(compilerWasm),
     rendererWasm: url(rendererWasm),
     fonts: [regular, bold, italic, boldItalic, mono, math].map(url),

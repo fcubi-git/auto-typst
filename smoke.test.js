@@ -232,3 +232,26 @@ test('GitHub conserva carpetas internas y rechaza rutas fuera del destino', () =
   ])
     assert.throws(() => safePath(path))
 })
+
+import { charts, sampleCSV } from './src/editor/charts.js'
+test('galería multiarchivo con paquetes locales y PDF vectorial', async () => {
+  const compile = await createLocalEngine()
+  const files = new Map([
+    ['main.typ', '#include "sub/g.typ"'],
+    ['datos/serie.csv', encode(sampleCSV)],
+  ])
+  for (const code of Object.values(charts())) {
+    files.set('sub/g.typ', code)
+    const result = await compile(files)
+    assert.deepEqual(result.diagnostics, [])
+    assert.match(result.svg, /<path/)
+  }
+  files.set('sub/g.typ', Object.values(charts()).join('\n\n'))
+  const { pdf, diagnostics } = await compile(files, 'pdf')
+  assert.deepEqual(diagnostics, [])
+  const bytes = Buffer.from(pdf)
+  assert.equal(bytes.subarray(0, 5).toString(), '%PDF-')
+  assert.ok(!bytes.includes('/Subtype /Image'))
+  files.set('sub/g.typ', '#import "@preview/cetz:9.9.9"')
+  assert.equal((await compile(files)).diagnostics[0].file, 'sub/g.typ')
+})

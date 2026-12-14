@@ -615,7 +615,7 @@ dialog button + button {
   gap: 6px;
   padding: 6px;
 }
-@media (max-width: 1190px) {
+@media (max-width: 1270px) {
   #break,
   #syntax {
     font-size: 0;
@@ -948,5 +948,61 @@ dialog button + button {
 @media (max-width: 370px) {
   .brand strong {
     display: none;
+  }
+}
+#chart-dialog {
+  width: min(580px, 95vw);
+}
+#charts,
+.chart-data {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+[data-chart] {
+  display: flex;
+  flex-direction: column;
+  white-space: normal;
+  background: white;
+  color: #06472f;
+  border: 1px solid var(--line);
+  font-size: 13px;
+  font-weight: 600;
+  padding: 10px;
+  margin: 0;
+}
+[data-chart]:hover,
+[data-chart]:focus-visible {
+  border-color: var(--green);
+  background: var(--tint);
+}
+[data-chart] svg {
+  width: 100%;
+  height: 68px;
+}
+.chart-data {
+  margin-top: 14px;
+  align-items: center;
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+}
+.chart-data > div {
+  grid-column: span 2;
+}
+.chart-data p {
+  font-size: 13px;
+  margin: 6px 0;
+}
+.chart-data select,
+.chart-data input {
+  width: 100%;
+  margin-top: 4px;
+}
+#chart-error {
+  color: #991432;
+}
+@media (max-width: 500px) {
+  #charts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
