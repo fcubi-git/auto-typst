@@ -188,17 +188,29 @@ test('la IA solo recibe el archivo activo y no reenvía errores de otros archivo
 })
 
 import { templates } from './src/templates.js'
-test('las cuatro plantillas compilan en los tres idiomas', async () => {
+test('las cinco plantillas compilan en los tres idiomas', async () => {
   const compile = await createLocalEngine()
   for (const locale of ['es', 'en', 'va']) {
     const gallery = templates(locale)
-    assert.equal(gallery.length, 4)
-    for (const [index, { source }] of gallery.entries()) {
-      const { svg, diagnostics } = await compile(
-        new Map([['main.typ', source]]),
-      )
+    assert.equal(gallery.length, 5)
+    for (const [index, { files }] of gallery.entries()) {
+      const { svg, diagnostics } = await compile(files)
       assert.deepEqual(diagnostics, [])
-      assert.equal(svg.match(/class="typst-page"/g).length, index === 0 ? 2 : 1)
+      assert.equal(
+        svg.match(/class="typst-page"/g).length,
+        [2, 1, 1, 1, 5][index],
+      )
     }
   }
+})
+
+test('el índice y el capítulo reflejan el nuevo título del archivo incluido', async () => {
+  const compile = await createLocalEngine()
+  const { files } = templates('es').at(-1)
+  files.set('capitulos/02.typ', '= Experimentos\n\nTexto de prueba.')
+  const { svg } = await compile(files)
+  const pages = svg.split('class="typst-page"').slice(1)
+  assert.match(pages[1], /Experimentos/)
+  assert.match(pages[3], /Experimentos/)
+  assert.doesNotMatch(svg, /Desarrollo/)
 })

@@ -24,7 +24,12 @@ export function templates(locale) {
     'Teaching plan',
     'Programació didàctica',
   )
-  const item = (name, body) => ({ name, source: common + body + '\n' })
+  const item = (name, body, extra = {}) => ({
+    name,
+    files: new Map(
+      Object.entries({ 'main.typ': common + body + '\n', ...extra }),
+    ),
+  })
   return [
     item(
       pick('Informe con portada', 'Report with cover', 'Informe amb portada'),
@@ -123,6 +128,61 @@ ${group}: #line(length: 22%) #h(1fr) ${date}: #line(length: 28%)
 #question(2, 3)[${pick('Explica un ejemplo de transformación de energía.', 'Explain one example of energy conversion.', 'Explica un exemple de transformació d’energia.')}]
 #question(3, 4)[${pick('Calcula la energía consumida por una lámpara de 20 W en 3 horas.', 'Calculate the energy used by a 20 W lamp in 3 hours.', 'Calcula l’energia consumida per una làmpada de 20 W en 3 hores.')}]
 `,
+    ),
+    item(
+      pick('Libro con capítulos', 'Book with chapters', 'Llibre amb capítols'),
+      `
+#let title = "${pick('Título del libro', 'Book title', 'Títol del llibre')}"
+#let author = "${pick('Nombre y apellidos', 'Author name', 'Nom i cognoms')}"
+#set document(title: title, author: author)
+
+#block(width: 100%, height: 65%, fill: accent, inset: 18mm)[
+  #set text(fill: white)
+  #text(size: 12pt, tracking: 2pt)[${pick('PRIMERA EDICIÓN', 'FIRST EDITION', 'PRIMERA EDICIÓ')}]
+  #v(1fr)
+  #text(size: 36pt, weight: "bold", title)
+
+  #text(18pt)[${pick('Subtítulo del libro', 'Book subtitle', 'Subtítol del llibre')}]
+  #v(1fr)
+  #line(length: 30%, stroke: 1pt + white)
+]
+#v(1fr)
+#text(size: 16pt, fill: accent, author)
+
+#pagebreak()
+#set page(numbering: "1")
+#outline(title: [${pick('Índice', 'Contents', 'Índex')}], depth: 2)
+
+#set heading(numbering: "1.1")
+#show heading.where(level: 1): it => {
+  pagebreak(weak: true)
+  v(18mm)
+  text(size: 24pt, it)
+  line(length: 100%, stroke: accent)
+  v(8mm)
+}
+
+#include "capitulos/01.typ"
+#include "capitulos/02.typ"
+#include "capitulos/03.typ"
+`,
+      {
+        'capitulos/01.typ': pick(
+          '= Introducción\n\n¿Qué pregunta da origen a este libro?\n\n== Punto de partida\n\nPresenta el tema y explica por qué merece la atención del lector.\n',
+          '= Introduction\n\nWhat question inspired this book?\n\n== Starting point\n\nIntroduce your subject and explain why it matters to the reader.\n',
+          '= Introducció\n\nQuina pregunta dona origen a este llibre?\n\n== Punt de partida\n\nPresenta el tema i explica per què mereix l’atenció del lector.\n',
+        ),
+        'capitulos/02.typ': pick(
+          '= Desarrollo\n\nExpón la idea principal del libro.\n\n== Un ejemplo práctico\n\nDescribe un caso que ayude a entenderla.\n',
+          '= Main ideas\n\nDevelop the central idea of the book.\n\n== A practical example\n\nDescribe a case that illustrates it.\n',
+          '= Desenvolupament\n\nExposa la idea principal del llibre.\n\n== Un exemple pràctic\n\nDescriu un cas que ajude a entendre-la.\n',
+        ),
+        'capitulos/03.typ': pick(
+          '= Conclusiones\n\nRetoma la pregunta inicial y propone una respuesta.\n\n== Para seguir leyendo\n\nRecomienda una lectura y explica qué aporta.\n',
+          '= Conclusions\n\nReturn to the opening question and offer an answer.\n\n== Further reading\n\nRecommend a book and explain what it adds.\n',
+          '= Conclusions\n\nReprén la pregunta inicial i proposa una resposta.\n\n== Per a continuar llegint\n\nRecomana una lectura i explica què aporta.\n',
+        ),
+      },
     ),
   ]
 }

@@ -196,13 +196,15 @@ function files() {
   $('#templates').onclick = async () => {
     $('#gallery').showModal()
     if ($('#cards').children.length) return
-    for (const { name, source } of templates(locale)) {
+    for (const { name, files } of templates(locale)) {
       const button = document.createElement('button')
       const img = document.createElement('img')
       img.alt = ''
       button.append(img, name)
       $('#cards').append(button)
-      const next = new Map([['main.typ', encode(source)]])
+      const next = new Map(
+        [...files].map(([path, text]) => [path, encode(text)]),
+      )
       button.onclick = () => {
         $('#gallery').close()
         replace(next)

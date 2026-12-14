@@ -565,7 +565,7 @@ test('idiomas, copia ZIP y recuperación del proyecto anterior', async ({
   }
   await page.click('#menu summary')
   await page.click('#templates')
-  await expect(page.locator('#cards button')).toHaveCount(4)
+  await expect(page.locator('#cards button')).toHaveCount(5)
   await page.waitForFunction(
     () =>
       [...document.querySelectorAll('#cards img')].every(
@@ -596,4 +596,39 @@ test('idiomas, copia ZIP y recuperación del proyecto anterior', async ({
   expect(await restored.file('main.typ').async('string')).toContain(
     'Texto guardado',
   )
+})
+
+test('libro con capítulos independientes e índice automático', async ({
+  page,
+}) => {
+  await page.click('#menu summary')
+  await page.click('#templates')
+  await page.getByRole('button', { name: 'Libro con capítulos' }).click()
+  await page.click('#proceed')
+  const pages = page.locator('.sheet')
+  await expect(pages).toHaveCount(5)
+  // The preview strips foreignObject text and renders letters as SVG glyphs.
+  const glyphs = (index) =>
+    pages
+      .nth(index)
+      .locator('use')
+      .evaluateAll((nodes) =>
+        nodes
+          .map((n) => n.getAttribute('xlink:href') ?? n.getAttribute('href'))
+          .join(','),
+      )
+  const counts = await Promise.all([glyphs(1), glyphs(3)])
+  await page.click('#files button:text("02.typ")')
+  await page.locator('.view-lines').first().click()
+  await page.keyboard.press('Control+Home')
+  await page.keyboard.press('Shift+End')
+  await page.keyboard.insertText('= Experimentos')
+  await expect.poll(() => glyphs(1)).not.toBe(counts[0])
+  await expect.poll(() => glyphs(3)).not.toBe(counts[1])
+  const zip = await JSZip.loadAsync(await download(page, 'export'))
+  expect(zip.file(/\.typ$/)).toHaveLength(4)
+  expect(await zip.file('capitulos/02.typ').async('string')).toContain(
+    '= Experimentos',
+  )
+  await checkPdf(page, '#download', 'main.pdf')
 })

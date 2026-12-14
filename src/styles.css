@@ -812,7 +812,7 @@ dialog button + button {
   font-weight: bold;
 }
 #gallery {
-  width: min(780px, 95vw);
+  width: min(940px, 95vw);
 }
 #cards {
   display: grid;
