@@ -1,0 +1,318 @@
+{
+  "Archivo": ["File", "Fitxer"],
+  "Plantillas": ["Templates", "Plantilles"],
+  "Recuperar proyecto anterior": [
+    "Restore previous project",
+    "Recupera el projecte anterior"
+  ],
+  "Nuevo proyecto": ["New project", "Projecte nou"],
+  "Nuevo archivo": ["New file", "Fitxer nou"],
+  "Nuevo documento": ["New document", "Document nou"],
+  "Usar papel A4": ["Use A4 paper", "Usa paper A4"],
+  "Importar ZIP": ["Import ZIP", "Importa un ZIP"],
+  "Exportar ZIP": ["Export ZIP", "Exporta un ZIP"],
+  "Exportar PDF": ["Export PDF", "Exporta un PDF"],
+  "Edición": ["Editing", "Edició"],
+  "Deshacer": ["Undo", "Desfés"],
+  "Rehacer": ["Redo", "Refés"],
+  "Nivel de título": ["Heading level", "Nivell del títol"],
+  "Párrafo": ["Paragraph", "Paràgraf"],
+  "Negrita": ["Bold", "Negreta"],
+  "Cursiva": ["Italic", "Cursiva"],
+  "Alinear a la izquierda": ["Align left", "Alinea a l’esquerra"],
+  "Centrar": ["Center", "Centra"],
+  "Alinear a la derecha": ["Align right", "Alinea a la dreta"],
+  "Lista con viñetas": ["Bulleted list", "Llista amb pics"],
+  "Lista numerada": ["Numbered list", "Llista numerada"],
+  "Código en línea": ["Inline code", "Codi en línia"],
+  "Bloque de código": ["Code block", "Bloc de codi"],
+  "Insertar imagen": ["Insert image", "Insereix una imatge"],
+  "Insertar tabla": ["Insert table", "Insereix una taula"],
+  "Insertar salto de página": [
+    "Insert page break",
+    "Insereix un salt de pàgina"
+  ],
+  "Salto de página": ["Page break", "Salt de pàgina"],
+  "Sintaxis de Typst": ["Typst syntax", "Sintaxi de Typst"],
+  "Paneles": ["Panels", "Panells"],
+  "Archivos": ["Files", "Fitxers"],
+  "Vista previa (Ctrl + \\)": [
+    "Preview (Ctrl + \\)",
+    "Previsualització (Ctrl + \\)"
+  ],
+  "Asistente de IA": ["AI assistant", "Assistent d’IA"],
+  "Configurar IA": ["Configure AI", "Configura la IA"],
+  "Problemas": ["Problems", "Problemes"],
+  "Página anterior": ["Previous page", "Pàgina anterior"],
+  "Página siguiente": ["Next page", "Pàgina següent"],
+  "Alejar": ["Zoom out", "Reduïx"],
+  "Acercar": ["Zoom in", "Amplia"],
+  "Al ancho": ["Fit width", "Ajusta a l’amplària"],
+  "Página entera": ["Fit page", "Pàgina sencera"],
+  "Descargar PDF": ["Download PDF", "Descarrega el PDF"],
+  "Preparando el documento…": ["Preparing document…", "Preparant el document…"],
+  "Nueva conversación": ["New conversation", "Conversa nova"],
+  "Ajustes de IA": ["AI settings", "Ajustos d’IA"],
+  "Rechazar": ["Reject", "Rebutja"],
+  "Aceptar": ["Accept", "Accepta"],
+  "Destino de la propuesta": ["Edit target", "Destinació de la proposta"],
+  "Pregunta o pide un cambio…": [
+    "Ask a question or request an edit…",
+    "Pregunta o demana un canvi…"
+  ],
+  "Intro para enviar · Mayús + Intro para nueva línea": [
+    "Enter to send · Shift + Enter for a new line",
+    "Retorn per a enviar · Maj + Retorn per a una línia nova"
+  ],
+  "Mensaje": ["Message", "Missatge"],
+  "Enviar": ["Send", "Envia"],
+  "Cerrar aviso": ["Dismiss", "Tanca l’avís"],
+  "Abrir PDF": ["Open PDF", "Obri el PDF"],
+  "Descargar última versión válida": [
+    "Download last valid version",
+    "Descarrega l’última versió vàlida"
+  ],
+  "Idioma de la interfaz": ["Interface language", "Idioma de la interfície"],
+  "Guardado y copias de seguridad": [
+    "Saving and backups",
+    "Guardament i còpies de seguretat"
+  ],
+  "Abriendo proyecto…": ["Opening project…", "Obrint el projecte…"],
+  "Cargando Typst…": ["Loading Typst…", "Carregant Typst…"],
+  "Diccionario": ["Dictionary", "Diccionari"],
+  "Desactivado": ["Off", "Desactivat"],
+  "Español": ["Spanish", "Espanyol"],
+  "Inglés (RU)": ["English (UK)", "Anglés (RU)"],
+  "Catalán": ["Catalan", "Català"],
+  "IA desactivada": ["AI off", "IA desactivada"],
+  "Cerrar": ["Close", "Tanca"],
+  "Protege tu trabajo": ["Protect your work", "Protegix el teu treball"],
+  "El proyecto se guarda en este navegador. Vuelve con la misma dirección, dispositivo y perfil. Si borras los datos del sitio o cierras una sesión privada, puedes perderlo.": [
+    "Your project is saved in this browser. Return to this address on the same device and profile. Clearing site data or closing a private session can erase it.",
+    "El projecte es guarda en este navegador. Torna amb la mateixa adreça, dispositiu i perfil. Si esborres les dades del lloc o tanques una sessió privada, el pots perdre."
+  ],
+  "Se sustituirá el proyecto actual. Solo se conserva una copia local del proyecto anterior. Descarga un ZIP antes de continuar.": [
+    "This will replace your project. Only the previous project is kept as a local backup. Download a ZIP before continuing.",
+    "Es reemplaçarà el projecte actual. Només es conserva una còpia local del projecte anterior. Descarrega un ZIP abans de continuar."
+  ],
+  "Descargar copia ZIP": ["Download ZIP backup", "Descarrega una còpia ZIP"],
+  "Cancelar": ["Cancel", "Cancel·la"],
+  "Continuar y reemplazar": ["Continue and replace", "Continua i reemplaça"],
+  "Subir al proyecto": ["Upload to project", "Puja al projecte"],
+  "Vista previa de la imagen": [
+    "Image preview",
+    "Previsualització de la imatge"
+  ],
+  "Ancho de la imagen (% del texto)": [
+    "Image width (% of text width)",
+    "Amplària de la imatge (% del text)"
+  ],
+  "Filas": ["Rows", "Files"],
+  "Columnas": ["Columns", "Columnes"],
+  "Usar la primera fila como encabezado": [
+    "Use first row as header",
+    "Usa la primera fila com a capçalera"
+  ],
+  "Escribe el contenido ahora o completa las celdas en el editor.": [
+    "Enter the content now or fill the cells in the editor.",
+    "Escriu el contingut ara o completa les cel·les en l’editor."
+  ],
+  "Ruta del archivo": ["File path", "Ruta del fitxer"],
+  "Incluir al final de main.typ": [
+    "Include at the end of main.typ",
+    "Inclou al final de main.typ"
+  ],
+  "Crear archivo": ["Create file", "Crea el fitxer"],
+  "Configuración de IA": ["AI settings", "Configuració de la IA"],
+  "Proveedor": ["Provider", "Proveïdor"],
+  "Proveedor genérico": ["Generic provider", "Proveïdor genèric"],
+  "URL completa de Chat Completions": [
+    "Full Chat Completions URL",
+    "URL complet de Chat Completions"
+  ],
+  "Modelo": ["Model", "Model"],
+  "Identificador del modelo": ["Model ID", "Identificador del model"],
+  "Nombre indicado por el proveedor": [
+    "Name supplied by provider",
+    "Nom indicat pel proveïdor"
+  ],
+  "Clave API": ["API key", "Clau API"],
+  "Necesitas una clave API del proveedor. La suscripción al chat no incluye necesariamente el uso de la API. La clave se guarda sin cifrar en este navegador. Usa un dispositivo de confianza.": [
+    "You need a provider API key. Chat subscriptions may not include API access. The key is stored unencrypted in this browser. Use a trusted device.",
+    "Necessites una clau API del proveïdor. La subscripció al xat pot no incloure l’ús de l’API. La clau es guarda sense xifrar en este navegador. Usa un dispositiu de confiança."
+  ],
+  "Guardar": ["Save", "Guarda"],
+  "Borrar clave": ["Delete key", "Esborra la clau"],
+  "Guardado local": ["Saved locally", "Guardat localment"],
+  "Guardando…": ["Saving…", "Guardant…"],
+  "Error de guardado · Descargar ZIP": [
+    "Save failed · Download ZIP",
+    "Error en guardar · Descarrega el ZIP"
+  ],
+  "No se pudo generar la vista. Consulta Problemas.": [
+    "Preview failed. Check Problems.",
+    "No s’ha pogut generar la vista. Consulta Problemes."
+  ],
+  "Error de compilación": ["Compilation error", "Error de compilació"],
+  "Última versión válida. Revisa los errores.": [
+    "Last valid version. Check errors.",
+    "Última versió vàlida. Revisa els errors."
+  ],
+  "Revisa los errores de compilación.": [
+    "Check compilation errors.",
+    "Revisa els errors de compilació."
+  ],
+  "Falta main.typ en la raíz": [
+    "Missing main.typ at the root",
+    "Falta main.typ en l’arrel"
+  ],
+  "Ruta inválida o duplicada": [
+    "Invalid or duplicate path",
+    "Ruta no vàlida o duplicada"
+  ],
+  "La ruta coincide con un archivo o carpeta existente": [
+    "Path conflicts with an existing file or folder",
+    "La ruta coincidix amb un fitxer o carpeta existent"
+  ],
+  "Guarda una copia ZIP antes de continuar.": [
+    "Save a ZIP before continuing.",
+    "Guarda una còpia ZIP abans de continuar."
+  ],
+  "Sin problemas": ["No problems", "Sense problemes"],
+  " palabras": [" words", " paraules"],
+  " errores · ": [" errors · ", " errors · "],
+  " avisos · ": [" warnings · ", " avisos · "],
+  " ortografía": [" spelling", " ortografia"],
+  "Revisar «": ["Check “", "Revisa «"],
+  "Insertar ": ["Insert ", "Insereix "],
+  "Incluir ": ["Include ", "Inclou "],
+  " en main.typ": [" in main.typ", " en main.typ"],
+  "Página ": ["Page ", "Pàgina "],
+  "Fila ": ["Row ", "Fila "],
+  ", columna ": [", column ", ", columna "],
+  "Título ": ["Heading ", "Títol "],
+  "PNG, JPG o SVG": ["PNG, JPG or SVG", "PNG, JPG o SVG"],
+  "Selecciona un archivo PNG, JPG o SVG.": [
+    "Select a PNG, JPG or SVG file.",
+    "Selecciona un fitxer PNG, JPG o SVG."
+  ],
+  "No se pudo leer la imagen. ": [
+    "Could not read the image. ",
+    "No s’ha pogut llegir la imatge. "
+  ],
+  "No se pudo insertar la imagen. ": [
+    "Could not insert the image. ",
+    "No s’ha pogut inserir la imatge. "
+  ],
+  "Preparando el PDF…": ["Preparing PDF…", "Preparant el PDF…"],
+  " · línea ": [" · line ", " · línia "],
+  "El motor no devolvió un PDF.": [
+    "The compiler returned no PDF.",
+    "El compilador no ha retornat cap PDF."
+  ],
+  "No se pudo exportar. ": ["Export failed. ", "No s’ha pogut exportar. "],
+  "PDF de la última versión válida.": [
+    "PDF of the last valid version.",
+    "PDF de l’última versió vàlida."
+  ],
+  "PDF preparado · ": ["PDF ready · ", "PDF preparat · "],
+  "No se pudo exportar el PDF. ": [
+    "PDF export failed. ",
+    "No s’ha pogut exportar el PDF. "
+  ],
+  "Editar selección": ["Edit selection", "Edita la selecció"],
+  "Completar selección": ["Complete selection", "Completa la selecció"],
+  "Insertar en el cursor": ["Insert at cursor", "Insereix al cursor"],
+  "Insertar al final del archivo": [
+    "Append to file",
+    "Insereix al final del fitxer"
+  ],
+  "Editar archivo activo": ["Edit active file", "Edita el fitxer actiu"],
+  "IA · ": ["AI · ", "IA · "],
+  "Modelo · ": ["Model · ", "Model · "],
+  " en ": [" at ", " en "],
+  "Usa el engranaje para conectar tu proveedor de IA.": [
+    "Use settings to connect your AI provider.",
+    "Usa la roda dentada per a connectar el proveïdor d’IA."
+  ],
+  "Se envían el archivo activo y su conversación reciente. Hasta 3 reintentos de edición con coste.": [
+    "Sends the active file and its recent chat. Up to 3 paid edit retries.",
+    "S’envien el fitxer actiu i la conversa recent. Fins a 3 reintents d’edició amb cost."
+  ],
+  "Sin clave, los archivos permanecen en este dispositivo.": [
+    "Without a key, files stay on this device.",
+    "Sense clau, els fitxers es queden en este dispositiu."
+  ],
+  "Otro modelo…": ["Other model…", "Un altre model…"],
+  "Introduce la clave": ["Enter your key", "Introduïx la clau"],
+  "Pensando…": ["Thinking…", "Pensant…"],
+  "El documento cambió. Vuelve a solicitar la edición.": [
+    "Document changed. Request the edit again.",
+    "El document ha canviat. Torna a demanar l’edició."
+  ],
+  "Compilación correcta. Revisa los cambios.": [
+    "Compiled successfully. Review the changes.",
+    "Compilació correcta. Revisa els canvis."
+  ],
+  "Propuesta rechazada. Archivos sin cambios.": [
+    "Proposal rejected. Files unchanged.",
+    "Proposta rebutjada. Fitxers sense canvis."
+  ],
+  "El proyecto cambió. Se descartó la propuesta anterior.": [
+    "Project changed. Previous proposal discarded.",
+    "El projecte ha canviat. S’ha descartat la proposta anterior."
+  ],
+  "Cambios aceptados en ": ["Changes accepted in ", "Canvis acceptats en "],
+  ". Puedes deshacerlos con Ctrl+Z.": [
+    ". Undo with Ctrl+Z.",
+    ". Pots desfer-los amb Ctrl+Z."
+  ],
+  "Indica el modelo": ["Enter a model", "Indica el model"],
+  "Proveedor desconocido": ["Unknown provider", "Proveïdor desconegut"],
+  "El endpoint debe usar HTTPS": [
+    "Endpoint must use HTTPS",
+    "El servidor ha d’usar HTTPS"
+  ],
+  "Falta la clave": ["Missing key", "Falta la clau"],
+  "Proveedor HTTP ": ["Provider HTTP ", "Proveïdor HTTP "],
+  "Respuesta vacía del proveedor": [
+    "Empty provider response",
+    "Resposta buida del proveïdor"
+  ],
+  "Faltan los cambios del archivo.": [
+    "Missing file changes.",
+    "Falten els canvis del fitxer."
+  ],
+  "Cambio inválido.": ["Invalid change.", "Canvi no vàlid."],
+  "No hay una coincidencia única. Selecciona el fragmento en el editor.": [
+    "No unique match. Select the text in the editor.",
+    "No hi ha una coincidència única. Selecciona el fragment en l’editor."
+  ],
+  "Los cambios se solapan.": ["Changes overlap.", "Els canvis se superposen."],
+  "El proyecto cambió. Vuelve a solicitar la edición.": [
+    "Project changed. Request the edit again.",
+    "El projecte ha canviat. Torna a demanar l’edició."
+  ],
+  "Falta el fragmento de sustitución.": [
+    "Missing replacement text.",
+    "Falta el fragment de substitució."
+  ],
+  "La propuesta no contiene cambios.": [
+    "The proposal contains no changes.",
+    "La proposta no conté canvis."
+  ],
+  "Compilación sin resultado": [
+    "Compilation returned no result",
+    "Compilació sense resultat"
+  ],
+  "No se aplicaron cambios. ": [
+    "No changes applied. ",
+    "No s’han aplicat canvis. "
+  ],
+  "Título 1": ["Heading 1", "Títol 1"],
+  "Título 2": ["Heading 2", "Títol 2"],
+  "Título 3": ["Heading 3", "Títol 3"],
+  "Título 4": ["Heading 4", "Títol 4"],
+  "Título 5": ["Heading 5", "Títol 5"],
+  "Título 6": ["Heading 6", "Títol 6"]
+}

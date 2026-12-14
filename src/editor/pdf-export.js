@@ -1,3 +1,4 @@
+import { t } from '../i18n.js'
 const $ = (id) => document.getElementById(id)
 
 // An export always belongs to the revision selected by the user. Never
@@ -29,7 +30,7 @@ export function setupPdf(project, compile, ui, revision) {
     reset()
     for (const button of buttons) button.disabled = true
     notice.hidden = false
-    $('pdf-message').textContent = 'Preparando el PDF…'
+    $('pdf-message').textContent = t('Preparando el PDF…')
     try {
       const { pdf, diagnostics } = await compile(files, 'pdf')
       if (notice.hidden) return
@@ -37,9 +38,9 @@ export function setupPdf(project, compile, ui, revision) {
       if (error || !pdf?.length) {
         if (!saved && revision() === version) ui.mark(diagnostics)
         const detail = error
-          ? error.file + ' · línea ' + error.line + ' · ' + error.message
-          : 'El motor no devolvió un PDF.'
-        $('pdf-message').textContent = 'No se pudo exportar. ' + detail
+          ? error.file + t(' · línea ') + error.line + ' · ' + error.message
+          : t('El motor no devolvió un PDF.')
+        $('pdf-message').textContent = t('No se pudo exportar. ') + detail
         previous.hidden = saved || !lastValid
         return
       }
@@ -48,13 +49,13 @@ export function setupPdf(project, compile, ui, revision) {
       link.download = saved ? 'main-ultima-valida.pdf' : 'main.pdf'
       link.hidden = open.hidden = false
       $('pdf-message').textContent = saved
-        ? 'PDF de la última versión válida.'
-        : 'PDF preparado · ' + link.download
+        ? t('PDF de la última versión válida.')
+        : t('PDF preparado · ') + link.download
       // Keep native links available for browsers that block an async click.
       link.click()
     } catch (error) {
       $('pdf-message').textContent =
-        'No se pudo exportar el PDF. ' + error.message
+        t('No se pudo exportar el PDF. ') + error.message
     } finally {
       busy = false
       for (const button of buttons) button.disabled = false

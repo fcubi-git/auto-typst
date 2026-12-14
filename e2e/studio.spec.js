@@ -18,12 +18,13 @@ test('OPFS, ZIP, paginación y PDF', async ({ page }) => {
   zip.file('main.typ', '#include "sub/doc.typ"\n#pagebreak()\nFin')
   zip.file('sub/doc.typ', '= Prueba')
   zip.file('sub/img.png', new Uint8Array([0, 255, 1]))
-  page.once('dialog', (d) => d.accept())
+  const confirmImport = page.click('#proceed')
   await page.setInputFiles('#zip', {
     name: 'prueba.zip',
     mimeType: 'application/zip',
     buffer: await zip.generateAsync({ type: 'nodebuffer' }),
   })
+  await confirmImport
   await expect(page.locator('#page')).toHaveText('1 / 2')
   await page.click('#next')
   await expect(page.locator('#page')).toHaveText('2 / 2')
@@ -196,12 +197,13 @@ test('proyecto existente, A4 manual y estilos reversibles', async ({
     'main.typ',
     '#set page(width: 16cm, height: 19cm, margin: 2cm)\nMi texto',
   )
-  page.once('dialog', (d) => d.accept())
+  const confirmImport = page.click('#proceed')
   await page.setInputFiles('#zip', {
     name: 'viejo.zip',
     mimeType: 'application/zip',
     buffer: await zip.generateAsync({ type: 'nodebuffer' }),
   })
+  await confirmImport
   await expect(page.locator('.sheet')).toHaveAttribute('width', '454')
   await page.click('#menu summary')
   await page.click('#a4')
@@ -260,8 +262,9 @@ test('la antigua prueba se abre en A4 sin el error artificial', async ({
     'capitulos/tema1.typ',
     '== Impedancia inductiva\nEn una bobina ideal, la impedancia aumenta con la frecuencia angular.\n#{ \\textbf{error} }',
   )
-  page.once('dialog', (d) => d.accept())
+  const confirmImport = page.click('#proceed')
   await Promise.all([
+    confirmImport,
     page.waitForEvent('load'),
     page.setInputFiles('#zip', {
       name: 'anterior.zip',
@@ -507,5 +510,90 @@ test('la IA respeta los dos lados de una selección, el cursor y el final del ca
   const zip = await JSZip.loadAsync(await download(page, 'export'))
   expect(await zip.file('capitulos/tema1.typ').async('string')).toBe(
     contexts[2].before + '\n\nÚltimo párrafo',
+  )
+})
+
+test('chat con memoria, Intro y Mayús + Intro sin modificar el documento', async ({
+  page,
+}) => {
+  const prompts = []
+  await page.route(
+    'https://generativelanguage.googleapis.com/**',
+    async (route) => {
+      prompts.push(route.request().postDataJSON().contents[0].parts[0].text)
+      const text = JSON.stringify({ answer: 'Respuesta ' + prompts.length })
+      await route.fulfill({
+        json: { candidates: [{ content: { parts: [{ text }] } }] },
+      })
+    },
+  )
+  await page.click('[data-panel=chat]')
+  await page.click('#chat .settings')
+  await page.fill('#key', 'mock')
+  await page.click('#settings-form .primary')
+  await page.fill('#prompt', 'Hola')
+  await page.press('#prompt', 'Shift+Enter')
+  await expect(page.locator('#prompt')).toHaveValue('Hola\n')
+  await page.keyboard.insertText('¿Qué significa?')
+  await page.press('#prompt', 'Enter')
+  await expect(page.locator('#history .answer')).toHaveText('Respuesta 1')
+  await expect(page.locator('#review')).toBeHidden()
+  await page.fill('#prompt', '¿Por qué?')
+  await page.press('#prompt', 'Enter')
+  await expect(page.locator('#history .answer')).toHaveCount(2)
+  expect(prompts[1]).toContain('Respuesta 1')
+  await page.click('#clear-chat')
+  await expect(page.locator('#history')).toBeEmpty()
+})
+test('idiomas, copia ZIP y recuperación del proyecto anterior', async ({
+  page,
+}) => {
+  await endOfFile(page)
+  await page.keyboard.insertText(' Texto guardado')
+  await expect(page.locator('#saved')).toHaveText('Guardado local')
+  for (const [lang, label] of [
+    ['en', 'Templates'],
+    ['va', 'Plantilles'],
+    ['es', 'Plantillas'],
+  ]) {
+    await Promise.all([
+      page.waitForEvent('load'),
+      page.selectOption('#locale', lang),
+    ])
+    await expect(page.locator('#templates')).toHaveText(label)
+    await expect(page.locator('output')).toContainText('ms')
+  }
+  await page.click('#menu summary')
+  await page.click('#templates')
+  await expect(page.locator('#cards button')).toHaveCount(4)
+  await page.waitForFunction(
+    () =>
+      [...document.querySelectorAll('#cards img')].every(
+        (i) => i.naturalWidth > 0,
+      ),
+    null,
+    { timeout: 6000 },
+  )
+  await page.click('#cards button:first-child')
+  await page.press('#protect', 'Escape')
+  await expect(page.locator('#protect')).toBeHidden()
+  await page.click('#menu summary')
+  await page.click('#templates')
+  await page.click('#cards button:first-child')
+  const [file] = await Promise.all([
+    page.waitForEvent('download'),
+    page.click('#backup'),
+  ])
+  const zip = await JSZip.loadAsync(await readFile(await file.path()))
+  expect(await zip.file('main.typ').async('string')).toContain('Texto guardado')
+  await page.click('#proceed')
+  await expect(page.locator('.sheet')).toHaveCount(2)
+  await page.click('#menu summary')
+  await page.click('#restore')
+  await page.click('#proceed')
+  await expect(page.locator('output')).toContainText('ms')
+  const restored = await JSZip.loadAsync(await download(page, 'export'))
+  expect(await restored.file('main.typ').async('string')).toContain(
+    'Texto guardado',
   )
 })

@@ -1,3 +1,4 @@
+import { t } from '../i18n.js'
 // Monaco counts UTF-16 offsets and includes the model's actual line endings.
 export function selectionBridge(ui, badge, mode) {
   function target() {
@@ -33,13 +34,13 @@ export function selectionBridge(ui, badge, mode) {
     if (previousPath !== ui.active || selected !== hadSelection) {
       mode.replaceChildren()
       if (selected) {
-        mode.add(new Option('Editar selección', 'edit'))
-        mode.add(new Option('Completar selección', 'complete'))
+        mode.add(new Option(t('Editar selección'), 'edit'))
+        mode.add(new Option(t('Completar selección'), 'complete'))
       } else {
-        mode.add(new Option('Insertar en el cursor', 'cursor'))
+        mode.add(new Option(t('Insertar en el cursor'), 'cursor'))
       }
-      mode.add(new Option('Insertar al final del archivo', 'end'))
-      mode.add(new Option('Editar archivo activo', 'file'))
+      mode.add(new Option(t('Insertar al final del archivo'), 'end'))
+      mode.add(new Option(t('Editar archivo activo'), 'file'))
       previousPath = ui.active
       hadSelection = selected
     }

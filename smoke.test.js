@@ -186,3 +186,19 @@ test('la IA solo recibe el archivo activo y no reenvía errores de otros archivo
   assert.equal(calls, 1)
   assert.equal(decode(files.get(path)), 'uno dos uno')
 })
+
+import { templates } from './src/templates.js'
+test('las cuatro plantillas compilan en los tres idiomas', async () => {
+  const compile = await createLocalEngine()
+  for (const locale of ['es', 'en', 'va']) {
+    const gallery = templates(locale)
+    assert.equal(gallery.length, 4)
+    for (const [index, { source }] of gallery.entries()) {
+      const { svg, diagnostics } = await compile(
+        new Map([['main.typ', source]]),
+      )
+      assert.deepEqual(diagnostics, [])
+      assert.equal(svg.match(/class="typst-page"/g).length, index === 0 ? 2 : 1)
+    }
+  }
+})

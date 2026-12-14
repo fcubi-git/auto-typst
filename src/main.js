@@ -1,3 +1,5 @@
+import { locale, t, translatePage } from './i18n.js'
+import { templates } from './templates.js'
 import './styles.css'
 import './editor/icons.js'
 import { layout } from './editor/layout.js'
@@ -16,13 +18,15 @@ const report = (error) => {
   $('#diagnostics').setAttribute('aria-expanded', 'true')
   $('#issues').textContent = error.stack || String(error)
   if (!$('#loading').hidden)
-    $('#loading').textContent =
-      'No se pudo generar la vista. Consulta Problemas.'
+    $('#loading').textContent = t(
+      'No se pudo generar la vista. Consulta Problemas.',
+    )
 }
 const run = (fn) => (event) =>
   Promise.resolve()
     .then(() => fn(event))
     .catch(report)
+translatePage()
 const example = seed()
 const seedPreview =
   import.meta.env.PROD && innerWidth > 750
@@ -56,14 +60,14 @@ async function render() {
   const failed = diagnostics.some((d) => d.severity === 'error')
   if (!failed && (ok || svg)) pdfExport.remember(snapshot)
   $('output').textContent = failed
-    ? 'Error de compilación'
+    ? t('Error de compilación')
     : Math.round(performance.now() - start) + ' ms'
   if (mode === 'svg' && !$('#right').hidden) {
     if (svg) preview(svg)
     else {
       const message = $('#preview').childElementCount
-        ? 'Última versión válida. Revisa los errores.'
-        : 'Revisa los errores de compilación.'
+        ? t('Última versión válida. Revisa los errores.')
+        : t('Revisa los errores de compilación.')
       if ($('#loading').textContent !== message)
         $('#loading').textContent = message
       $('#loading').hidden = false
@@ -140,22 +144,88 @@ function files() {
   )
   pdfExport = setupPdf(project, compile, ui, () => revision)
   $('#load').onclick = () => $('#zip').click()
-  async function replace(next) {
-    if (!next.has('main.typ')) throw Error('Falta main.typ en la raíz')
-    if (
-      !confirm(
-        '¿Reemplazar el proyecto actual? Exporta antes un ZIP si quieres conservarlo.',
-      )
-    )
-      return
-    document.body.inert = true
-    revision++
+  let incoming
+  const protect = $('#protect')
+  function replace(next) {
+    if (next && !next.has('main.typ'))
+      throw Error(t('Falta main.typ en la raíz'))
+    incoming = next
+    $('#warning').hidden = $('#proceed').hidden = next === undefined
+    $('#backup-error').textContent = ''
+    protect.showModal()
+  }
+  $('#saved').onclick = () => replace()
+  $('#backup').onclick = async () => {
+    $('#proceed').disabled = true
     try {
-      await project.replace(next)
+      download('auto-typst.zip', await pack(new Map(project.files)))
+    } catch (e) {
+      $('#backup-error').textContent = e.message
+    } finally {
+      $('#proceed').disabled = false
+    }
+  }
+  $('#proceed').onclick = async () => {
+    protect.inert = true
+    protect.oncancel = (e) => e.preventDefault()
+    try {
+      await project.replace(incoming)
+      location.reload()
+    } catch (e) {
+      protect.inert = false
+      protect.oncancel = null
+      $('#backup-error').textContent = e.message
+    }
+  }
+  $('#restore').hidden = !project.hasPrevious
+  $('#restore').onclick = () => replace(null)
+  $('#locale').disabled = false
+  $('#locale').onchange = run(async () => {
+    document.body.inert = true
+    try {
+      await project.flush()
+      localStorage.setItem('auto-typst.locale', $('#locale').value)
       location.reload()
     } catch (e) {
       document.body.inert = false
-      throw e
+      $('#locale').value = locale
+      replace()
+      $('#backup-error').textContent = e.message
+    }
+  })
+  $('#templates').onclick = async () => {
+    $('#gallery').showModal()
+    if ($('#cards').children.length) return
+    for (const { name, source } of templates(locale)) {
+      const button = document.createElement('button')
+      const img = document.createElement('img')
+      img.alt = ''
+      button.append(img, name)
+      $('#cards').append(button)
+      const next = new Map([['main.typ', encode(source)]])
+      button.onclick = () => {
+        $('#gallery').close()
+        replace(next)
+      }
+      compile(next, 'svg')
+        .then(({ svg }) => {
+          if (!svg) return
+          // The renderer emits HTML-compatible SVG, including non-XML text spans.
+          const fragment = document.createElement('template')
+          fragment.innerHTML = svg
+          const root = fragment.content.querySelector('svg')
+          root
+            .querySelectorAll('script,foreignObject')
+            .forEach((el) => el.remove())
+          root.setAttribute('fill', 'none')
+          const xml = new XMLSerializer().serializeToString(root)
+          const url = URL.createObjectURL(
+            new Blob([xml], { type: 'image/svg+xml' }),
+          )
+          img.onload = img.onerror = () => URL.revokeObjectURL(url)
+          img.src = url
+        })
+        .catch(console.warn)
     }
   }
   $('#zip').onchange = run(async (event) => {
@@ -168,7 +238,14 @@ function files() {
       new Map([
         [
           'main.typ',
-          encode(pageSetup + '\n#set text(lang: "es")\n\n= Nuevo documento\n'),
+          encode(
+            pageSetup +
+              '\n#set text(lang: "' +
+              (locale === 'va' ? 'ca' : locale) +
+              '")\n\n= ' +
+              t('Nuevo documento') +
+              '\n',
+          ),
         ],
       ]),
     ),
@@ -185,13 +262,13 @@ function files() {
       if (!path.endsWith('.typ')) path += '.typ'
       validatePath(path)
       if (path === '.typ' || project.files.has(path) || /[\r\n"]/.test(path))
-        throw Error('Ruta inválida o duplicada')
+        throw Error(t('Ruta inválida o duplicada'))
       if (
         [...project.files.keys()].some(
           (p) => path.startsWith(p + '/') || p.startsWith(path + '/'),
         )
       )
-        throw Error('La ruta coincide con un archivo o carpeta existente')
+        throw Error(t('La ruta coincide con un archivo o carpeta existente'))
       revision++
       await project.create(path, encode(''))
       ui.tree()
@@ -254,21 +331,23 @@ async function start() {
   chat(ui, project, compile, () => revision)
   document.querySelectorAll('[data-start]').forEach((el) => (el.inert = false))
   $('#version').textContent = 'WASM 0.7.0'
-  $('#saved').textContent = 'Guardado local'
+  $('#saved').textContent = t('Guardado local')
   await render()
 }
 function change(path, text) {
   pdfExport.onChange()
   const version = ++revision
-  $('#saved').textContent = 'Guardando…'
+  $('#saved').textContent = t('Guardando…')
   project
     .save(path, encode(text))
     .then(() => {
       if (version === revision && !project.unsaved)
-        $('#saved').textContent = 'Guardado local'
+        $('#saved').textContent = t('Guardado local')
     })
     .catch((error) => {
-      $('#saved').textContent = String(error)
+      $('#saved').textContent = t('Error de guardado · Descargar ZIP')
+      if (!$('#protect').open && !document.querySelector('dialog[open]'))
+        $('#saved').click()
       report(error)
     })
   clearTimeout(timer)

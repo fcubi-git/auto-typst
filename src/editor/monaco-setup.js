@@ -1,3 +1,4 @@
+import { t } from '../i18n.js'
 import * as monaco from 'monaco-editor/editor/editor.api.js'
 import EditorWorker from 'monaco-editor/editor/editor.worker.js?worker'
 import { decode } from '../fs/opfs-manager.js'
@@ -70,7 +71,7 @@ export function setup(project, change, report, include) {
         pos.column +
         ' · ' +
         wordCount +
-        ' palabras'
+        t(' palabras')
   }
   editor.onDidChangeCursorPosition(position)
 
@@ -110,12 +111,12 @@ export function setup(project, change, report, include) {
     }
     $('#counts').textContent =
       counts.error +
-      ' errores · ' +
+      t(' errores · ') +
       counts.warning +
-      ' avisos · ' +
+      t(' avisos · ') +
       counts.info +
-      ' ortografía'
-    if (!issues.children.length) issues.textContent = 'Sin problemas'
+      t(' ortografía')
+    if (!issues.children.length) issues.textContent = t('Sin problemas')
     if (counts.error && !hadErrors) showProblems(true)
     hadErrors = !!counts.error
   }
@@ -176,7 +177,7 @@ export function setup(project, change, report, include) {
           endLineNumber: lineNumber,
           startColumn: column,
           endColumn: column + word.length,
-          message: 'Revisar «' + word + '»',
+          message: t('Revisar «') + word + '»',
         }
       }),
     )
@@ -238,7 +239,7 @@ export function setup(project, change, report, include) {
       row.append(item)
       parent.append(row)
       if (isImage(path)) {
-        item.title = 'Insertar ' + path
+        item.title = t('Insertar ') + path
         item.onclick = () => ui.insertImage(path)
         continue
       }
@@ -266,7 +267,7 @@ export function setup(project, change, report, include) {
       if (path !== 'main.typ') {
         const add = document.createElement('button')
         add.className = 'include'
-        add.title = 'Incluir ' + path + ' en main.typ'
+        add.title = t('Incluir ') + path + t(' en main.typ')
         add.setAttribute('aria-label', add.title)
         add.append(icon('FileInput'))
         add.onclick = () => include(path)

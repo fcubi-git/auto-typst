@@ -13,6 +13,10 @@
       <details id="menu">
         <summary>Archivo <i data-icon="ChevronDown"></i></summary>
         <div>
+          <button id="templates" data-icon="BookOpen">Plantillas</button>
+          <button id="restore" data-icon="Undo2" hidden>
+            Recuperar proyecto anterior
+          </button>
           <button id="new" data-icon="FilePlus2">Nuevo proyecto</button>
           <button id="new-file" data-icon="FileText">Nuevo archivo</button>
           <button id="a4" data-icon="FileText">Usar papel A4</button>
@@ -192,6 +196,11 @@
       <section id="chat" hidden>
         <h2>
           Asistente de IA<button
+            id="clear-chat"
+            title="Nueva conversación"
+            data-icon="Plus"
+          ></button
+          ><button
             class="settings"
             data-icon="Settings"
             title="Ajustes de IA"
@@ -215,13 +224,14 @@
           <small id="scope"></small>
           <textarea
             id="prompt"
-            placeholder="Describe el cambio…"
+            placeholder="Pregunta o pide un cambio…"
             rows="3"
             disabled
             required
             aria-label="Mensaje"
           ></textarea>
-          <button id="send" class="primary" disabled>Enviar</button>
+          <small>Intro para enviar · Mayús + Intro para nueva línea</small
+          ><button id="send" class="primary" disabled>Enviar</button>
         </form>
       </section>
     </main>
@@ -235,9 +245,21 @@
       </button>
     </div>
     <footer>
+      <select
+        id="locale"
+        aria-label="Idioma de la interfaz"
+        title="Idioma de la interfaz"
+        disabled
+      >
+        <option value="es">Español</option>
+        <option value="en">English</option>
+        <option value="va">Valencià</option>
+      </select>
       <span class="saved"
         ><i data-icon="CheckCheck"></i
-        ><span id="saved">Abriendo proyecto…</span></span
+        ><button id="saved" title="Guardado y copias de seguridad">
+          Abriendo proyecto…
+        </button></span
       >
       <output>Cargando Typst…</output>
       <span id="version"></span>
@@ -253,6 +275,38 @@
       </label>
       <button class="settings" id="byok">IA desactivada</button>
     </footer>
+    <dialog id="gallery">
+      <h2>
+        Plantillas<button data-close title="Cerrar" data-icon="X"></button>
+      </h2>
+      <div id="cards"></div>
+    </dialog>
+    <dialog id="protect">
+      <h2>
+        Protege tu trabajo<button
+          data-close
+          title="Cerrar"
+          data-icon="X"
+        ></button>
+      </h2>
+      <p>
+        El proyecto se guarda en este navegador. Vuelve con la misma dirección,
+        dispositivo y perfil. Si borras los datos del sitio o cierras una sesión
+        privada, puedes perderlo.
+      </p>
+      <p id="warning">
+        Se sustituirá el proyecto actual. Solo se conserva una copia local del
+        proyecto anterior. Descarga un ZIP antes de continuar.
+      </p>
+      <button id="backup" class="primary" data-icon="Archive">
+        Descargar copia ZIP
+      </button>
+      <p id="backup-error" role="alert" class="error"></p>
+      <div class="actions">
+        <button data-close autofocus>Cancelar</button
+        ><button id="proceed">Continuar y reemplazar</button>
+      </div>
+    </dialog>
     <dialog id="image-dialog">
       <form id="image-form">
         <h2>

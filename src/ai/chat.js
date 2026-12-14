@@ -1,3 +1,4 @@
+import { t, locale } from '../i18n.js'
 import { providers, endpoint, request, propose } from './byok-agent.js'
 import { selectionBridge } from '../editor/selection-bridge.js'
 const $ = (id) => document.getElementById(id)
@@ -35,21 +36,41 @@ async function compare(ui, selection, after) {
 export function chat(ui, project, compile, revision) {
   const capture = selectionBridge(ui, $('selection-badge'), $('ai-mode'))
   const status = $('reply')
+  const turns = new Map()
+  $('prompt').onkeydown = (event) => {
+    if (event.key !== 'Enter' || event.shiftKey || event.isComposing) return
+    event.preventDefault()
+    if (!event.repeat) $('ask').requestSubmit()
+  }
+  $('clear-chat').onclick = () => {
+    turns.clear()
+    $('history').replaceChildren()
+    status.textContent = ''
+    $('prompt').focus()
+  }
   let config,
     pending,
     busy = false
   function update() {
-    $('byok').textContent = config ? 'IA · ' + config.model : 'IA desactivada'
+    $('byok').textContent = config
+      ? t('IA · ') + config.model
+      : t('IA desactivada')
     $('prompt').disabled = $('send').disabled = !config || busy || !!pending
+    $('clear-chat').disabled = busy || !!pending
     $('controls').disabled = busy
     $('ai-mode').disabled = busy || !!pending
     $('review').hidden = !pending
     $('target').textContent = config
-      ? 'Modelo · ' + config.model + ' en ' + new URL(endpoint(config)).host
-      : 'Usa el engranaje para conectar tu proveedor de IA.'
+      ? t('Modelo · ') +
+        config.model +
+        t(' en ') +
+        new URL(endpoint(config)).host
+      : t('Usa el engranaje para conectar tu proveedor de IA.')
     $('scope').textContent = config
-      ? 'Se envía solo el archivo activo completo. Hasta 3 reintentos con coste.'
-      : 'Sin clave, los archivos permanecen en este dispositivo.'
+      ? t(
+          'Se envían el archivo activo y su conversación reciente. Hasta 3 reintentos de edición con coste.',
+        )
+      : t('Sin clave, los archivos permanecen en este dispositivo.')
   }
   function choose(provider) {
     const saved = config?.provider === provider ? config : null
@@ -62,7 +83,7 @@ export function chat(ui, project, compile, revision) {
     const select = $('models')
     select.replaceChildren(
       ...models.map((id) => new Option(id, id)),
-      new Option('Otro modelo…', ''),
+      new Option(t('Otro modelo…'), ''),
     )
     select.parentElement.hidden = generic
     select.value =
@@ -94,9 +115,10 @@ export function chat(ui, project, compile, revision) {
       const next = Object.fromEntries(new FormData(event.target))
       next.model = $('models').value || next.model.trim()
       next.key = next.key.trim()
-      if (!next.key) throw Error('Introduce la clave')
+      if (!next.key) throw Error(t('Introduce la clave'))
       endpoint(next)
       localStorage.setItem(storage, JSON.stringify(next))
+      turns.clear()
       config = next
       $('settings').close()
       update()
@@ -106,6 +128,7 @@ export function chat(ui, project, compile, revision) {
   }
   $('forget').onclick = () => {
     localStorage.removeItem(storage)
+    turns.clear()
     config = null
     pending = null
     status.textContent = ''
@@ -121,9 +144,12 @@ export function chat(ui, project, compile, revision) {
     busy = true
     update()
     log(selection.label + ' · ' + instruction, 'question')
-    status.textContent = 'Validando propuesta…'
+    const history = turns.get(selection.path) ?? []
+    status.textContent = t('Pensando…')
     try {
-      const { updated, replacement } = await propose({
+      const { answer, updated, replacement } = await propose({
+        history,
+        language: { es: 'español', en: 'English', va: 'valencià' }[locale],
         files: new Map(project.files),
         selection,
         instruction,
@@ -131,21 +157,48 @@ export function chat(ui, project, compile, revision) {
         ask: (prompt) => request(config, prompt),
         current: () => revision() === version,
       })
+      if (answer) {
+        turns.set(
+          selection.path,
+          [...history, { user: instruction, assistant: answer }].slice(-8),
+        )
+        log(answer, 'answer')
+        status.textContent = ''
+        $('prompt').value = ''
+        return
+      }
       await compare(ui, selection, updated)
       if (version !== revision())
-        throw Error('El documento cambió. Vuelve a solicitar la edición.')
-      pending = { selection, replacement, version }
-      status.textContent = 'Compilación correcta. Revisa los cambios.'
+        throw Error(t('El documento cambió. Vuelve a solicitar la edición.'))
+      pending = { selection, replacement, version, instruction }
+      status.textContent = t('Compilación correcta. Revisa los cambios.')
       $('prompt').value = ''
     } catch (error) {
       status.textContent = String(error)
     } finally {
       busy = false
       update()
-      $('messages').scrollTop = status.offsetTop
+      $('messages').scrollTop = pending
+        ? status.offsetTop
+        : $('messages').scrollHeight
+      if (
+        !pending &&
+        !document.querySelector('dialog[open]') &&
+        ui.active === selection.path &&
+        !ui.editor.hasTextFocus()
+      )
+        $('prompt').focus()
     }
   }
   function finish(message) {
+    const path = pending.selection.path
+    turns.set(
+      path,
+      [
+        ...(turns.get(path) ?? []),
+        { user: pending.instruction, assistant: message },
+      ].slice(-8),
+    )
     pending = null
     $('diff').replaceChildren()
     status.textContent = ''
@@ -153,12 +206,12 @@ export function chat(ui, project, compile, revision) {
     update()
   }
   $('reject').onclick = () =>
-    finish('Propuesta rechazada. Archivos sin cambios.')
+    finish(t('Propuesta rechazada. Archivos sin cambios.'))
   $('accept').onclick = () => {
     if (!pending) return
     const { selection, replacement, version } = pending
     if (revision() !== version)
-      return finish('El proyecto cambió. Se descartó la propuesta anterior.')
+      return finish(t('El proyecto cambió. Se descartó la propuesta anterior.'))
     const { path, range } = selection
     ui.open(path)
     ui.editor.pushUndoStop()
@@ -166,7 +219,9 @@ export function chat(ui, project, compile, revision) {
     ui.editor.pushUndoStop()
     ui.editor.revealPositionInCenterIfOutsideViewport(range.getStartPosition())
     ui.editor.focus()
-    finish('Cambios aceptados en ' + path + '. Puedes deshacerlos con Ctrl+Z.')
+    finish(
+      t('Cambios aceptados en ') + path + t('. Puedes deshacerlos con Ctrl+Z.'),
+    )
   }
   try {
     config = JSON.parse(localStorage.getItem(storage))

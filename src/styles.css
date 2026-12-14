@@ -811,3 +811,66 @@ dialog button + button {
   background: var(--soft);
   font-weight: bold;
 }
+#gallery {
+  width: min(780px, 95vw);
+}
+#cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+  gap: 12px;
+}
+#cards button {
+  display: flex;
+  flex-direction: column;
+  justify-content: start;
+  padding: 9px;
+  margin: 0;
+  background: #edf3f0;
+  color: #06472f;
+  border: 1px solid var(--line);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: normal;
+}
+#cards button:hover {
+  border-color: var(--green);
+  background: var(--tint);
+}
+#cards img {
+  width: 100%;
+  aspect-ratio: 210/297;
+  object-fit: cover;
+  object-position: top;
+  background: white;
+  box-shadow: 0 1px 5px #142b2122;
+}
+#warning {
+  background: #fff2d6;
+  padding: 10px;
+  border-radius: 6px;
+  color: #754400;
+}
+#proceed {
+  white-space: normal;
+  color: #a21c30;
+}
+#saved {
+  padding: 1px;
+  color: inherit;
+}
+#locale {
+  font-weight: 600;
+  max-width: 95px;
+}
+#ask small:last-of-type {
+  font-size: 11px;
+}
+#chat .answer {
+  border-left: 3px solid var(--green);
+  padding-left: 10px;
+  line-height: 1.55;
+}
+#ask {
+  max-height: 53vh;
+  overflow: auto;
+}

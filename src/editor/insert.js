@@ -1,3 +1,4 @@
+import { t } from '../i18n.js'
 const $ = (id) => document.getElementById(id)
 export const isImage = (path) => /\.(?:png|jpe?g|svg)$/i.test(path)
 
@@ -62,8 +63,8 @@ function setupTable(editor, edit) {
       for (let j = 1; j <= columns; j++) {
         const key = i + ':' + j
         const input = document.createElement('input')
-        input.setAttribute('aria-label', 'Fila ' + i + ', columna ' + j)
-        input.placeholder = header.checked && i === 1 ? 'Título ' + j : key
+        input.setAttribute('aria-label', t('Fila ') + i + t(', columna ') + j)
+        input.placeholder = header.checked && i === 1 ? t('Título ') + j : key
         input.classList.toggle('heading-cell', header.checked && i === 1)
         input.value = values.get(key) ?? ''
         input.oninput = () => values.set(key, input.value)
@@ -114,14 +115,14 @@ function setupImages(ui, project, edit) {
     preview.hidden = true
     submit.disabled = true
     $('image-error').textContent = ''
-    $('image-path').textContent = 'PNG, JPG o SVG'
+    $('image-path').textContent = t('PNG, JPG o SVG')
   }
   async function show(pathname, blob) {
     clear()
     const id = serial
     try {
       if (!isImage(pathname))
-        throw Error('Selecciona un archivo PNG, JPG o SVG.')
+        throw Error(t('Selecciona un archivo PNG, JPG o SVG.'))
       url = URL.createObjectURL(blob)
       preview.src = url
       await preview.decode()
@@ -133,7 +134,7 @@ function setupImages(ui, project, edit) {
     } catch (error) {
       if (id === serial)
         $('image-error').textContent =
-          'No se pudo leer la imagen. ' + error.message
+          t('No se pudo leer la imagen. ') + error.message
     }
   }
   ui.insertImage = (existing) => {
@@ -186,7 +187,7 @@ function setupImages(ui, project, edit) {
       edit(ui.editor.getSelection().collapseToEnd(), text)
     } catch (error) {
       $('image-error').textContent =
-        'No se pudo insertar la imagen. ' + error.message
+        t('No se pudo insertar la imagen. ') + error.message
       submit.disabled = false
     } finally {
       form.inert = false

@@ -1,3 +1,4 @@
+import { t } from '../i18n.js'
 const $ = (id) => document.getElementById(id)
 const paper = $('paper')
 let pages = [],
@@ -81,7 +82,7 @@ export function preview(svg) {
     group.removeAttribute('transform')
     sheet.removeAttribute('style')
     sheet.setAttribute('class', 'sheet')
-    sheet.setAttribute('aria-label', 'Página ' + (i + 1))
+    sheet.setAttribute('aria-label', t('Página ') + (i + 1))
     sheet.setAttribute('viewBox', '0 0 ' + w + ' ' + h)
     sheet.setAttribute('width', w)
     sheet.setAttribute('height', h)
