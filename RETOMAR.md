@@ -1,13 +1,13 @@
 # Cómo retomar Auto Typst
 
-Actualizado el 14 de diciembre de 2026. La [app pública](https://auto-typst.perkycaramel32.chatgpt.site/) corresponde al código de aplicación del commit `4cd8bf6`. La entrega se divide entre la rama `codex/vite-typst-smoke` (fases 0 y 1) y `codex/studio` (fases 2 a 4). Comprueba el estado de los PR antes de partir de `main`. El segundo cambio se construyó sobre el primero.
+Actualizado el 14 de diciembre de 2026. La [app pública](https://auto-typst.perkycaramel32.chatgpt.site/) corresponde al código de aplicación del commit `4026e50`. La entrega se divide entre la rama `codex/vite-typst-smoke` (fases 0 y 1) y `codex/studio` (fases 2 a 4). Comprueba el estado de los PR antes de partir de `main`. El segundo cambio se construyó sobre el primero.
 
 ## Primeros diez minutos
 
 1. Lee [AGENTS.md](AGENTS.md). Conserva Vite, Vanilla JS ESM y el procesamiento local. Evita introducir un backend, Git dentro de la aplicación o proxies CORS.
 2. Usa Node 24, ejecuta `npm ci` y luego `npm run dev`. Abre la dirección que imprime Vite. OPFS requiere HTTPS o localhost.
-3. Ejecuta `npm test` y `npm run build`. En esta entrega pasaron 13 pruebas de Node. Vite avisa del tamaño del módulo de Monaco, que se carga por separado. El aviso no impide generar `dist/`.
-4. Instala Chromium con `npx playwright install chromium` y ejecuta `npm run test:e2e` después del build. Si ya hay Chromium del sistema, usa `CHROMIUM_PATH=/usr/bin/chromium npm run test:e2e`. La última revisión ejecutó las 23 pruebas de navegador en Chromium. Los proveedores de IA y GitHub se simulan en estas pruebas.
+3. Ejecuta `npm test` y `npm run build`. En esta entrega pasaron 15 pruebas de Node. Vite avisa del tamaño del módulo de Monaco, que se carga por separado. El aviso no impide generar `dist/`.
+4. Instala Chromium con `npx playwright install chromium` y ejecuta `npm run test:e2e` después del build. Si ya hay Chromium del sistema, usa `CHROMIUM_PATH=/usr/bin/chromium npm run test:e2e`. La última revisión ejecutó las 25 pruebas de navegador en Chromium. Los proveedores de IA y GitHub se simulan en estas pruebas.
 5. Para revisar el build manualmente usa `npm run preview`. No lo abras desde file://. Si Playwright espera al servidor sin arrancar, comprueba el puerto 4197 y el host. Vite llegó a escuchar en ::1 mientras la prueba consultaba 127.0.0.1. La configuración actual fija IPv4.
 
 ## Dónde intervenir
@@ -24,9 +24,16 @@ Actualizado el 14 de diciembre de 2026. La [app pública](https://auto-typst.per
 ## Gráficos y paquetes
 
 - El motor de esta entrega usa Typst 0.14.2. El registro síncrono de `src/compiler/packages.js` anota los paquetes que faltan. El worker los descarga del mismo origen entre pasadas, sin ejecutar otras compilaciones en paralelo. Se descomprimen una vez por sesión del worker. Después de cada `memory.reset()` hay que volver a montar los archivos. Con rutas fuera de `/@memory/` se produjo un error de acceso denegado.
-- Para actualizar versiones, revisa las dependencias, guarda los tar.gz originales como `public/packages/*.bin`, actualiza la lista permitida, los hashes y licencias en `public/licenses/typst-packages.txt`, la galería y el mensaje de la IA. La lista se limita a CeTZ 0.5.2, Lilaq 0.6.0, oxifmt, elembic, tiptoe y zero. Evita cambiar los bytes de una versión ya publicada.
+- Para actualizar versiones, revisa las dependencias, guarda los tar.gz originales como `public/packages/*.bin`, actualiza la lista permitida, los hashes y licencias en `public/licenses/typst-packages.txt`, la galería y el mensaje de la IA. El README recoge los diez paquetes principales. Conserva las dependencias con sus versiones exactas, incluidas las tres versiones de CeTZ. Evita cambiar los bytes de una versión ya publicada.
 - La galería usa bloques locales para poder repetir las importaciones. El CSV usa una ruta desde la raíz para funcionar también en capítulos. El editor solo abre .typ. Para sustituir los datos se puede subir otro CSV o editar el ZIP. Si falta la cabecera se omitirá el primer punto. Para cambiar el tamaño de los puntos en Lilaq 0.6.0 usa el argumento `size` de `scatter` con un valor por punto.
 - Comprueba que un proyecto sin gráficos no pide /packages/ y que cambiar el texto tras insertar un gráfico no vuelve a pedir los paquetes. En una medición local de Chromium con la suite en marcha, la primera hoja apareció en 1,03 s y la recompilación de los ejemplos tardó 49–83 ms. La primera carga de cada biblioteca tuvo un coste adicional. Son referencias locales, no tiempos garantizados.
+
+## Galería, chat y Monaco
+
+- Usa Digidraw 0.9.2. La versión 0.9.4 llama a `range` con `inclusive`, incompatible con Typst 0.14.2. Digidraw requiere CeTZ 0.4.2, Fletcher y Circuiteria usan 0.3.4 y Zap usa 0.5.2. Circuiteria importa Tidy 0.3.0 en ejecución. Pintorita usa Jogs y tarda en inicializarse. En una medición de Node la primera compilación de Pintorita tardó 17 s y las siguientes 4–5 ms al variar únicamente el texto. En Chromium con otras pruebas en paralelo tardó 31 s al insertarlo por primera vez. El tiempo puede aumentar al cambiar el propio diagrama.
+- Los bloques de `src/editor/examples.js` se comparten con el asistente. Las miniaturas WebP se obtuvieron renderizando los PDF de los ejemplos y recortando los márgenes. Si cambias un ejemplo regenera su miniatura en public/examples. Scoryst y Pintorita pueden devolver SVG dentro de `image`. Comprobar solo `path` omite estos gráficos.
+- `src/ai/library.js` prioriza la petición, la última intervención y los paquetes del texto seleccionado. Adjunta como máximo tres guías con ejemplos. `src/ai/ideas.js` rellena el borrador sin enviar mensajes. Para ver una propuesta con paquetes se compila una instantánea en modo SVG. La aplicación conserva el proyecto y el PDF actuales hasta Aceptar. El proveedor de IA se simula en las pruebas.
+- `src/editor/typst-language.js` configura Monarch y el emparejamiento nativo de Monaco. Usa la ruta pública `monaco-editor/editor/contrib/...` porque el paquete ya añade esm/vs. El resaltado es léxico. El motor Typst valida el documento.
 
 ## Fallos reproducidos y decisiones
 

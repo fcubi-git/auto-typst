@@ -20,6 +20,23 @@ Los proyectos nuevos usan A4. Para adaptar un documento anterior selecciona **Ar
 
 Para **Datos CSV**, elige datos de ejemplo, un archivo del proyecto o **Subir CSV…** y pulsa la miniatura. Usa texto UTF-8 con cabecera, comas entre columnas y punto para decimales. El ejemplo lee las dos primeras columnas como números. Los archivos nuevos quedan en `datos/` y viajan con el proyecto en ZIP y GitHub. Deshacer quita el código insertado y conserva el archivo.
 
+**Ideas** junto a Enviar ofrece diez mensajes editables. Puedes pedir una partitura a una línea, una guía de atajos de Windows, una octava de piano con el acorde de do mayor o un invernadero con control automático. El botón añade el texto al borrador. Pulsa Intro cuando quieras enviarlo a tu proveedor. Para una propuesta con paquetes, **Ver propuesta** muestra el documento compilado antes de aceptar o rechazar el cambio. Conviene revisar también el contenido técnico.
+
+**Insertar gráfico** incluye estos ocho ejemplos adicionales. Se pueden usar sin clave de IA. Sitúa el cursor en una línea libre, fuera de otra instrucción.
+
+| Paquete de Typst Universe | Ejemplo editable |
+| --- | --- |
+| [Scoryst 0.2.0](https://typst.app/universe/package/scoryst/) | Escala en un pentagrama horizontal con notación ABC |
+| [Keyle 0.3.0](https://typst.app/universe/package/keyle/) | Atajos de Windows en una tabla |
+| [Fletcher 0.5.8](https://typst.app/universe/package/fletcher/) | Ciclo del método científico |
+| [Zap 0.6.0](https://typst.app/universe/package/zap/) | Circuito RLC serie de corriente alterna |
+| [Digidraw 0.9.2](https://typst.app/universe/package/digidraw/) | Cronograma de una puerta AND |
+| [Circuiteria 0.2.1](https://typst.app/universe/package/circuiteria/) | Sensor, conversor analógico-digital y procesador |
+| [K-mapper 1.4.0](https://typst.app/universe/package/k-mapper/) | Agrupación de cuatro celdas en un mapa de Karnaugh |
+| [Pintorita 0.1.4](https://typst.app/universe/package/pintorita/) | Diagrama UML de una petición web |
+
+La primera compilación de Pintorita puede tardar varios segundos. Los paquetes se conservan en memoria durante la sesión. En Monaco, coloca el cursor junto a cualquiera de los signos `()`, `[]` o `{}` para identificar su pareja en amarillo. El resaltado distingue fórmulas, comandos, referencias, cadenas, comentarios y bloques de código.
+
 **PDF** en la vista previa y **Archivo → Exportar PDF** generan el documento. Si el navegador bloquea la descarga automática, usa **Descargar PDF** o **Abrir PDF** en el aviso. Si hay un error de compilación, puedes descargar la última versión válida de la sesión cuando esté disponible.
 
 Espera a que aparezca **Guardado local** antes de cerrar. Al volver con la misma dirección, dispositivo y perfil, el navegador abre el último proyecto. Pulsa ese indicador para descargar una copia ZIP. Los datos pueden perderse si borras el almacenamiento del navegador o cierras una sesión privada.
