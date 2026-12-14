@@ -8,7 +8,9 @@ Usa Node 22.12+ o 24. Ejecuta `npm ci` y `npm run dev`. Para probar la versión 
 
 La cinta modifica la sintaxis Typst del texto seleccionado o de las líneas activas. Incluye deshacer, rehacer, títulos, listas, alineación, código en línea y en bloque, imágenes, tablas y saltos de página. Usa la barra izquierda para alternar archivos, editor, vista continua y asistente. Los botones verdes con una marca lateral indican qué paneles están abiertos. Configura la IA con el engranaje y el diccionario en la barra inferior.
 
-El selector inferior permite elegir español, inglés o valenciano. Es independiente del diccionario. Cambiar de idioma recarga la aplicación y conserva los archivos. **Archivo → Plantillas** muestra un informe con portada, una carta, una programación didáctica y un examen en el idioma de la interfaz.
+El selector inferior permite elegir español, inglés o valenciano. Es independiente del diccionario. Cambiar de idioma recarga la aplicación y conserva los archivos. **Archivo → Plantillas** muestra un informe con portada, una carta, una programación didáctica, un examen y un libro con capítulos en el idioma de la interfaz.
+
+En **Libro con capítulos**, edita el título y la autoría en `main.typ`. Los capítulos se guardan en `capitulos/01.typ`, `02.typ` y `03.typ`. Para añadir otro crea `capitulos/04.typ`, deja marcada la inclusión en el maestro y empieza el archivo con `= Título del capítulo`. El índice y la numeración se actualizan automáticamente.
 
 Los proyectos nuevos usan A4. Para adaptar un documento anterior selecciona **Archivo → Usar papel A4**. El maestro es `main.typ`. Al crear un capítulo, deja marcada la opción de incluirlo para verlo en la vista previa y el PDF.
 

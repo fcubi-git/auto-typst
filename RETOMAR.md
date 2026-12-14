@@ -1,13 +1,13 @@
 # Cómo retomar Auto Typst
 
-Actualizado el 14 de diciembre de 2026. La [app pública](https://auto-typst.perkycaramel32.chatgpt.site/) corresponde al código de aplicación del commit `2f107f7`. La entrega se divide entre la rama `codex/vite-typst-smoke` (fases 0 y 1) y `codex/studio` (fases 2 a 4). Comprueba el estado de los PR antes de partir de `main`. El segundo cambio se construyó sobre el primero.
+Actualizado el 14 de diciembre de 2026. La [app pública](https://auto-typst.perkycaramel32.chatgpt.site/) corresponde al código de aplicación del commit `506cd7c`. La entrega se divide entre la rama `codex/vite-typst-smoke` (fases 0 y 1) y `codex/studio` (fases 2 a 4). Comprueba el estado de los PR antes de partir de `main`. El segundo cambio se construyó sobre el primero.
 
 ## Primeros diez minutos
 
 1. Lee [AGENTS.md](AGENTS.md). Conserva Vite, Vanilla JS ESM y el procesamiento local. Evita introducir un backend, Git dentro de la aplicación o proxies CORS.
 2. Usa Node 24, ejecuta `npm ci` y luego `npm run dev`. Abre la dirección que imprime Vite. OPFS requiere HTTPS o localhost.
-3. Ejecuta `npm test` y `npm run build`. En esta entrega pasaron diez pruebas de Node. Vite avisa del tamaño del módulo de Monaco, que se carga por separado. El aviso no impide generar `dist/`.
-4. Instala Chromium con `npx playwright install chromium` y ejecuta `npm run test:e2e` después del build. Si ya hay Chromium del sistema, usa `CHROMIUM_PATH=/usr/bin/chromium npm run test:e2e`. La última revisión ejecutó las dieciséis pruebas de navegador en Chromium. Los proveedores de IA se simulan.
+3. Ejecuta `npm test` y `npm run build`. En esta entrega pasaron once pruebas de Node. Vite avisa del tamaño del módulo de Monaco, que se carga por separado. El aviso no impide generar `dist/`.
+4. Instala Chromium con `npx playwright install chromium` y ejecuta `npm run test:e2e` después del build. Si ya hay Chromium del sistema, usa `CHROMIUM_PATH=/usr/bin/chromium npm run test:e2e`. La última revisión ejecutó las dos pruebas de galería en Chromium. Los proveedores de IA se simulan.
 5. Para revisar el build manualmente usa `npm run preview`. No lo abras desde file://. Si Playwright espera al servidor sin arrancar, comprueba el puerto 4197 y el host. Vite llegó a escuchar en ::1 mientras la prueba consultaba 127.0.0.1. La configuración actual fija IPv4.
 
 ## Dónde intervenir
@@ -42,7 +42,7 @@ Actualizado el 14 de diciembre de 2026. La [app pública](https://auto-typst.per
 - El manifiesto OPFS active admite el UUID antiguo y el nuevo JSON con name y previous. El cambio de proyecto se encola tras las escrituras y se bloquea si quedan rutas sin guardar. Solo se elimina la copia más antigua después de escribir el manifiesto. La recuperación intercambia las dos referencias. El ZIP de seguridad se crea a partir de los datos en memoria, también si ha fallado el almacenamiento local.
 - Se comprobó el guardado cerrando Chromium y abriéndolo de nuevo con un perfil persistente. El navegador decide si muestra el aviso de cierre con escrituras pendientes. La navegación privada y la limpieza del almacenamiento pueden borrar ambas copias. Evita abrir varias pestañas de edición simultáneas.
 - La interfaz se traduce en src/i18n.js antes de cargar los documentos. En messages.json cada entrada española contiene las versiones inglesa y valenciana, en ese orden. El cambio de idioma espera a que se guarden los archivos y recarga la página. Los mensajes externos de Typst y del navegador pueden tener otro idioma.
-- src/templates.js genera cuatro documentos en tres idiomas. Las miniaturas usan el compilador local. El SVG de Typst contiene marcas HTML que hay que serializar como XML para mostrarlo mediante img. Prueba los doce documentos al actualizar el compilador.
+- src/templates.js genera cinco proyectos en tres idiomas. Cada plantilla contiene un Map de archivos. El libro debe conservar sus tres capítulos tanto en la miniatura como al abrirlo, guardar y exportar el ZIP. Las miniaturas usan el compilador local. El SVG de Typst contiene marcas HTML que hay que serializar como XML para mostrarlo mediante img. Prueba los quince documentos al actualizar el compilador.
 - Evita reconstruir dist durante Playwright. Una recarga durante el build puede pedir módulos que ya no están disponibles.
 
 ## Datos, seguridad y limitaciones
