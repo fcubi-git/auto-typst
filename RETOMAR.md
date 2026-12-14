@@ -1,13 +1,13 @@
 # Cómo retomar Auto Typst
 
-Actualizado el 14 de diciembre de 2026. La [app pública](https://auto-typst.perkycaramel32.chatgpt.site/) corresponde al código de aplicación del commit `506cd7c`. La entrega se divide entre la rama `codex/vite-typst-smoke` (fases 0 y 1) y `codex/studio` (fases 2 a 4). Comprueba el estado de los PR antes de partir de `main`. El segundo cambio se construyó sobre el primero.
+Actualizado el 14 de diciembre de 2026. La [app pública](https://auto-typst.perkycaramel32.chatgpt.site/) corresponde al código de aplicación del commit `061b342`. La entrega se divide entre la rama `codex/vite-typst-smoke` (fases 0 y 1) y `codex/studio` (fases 2 a 4). Comprueba el estado de los PR antes de partir de `main`. El segundo cambio se construyó sobre el primero.
 
 ## Primeros diez minutos
 
 1. Lee [AGENTS.md](AGENTS.md). Conserva Vite, Vanilla JS ESM y el procesamiento local. Evita introducir un backend, Git dentro de la aplicación o proxies CORS.
 2. Usa Node 24, ejecuta `npm ci` y luego `npm run dev`. Abre la dirección que imprime Vite. OPFS requiere HTTPS o localhost.
-3. Ejecuta `npm test` y `npm run build`. En esta entrega pasaron once pruebas de Node. Vite avisa del tamaño del módulo de Monaco, que se carga por separado. El aviso no impide generar `dist/`.
-4. Instala Chromium con `npx playwright install chromium` y ejecuta `npm run test:e2e` después del build. Si ya hay Chromium del sistema, usa `CHROMIUM_PATH=/usr/bin/chromium npm run test:e2e`. La última revisión ejecutó las dos pruebas de galería en Chromium. Los proveedores de IA se simulan.
+3. Ejecuta `npm test` y `npm run build`. En esta entrega pasaron doce pruebas de Node. Vite avisa del tamaño del módulo de Monaco, que se carga por separado. El aviso no impide generar `dist/`.
+4. Instala Chromium con `npx playwright install chromium` y ejecuta `npm run test:e2e` después del build. Si ya hay Chromium del sistema, usa `CHROMIUM_PATH=/usr/bin/chromium npm run test:e2e`. La última revisión ejecutó las 21 pruebas de navegador en Chromium. Los proveedores de IA y GitHub se simulan en estas pruebas.
 5. Para revisar el build manualmente usa `npm run preview`. No lo abras desde file://. Si Playwright espera al servidor sin arrancar, comprueba el puerto 4197 y el host. Vite llegó a escuchar en ::1 mientras la prueba consultaba 127.0.0.1. La configuración actual fija IPv4.
 
 ## Dónde intervenir
@@ -49,7 +49,7 @@ Actualizado el 14 de diciembre de 2026. La [app pública](https://auto-typst.per
 
 - Cada origen, perfil y dispositivo conserva su propio proyecto. La URL privada, la pública y localhost tienen almacenes distintos. Exporta un ZIP antes de cambiar de URL, limpiar datos o importar otro proyecto. Espera el estado Guardado local antes de cerrar. Evita editar desde dos pestañas a la vez. No hay sincronización ni historial persistente.
 - Importa ZIP de confianza con main.typ en la raíz. El proyecto se reemplaza tras confirmar. No hay límite explícito de expansión. Proyectos grandes pueden agotar memoria o cuota. Los recursos binarios se conservan, pero solo los archivos .typ son editables.
-- La clave de IA se guarda sin cifrar en localStorage bajo auto-typst.byok. No la pongas en archivos, registros ni variables de Vite. Usa Borrar clave en dispositivos compartidos. El proveedor debe permitir CORS y aceptar la ruta y el modelo configurados. No se verificaron credenciales, cuotas ni modelos reales.
+- La clave antigua auto-typst.byok se migra con elección explícita. Las credenciales nuevas se mantienen en memoria y solo se guardan en localStorage sin cifrar si se elige recordarlas. No la pongas en archivos, registros ni variables de Vite. Usa Borrar clave en dispositivos compartidos. El proveedor debe permitir CORS y aceptar la ruta y el modelo configurados. No se verificaron credenciales, cuotas ni modelos reales.
 - Cada solicitud envía el archivo activo completo y hasta ocho intercambios de ese archivo durante la sesión. Las respuestas de conversación usan el campo answer y se muestran como texto sin ejecutar HTML. Las API se usan sin estado y sin sincronización periódica. El modo de archivo devuelve cambios por coincidencia exacta y única. La validación es local y se detienen los reintentos si hay errores en otro archivo. Antes se perdían el prefijo y el sufijo de una selección dentro de una línea. Conserva los índices UTF-16 de Monaco y los saltos de línea del modelo. Completar inserta en el extremo derecho de la selección y Editar sustituye el rango original. Una petición puede producir cuatro llamadas por errores de compilación. Se descartan respuestas si cambia el proyecto. El motor comprueba main.typ y sus dependencias. Los archivos desconectados y el significado del texto requieren revisión humana. Ctrl+Z deshace por archivo.
 - Antes de ampliar el uso público, prioriza límites de tamaño y cuota en ZIP, recuperación de escrituras fallidas, pruebas en Safari y Firefox y recuperación del historial entre sesiones.
 
@@ -62,3 +62,12 @@ Tras verificar los tests, publica la carpeta dist completa en el mismo sitio con
 ## Perfiles de IA
 
 Actualiza los modelos sugeridos en src/ai/byok-agent.js. La lista es estática y puede variar por cuenta. El selector permite escribir otro identificador. Claude usa Messages con acceso directo desde navegador. El proveedor genérico requiere la URL completa de Chat Completions y conserva las URL personalizadas antiguas. Solo se guarda una configuración activa. Cambiar de proveedor borra la clave del formulario para evitar enviarla a otro destino.
+
+## GitHub y sesiones
+
+- La aplicación usa fetch directamente a api.github.com. GET /user valida la identidad. GET /user/repos ofrece hasta 100 sugerencias. El repositorio y la rama se pueden escribir manualmente. Las consultas GraphQL cargan la rama por defecto, visibilidad, identificador estable y referencias. El acceso del usuario no garantiza permiso de escritura del token.
+- La primera subida requiere una carpeta nueva. El guardado calcula SHA-256 sobre los bytes y envía adiciones en base64 mediante createCommitOnBranch con expectedHeadOid. Límite local de 50 MiB de datos modificados por operación. Evita reintentar a ciegas si se pierde la respuesta. Comprobar el último commit en GitHub. Ante una rama divergente no actualizar el identificador de referencia automáticamente.
+- Las preferencias y huellas están en localStorage bajo auto-typst.destination seguido del UUID OPFS. El seguimiento se separa por id del repositorio, rama y carpeta. Recuperar el proyecto anterior recupera también su destino. Importar un ZIP crea un UUID independiente. Un archivo ausente en la copia local se conserva en remoto.
+- src/session.js separa las credenciales de los archivos. El cierre global usa una marca de cierre entre pestañas, cancela solicitudes pendientes y vacía las propuestas y la conversación. Una petición ya recibida por GitHub podría completarse. No se revocan credenciales en los proveedores.
+- El aviso beforeunload solo permite quedarse o salir y depende de la interacción previa. Las recargas internas se hacen tras las escrituras locales. Se probó el reinicio de Chromium con perfil persistente y credenciales ficticias en modo temporal, recordado y tras cerrar sesión.
+- Se verificaron las consultas de repositorio y rama con la conexión del entorno. El Chromium aislado rechazó el certificado de la red de pruebas. Sigue pendiente validar en la web pública con un token personal limitado a un repositorio de prueba. Nunca pegar tokens en conversaciones ni registros.
