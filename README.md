@@ -79,10 +79,14 @@ En **Opciones → GitHub** puedes guardar repositorio, rama y carpeta raíz. Por
 
 El guardado es manual. Si otra persona cambia la misma carpeta, revisa los cambios en GitHub antes de continuar. Puedes abrir otra copia o guardar en una carpeta nueva. Los cambios en proyectos vecinos de la misma rama permiten continuar si se comprueba que la carpeta vinculada sigue intacta. La app no fusiona ni borra archivos remotos.
 
+La barra inferior y el pie de Opciones identifican la versión publicada con un número y un apodo.
+
 ## Credenciales
+
+**Recordar token en este dispositivo** viene marcado por defecto. Tras comprobar la conexión, el token de GitHub se guarda sin cifrar en este perfil del navegador. En equipos compartidos desmarca la casilla antes de conectar. Puedes cambiarla con la sesión abierta. **Desconectar GitHub** borra el token guardado.
 
 Pulsa **Guardar** para activar cada proveedor. Auto Typst mantiene una clave y un modelo por proveedor. Al volver a elegirlo puedes dejar el campo vacío si se indica que la clave está disponible. **Borrar clave** olvida únicamente el proveedor seleccionado. Para cambiar la dirección del proveedor genérico debes introducir su clave de nuevo.
 
-Cada credencial se olvida al recargar o cerrar salvo que marques **Recordarme en este dispositivo**. Cambiar el idioma o cambiar de proyecto también recarga la página. **Mantener la sesión iniciada** conserva las credenciales activas sin cifrar en el almacenamiento local. Úsalo solo en un perfil de confianza. La configuración recordada por la versión 15 se migra automáticamente a su proveedor.
+Cada clave de IA se olvida al recargar o cerrar salvo que marques **Recordarme en este dispositivo**. Cambiar el idioma o cambiar de proyecto también recarga la página. **Mantener la sesión iniciada** conserva las credenciales activas sin cifrar en el almacenamiento local. Úsalo solo en un perfil de confianza. La configuración recordada por la versión 15 se migra automáticamente a su proveedor.
 
 El botón **Cerrar sesión** en la barra izquierda permite borrar todas las claves de IA, el token de GitHub y el chat en las pestañas de Auto Typst del mismo perfil y origen. Se conservan los documentos, el destino y las preferencias. El aviso al cerrar la pestaña es genérico y el navegador puede omitirlo. Usa el botón antes de salir en equipos compartidos. Para revocar el token acude a [GitHub](https://github.com/settings/personal-access-tokens). Las claves de IA se revocan en el proveedor correspondiente.

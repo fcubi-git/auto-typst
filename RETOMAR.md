@@ -1,13 +1,13 @@
 # Cómo retomar Auto Typst
 
-Actualizado el 15 de diciembre de 2026. La [app pública](https://auto-typst.perkycaramel32.chatgpt.site/) corresponde al código de aplicación del commit `d2c08e8`. La entrega se divide entre la rama `codex/vite-typst-smoke` (fases 0 y 1) y `codex/studio` (fases 2 a 4). Comprueba el estado de los PR antes de partir de `main`. El segundo cambio se construyó sobre el primero.
+Actualizado el 15 de diciembre de 2026. La [app pública](https://auto-typst.perkycaramel32.chatgpt.site/) corresponde al código de aplicación del commit `b92554a`. La entrega se divide entre la rama `codex/vite-typst-smoke` (fases 0 y 1) y `codex/studio` (fases 2 a 4). Comprueba el estado de los PR antes de partir de `main`. El segundo cambio se construyó sobre el primero.
 
 ## Primeros diez minutos
 
 1. Lee [AGENTS.md](AGENTS.md). Conserva Vite, Vanilla JS ESM y el procesamiento local. Evita introducir un backend, Git dentro de la aplicación o proxies CORS.
 2. Usa Node 24, ejecuta `npm ci` y luego `npm run dev`. Abre la dirección que imprime Vite. OPFS requiere HTTPS o localhost.
 3. Ejecuta `npm test` y `npm run build`. En esta entrega pasaron 19 pruebas de Node. Vite avisa del tamaño del módulo de Monaco, que se carga por separado. El aviso no impide generar `dist/`.
-4. Instala Chromium con `npx playwright install chromium` y ejecuta `npm run test:e2e` después del build. Si ya hay Chromium del sistema, usa `CHROMIUM_PATH=/usr/bin/chromium npm run test:e2e`. La versión 16 ejecutó 11 pruebas de Chromium centradas en IA y sesiones. La versión 14 pasó las 31 pruebas que tenía entonces. Los proveedores de IA y GitHub se simulan en estas pruebas.
+4. Instala Chromium con `npx playwright install chromium` y ejecuta `npm run test:e2e` después del build. Si ya hay Chromium del sistema, usa `CHROMIUM_PATH=/usr/bin/chromium npm run test:e2e`. La versión 17 pasó las 9 pruebas de Chromium de `e2e/github.spec.js`. La versión 14 pasó las 31 pruebas que tenía entonces. Los proveedores de IA y GitHub se simulan en estas pruebas.
 5. Para revisar el build manualmente usa `npm run preview`. No lo abras desde file://. Si Playwright espera al servidor sin arrancar, comprueba el puerto 4197 y el host. Vite llegó a escuchar en ::1 mientras la prueba consultaba 127.0.0.1. La configuración actual fija IPv4.
 
 ## Dónde intervenir
@@ -76,6 +76,10 @@ La aplicación pública es un despliegue estático de Sites, proyecto `appgprj_6
 
 Tras verificar los tests, publica la carpeta dist completa en el mismo sitio con su manifiesto de alojamiento y conserva el dominio para que los usuarios mantengan acceso a OPFS. No incluyas node_modules, claves ni datos de navegador. Comprueba el estado final del despliegue, el acceso público y la URL. Anota arriba el commit publicado. En el entorno de esta entrega faltaban los scripts auxiliares de Sites y se usó el repositorio de publicación con un archivo tar del build.
 
+## GitHub y versión 17 · Caracol supersónico
+
+La casilla de GitHub está activa por defecto. El token validado se conserva sin cifrar en localStorage para el mismo origen y perfil. La preferencia `auto-typst.github.remember` conserva la elección incluso si se desmarca. El control sigue disponible tras conectar. Desconectar GitHub o cerrar sesión elimina la copia local. Se comprobó la persistencia y el borrado en tres arranques de Chromium con un token ficticio.
+
 ## Perfiles de IA
 
 La versión 15 incluye Gemini 4 Hydrogen en las sugerencias iniciales de src/ai/byok-agent.js. En Gemini, Actualizar modelos consulta GET /v1beta/models mediante src/ai/gemini-models.js. Se envía la clave en x-goog-api-key y se recorren los pageToken. Se filtra por generateContent y se excluyen variantes especializadas por nombre. Esta heurística puede necesitar ajustes si Google cambia sus identificadores. No se comprueba la cuota ni se hace una generación de prueba. Se verificó la respuesta CORS de Google para la URL pública. Playwright simula el catálogo y los errores sin credenciales reales.
@@ -102,7 +106,7 @@ La lista consultada se mantiene en memoria al guardar la selección. Al recargar
 
 ## Versión 12 · Proyectos locales y GitHub
 
-- El pie de Opciones en `index.html` muestra la versión y la autoría de F. Cubí. Actualizar el número en cada publicación. Sites sirve `dist` en modo estático. Mantener el origen para conservar el acceso a OPFS.
+- Actualiza el número y el apodo en `#release` de `index.html` en cada publicación. `src/main.js` copia esa versión al pie de Opciones junto a la autoría de F. Cubí. Sites sirve `dist` en modo estático. Mantener el origen para conservar el acceso a OPFS.
 - El manifiesto OPFS `active` acepta el UUID antiguo, el par name/previous y el catálogo con projects. Los dos directorios antiguos se conservan con sus identificadores. Se escribe el proyecto completo antes de cambiar el puntero. Web Locks serializa las modificaciones del catálogo. Evitar editar el mismo proyecto en dos pestañas a la vez. No se eliminan proyectos automáticamente, vigilar la cuota del navegador.
 - La lista obtiene las fechas de los archivos y compara SHA-256 con la última copia conocida solo al abrir Mis proyectos. No consulta la red ni detecta por sí sola cambios remotos. Las referencias antiguas sin repoId pueden figurar como pendientes hasta confirmar el destino con un guardado. Guardar como crea un UUID nuevo sin vínculo.
 - El valor `auto-typst.github.defaults` propone el destino inicial. Una vinculación existente tiene prioridad. Abrir desde GitHub usa REST para fijar el commit y leer el árbol recursivo y los blobs. Solo se ofrecen carpetas con main.typ, no la raíz del repositorio. Rechaza árboles truncados, enlaces, submódulos, proyectos anidados dentro de la carpeta elegida y más de 50 MiB. La descarga genera una copia vinculada independiente. No hay sincronización automática.
