@@ -1,0 +1,28 @@
+* { box-sizing: border-box }
+body { margin: 0; color: #172f38; font: 15px system-ui; display: grid; min-height: 100dvh; grid-template-rows: auto 1fr auto }
+header, h2 { display: flex; align-items: center; gap: 20px; padding: 16px 5% }
+header { background: #102e37; color: white; padding-inline: 3% }
+strong { font: bold 24px Georgia, serif }
+span { color: #9cdbcc }
+button { margin-left: auto; background: #b7f4da; border: 0; border-radius: 6px; padding: 11px 17px; font-weight: bold; cursor: pointer }
+button:hover { background: white }
+main { display: grid; grid-template-columns: 46% 54% }
+section { min-width: 0 }
+h2 { margin: 0; font-size: 13px; border-bottom: 1px solid #d6e0e1; background: #f7faf9 }
+output { margin-left: auto; color: #147161 }
+#files { padding: 0 5% }
+h3 { font: bold 15px monospace; color: #12675e; margin-top: 30px }
+pre, #issues { white-space: pre-wrap; overflow-wrap: anywhere; font: 14px/1.8 monospace }
+pre { padding: 16px; background: #f3f7f7; border-left: 3px solid #67bfad }
+#right { background: #e3ebec; border-left: 1px solid #d6e0e1 }
+#preview { margin: 24px auto; width: min(88%, 50vh) }
+svg { display: block; width: 100%; height: auto; background: white; box-shadow: 0 4px 15px #132f391a }
+footer { border-top: 1px solid #d6e0e1 }
+footer h2, #issues { padding: 12px 3% }
+#issues { min-height: 72px; max-height: 24vh; overflow: auto; color: #146858 }
+#issues.error { color: #ad3131 }
+@media (max-width: 760px) {
+  main { display: block }
+  span { display: none }
+  #right { padding-bottom: 1px }
+}
