@@ -59,6 +59,10 @@ Abre **Archivo → Mis proyectos** o pulsa el nombre encima del árbol de archiv
 
 En **Opciones → Configuración de IA → Gemini**, introduce la clave o reutiliza la que ya está activa. Pulsa **Actualizar modelos**, elige un modelo y guarda. La lista inicial incluye [Gemini 4 Hydrogen](https://ai.google.dev/gemini-api/docs/models/gemini-4-hydrogen). La actualización consulta a Google sin enviar archivos ni mensajes. La lista indica compatibilidad con generación de contenido. Los permisos, el precio y la cuota dependen del proyecto de Google. Si tu selección no aparece, se conserva en **Otro modelo…**.
 
+**Probar modelo** envía un saludo breve al modelo Gemini seleccionado sin adjuntar el documento. Puede consumir cuota. Si falla, revisa el aviso de clave, restricciones, modelo o cuota. Si has compartido una clave, revócala y crea una nueva en [Google AI Studio](https://aistudio.google.com/apikey). Evita incluir claves en el chat.
+
+El indicador de espera distingue la respuesta de la IA de la compilación local. **Detener** cancela la espera y conserva la pregunta. Una solicitud que haya llegado al proveedor puede consumir cuota igualmente.
+
 La IA es opcional. Pulsa **Intro** para enviar y **Mayús + Intro** para escribir otra línea. Puedes preguntar sin editar. El proveedor recibe la instrucción, el archivo activo completo y hasta ocho intercambios recientes de ese archivo. El botón **+** del chat borra la conversación. El chat y el historial de deshacer se pierden al recargar. Puedes insertar en el cursor, añadir al final o editar el archivo mediante cambios puntuales. Con texto seleccionado, elige **Editar selección** para sustituirlo o **Completar selección** para conservarlo y continuar justo después. El resto del proyecto se usa localmente para comprobar la compilación. La propuesta se compila y se muestra para aceptar o rechazar antes de escribir en el editor. Usa solo endpoints de confianza.
 
 ## Guardar en GitHub
@@ -77,6 +81,8 @@ El guardado es manual. Si otra persona cambia la misma carpeta, revisa los cambi
 
 ## Credenciales
 
-Cada credencial se olvida al recargar o cerrar salvo que marques **Recordarme en este dispositivo**. Cambiar el idioma o cambiar de proyecto también recarga la página. **Mantener la sesión iniciada** conserva las credenciales activas sin cifrar en el almacenamiento local. Úsalo solo en un perfil de confianza. Si hay una clave de IA de la versión anterior, la aplicación pregunta si deseas conservarla, usarla temporalmente o borrarla.
+Pulsa **Guardar** para activar cada proveedor. Auto Typst mantiene una clave y un modelo por proveedor. Al volver a elegirlo puedes dejar el campo vacío si se indica que la clave está disponible. **Borrar clave** olvida únicamente el proveedor seleccionado. Para cambiar la dirección del proveedor genérico debes introducir su clave de nuevo.
 
-El botón **Cerrar sesión** en la barra izquierda permite borrar las dos credenciales y el chat en las pestañas de Auto Typst del mismo perfil y origen. Se conservan los documentos, el destino y las preferencias. El aviso al cerrar la pestaña es genérico y el navegador puede omitirlo. Usa el botón antes de salir en equipos compartidos. Para revocar el token acude a [GitHub](https://github.com/settings/personal-access-tokens). Las claves de IA se revocan en el proveedor correspondiente.
+Cada credencial se olvida al recargar o cerrar salvo que marques **Recordarme en este dispositivo**. Cambiar el idioma o cambiar de proyecto también recarga la página. **Mantener la sesión iniciada** conserva las credenciales activas sin cifrar en el almacenamiento local. Úsalo solo en un perfil de confianza. La configuración recordada por la versión 15 se migra automáticamente a su proveedor.
+
+El botón **Cerrar sesión** en la barra izquierda permite borrar todas las claves de IA, el token de GitHub y el chat en las pestañas de Auto Typst del mismo perfil y origen. Se conservan los documentos, el destino y las preferencias. El aviso al cerrar la pestaña es genérico y el navegador puede omitirlo. Usa el botón antes de salir en equipos compartidos. Para revocar el token acude a [GitHub](https://github.com/settings/personal-access-tokens). Las claves de IA se revocan en el proveedor correspondiente.
