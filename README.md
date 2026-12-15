@@ -57,6 +57,8 @@ Abre **Archivo → Mis proyectos** o pulsa el nombre encima del árbol de archiv
 
 **Archivo → Guardar como…** duplica todos los archivos, sin vincular la copia a GitHub. Cada plantilla, proyecto en blanco e importación ZIP crea un proyecto independiente con un nombre único. El ZIP requiere `main.typ` en la raíz. **Recuperar proyecto anterior** permite volver al último proyecto. Exporta un ZIP antes de cambiar de dominio, perfil o dispositivo.
 
+En **Opciones → Configuración de IA → Gemini**, introduce la clave o reutiliza la que ya está activa. Pulsa **Actualizar modelos**, elige un modelo y guarda. La lista inicial incluye [Gemini 4 Hydrogen](https://ai.google.dev/gemini-api/docs/models/gemini-4-hydrogen). La actualización consulta a Google sin enviar archivos ni mensajes. La lista indica compatibilidad con generación de contenido. Los permisos, el precio y la cuota dependen del proyecto de Google. Si tu selección no aparece, se conserva en **Otro modelo…**.
+
 La IA es opcional. Pulsa **Intro** para enviar y **Mayús + Intro** para escribir otra línea. Puedes preguntar sin editar. El proveedor recibe la instrucción, el archivo activo completo y hasta ocho intercambios recientes de ese archivo. El botón **+** del chat borra la conversación. El chat y el historial de deshacer se pierden al recargar. Puedes insertar en el cursor, añadir al final o editar el archivo mediante cambios puntuales. Con texto seleccionado, elige **Editar selección** para sustituirlo o **Completar selección** para conservarlo y continuar justo después. El resto del proyecto se usa localmente para comprobar la compilación. La propuesta se compila y se muestra para aceptar o rechazar antes de escribir en el editor. Usa solo endpoints de confianza.
 
 ## Guardar en GitHub

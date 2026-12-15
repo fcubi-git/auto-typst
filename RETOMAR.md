@@ -1,13 +1,13 @@
 # Cómo retomar Auto Typst
 
-Actualizado el 15 de diciembre de 2026. La [app pública](https://auto-typst.perkycaramel32.chatgpt.site/) corresponde al código de aplicación del commit `235792c`. La entrega se divide entre la rama `codex/vite-typst-smoke` (fases 0 y 1) y `codex/studio` (fases 2 a 4). Comprueba el estado de los PR antes de partir de `main`. El segundo cambio se construyó sobre el primero.
+Actualizado el 15 de diciembre de 2026. La [app pública](https://auto-typst.perkycaramel32.chatgpt.site/) corresponde al código de aplicación del commit `d2c08e8`. La entrega se divide entre la rama `codex/vite-typst-smoke` (fases 0 y 1) y `codex/studio` (fases 2 a 4). Comprueba el estado de los PR antes de partir de `main`. El segundo cambio se construyó sobre el primero.
 
 ## Primeros diez minutos
 
 1. Lee [AGENTS.md](AGENTS.md). Conserva Vite, Vanilla JS ESM y el procesamiento local. Evita introducir un backend, Git dentro de la aplicación o proxies CORS.
 2. Usa Node 24, ejecuta `npm ci` y luego `npm run dev`. Abre la dirección que imprime Vite. OPFS requiere HTTPS o localhost.
 3. Ejecuta `npm test` y `npm run build`. En esta entrega pasaron 19 pruebas de Node. Vite avisa del tamaño del módulo de Monaco, que se carga por separado. El aviso no impide generar `dist/`.
-4. Instala Chromium con `npx playwright install chromium` y ejecuta `npm run test:e2e` después del build. Si ya hay Chromium del sistema, usa `CHROMIUM_PATH=/usr/bin/chromium npm run test:e2e`. La última revisión ejecutó las 31 pruebas de navegador en Chromium. Los proveedores de IA y GitHub se simulan en estas pruebas.
+4. Instala Chromium con `npx playwright install chromium` y ejecuta `npm run test:e2e` después del build. Si ya hay Chromium del sistema, usa `CHROMIUM_PATH=/usr/bin/chromium npm run test:e2e`. La versión 15 ejecutó 9 pruebas de Chromium centradas en IA y sesiones. La versión 14 pasó las 31 pruebas que tenía entonces. Los proveedores de IA y GitHub se simulan en estas pruebas.
 5. Para revisar el build manualmente usa `npm run preview`. No lo abras desde file://. Si Playwright espera al servidor sin arrancar, comprueba el puerto 4197 y el host. Vite llegó a escuchar en ::1 mientras la prueba consultaba 127.0.0.1. La configuración actual fija IPv4.
 
 ## Dónde intervenir
@@ -78,7 +78,9 @@ Tras verificar los tests, publica la carpeta dist completa en el mismo sitio con
 
 ## Perfiles de IA
 
-Actualiza los modelos sugeridos en src/ai/byok-agent.js. La lista es estática y puede variar por cuenta. El selector permite escribir otro identificador. Claude usa Messages con acceso directo desde navegador. El proveedor genérico requiere la URL completa de Chat Completions y conserva las URL personalizadas antiguas. Solo se guarda una configuración activa. Cambiar de proveedor borra la clave del formulario para evitar enviarla a otro destino.
+La versión 15 incluye Gemini 4 Hydrogen en las sugerencias iniciales de src/ai/byok-agent.js. En Gemini, Actualizar modelos consulta GET /v1beta/models mediante src/ai/gemini-models.js. Se envía la clave en x-goog-api-key y se recorren los pageToken. Se filtra por generateContent y se excluyen variantes especializadas por nombre. Esta heurística puede necesitar ajustes si Google cambia sus identificadores. No se comprueba la cuota ni se hace una generación de prueba. Se verificó la respuesta CORS de Google para la URL pública. Playwright simula el catálogo y los errores sin credenciales reales.
+
+La lista consultada se mantiene en memoria al guardar la selección. Al recargar se recuperan las sugerencias locales y el modelo configurado. No registrar claves ni respuestas de error que puedan contenerlas. El resto de proveedores usa sugerencias estáticas. El selector permite escribir otro identificador. Claude usa Messages con acceso directo desde navegador. El proveedor genérico requiere la URL completa de Chat Completions y conserva las URL personalizadas antiguas. Solo se guarda una configuración activa. Cambiar de proveedor borra la clave del formulario para evitar enviarla a otro destino.
 
 ## Versión 14 · Galería e índices
 
