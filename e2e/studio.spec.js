@@ -812,8 +812,12 @@ test('pies, índices y formato de tablas e imágenes en el documento', async ({
   await page.click('#outlines-form .primary')
   await page.click('#insert-table')
   await page.fill('#table-width', '72')
-  await page.click('#table-styles [value=bands]')
-  await page.click('#table-form [value=right][type=radio]')
+  await page.click('#table-styles label:has([value=bands])')
+  await expect(page.locator('#table-styles [value=bands]')).toBeChecked()
+  await page.click('#table-form .position label:has([value=right])')
+  await expect(
+    page.locator('#table-form .position [value=right]'),
+  ).toBeChecked()
   await page.selectOption('#cell-align', 'center')
   await page.fill('#table-caption', 'Tensiones #1')
   await page.check('#table-number')

@@ -18,7 +18,11 @@ En **Libro con capítulos**, edita el título y la autoría en `main.typ`. Los c
 
 Los proyectos nuevos usan A4. Para modificar el papel edita `#set page` en el documento. El maestro es `main.typ`. Al crear un capítulo, deja marcada la opción de incluirlo para verlo en la vista previa y el PDF.
 
-**Insertar imagen** admite PNG, JPEG y SVG. Elige el ancho en porcentaje y confirma la inserción. La imagen se guarda en `imagenes/` dentro del proyecto. Pulsa su nombre en el árbol para volver a usarla. **Insertar tabla** permite elegir las dimensiones, activar la fila de cabecera y escribir los datos antes de crear la tabla.
+**Insertar imagen** admite PNG, JPEG y SVG. Elige el ancho en porcentaje del espacio de texto, la posición y, si quieres, un marco fino y texto alternativo. La imagen se guarda en `imagenes/` dentro del proyecto. Pulsa su nombre en el árbol para volver a usarla.
+
+**Insertar tabla** permite elegir dimensiones, cabecera, cuadrícula, filas alternas, líneas horizontales o ausencia de bordes. El ancho y la posición se aplican a la tabla completa. La alineación y el espaciado de las celdas se eligen por separado.
+
+**Pies e índices**. Los dos cuadros de inserción permiten escribir una descripción al pie, activar la numeración automática o combinar ambas cosas. Con la numeración activa puedes desmarcar **Incluir en el índice** para ese elemento. Para obtener el índice, coloca el cursor donde lo quieras y pulsa **Insertar índice de figuras o tablas**, junto a los gráficos. Elige uno o ambos. Typst mantiene cada serie por separado y actualiza las páginas al compilar. El índice incluye también los capítulos enlazados desde `main.typ`. Puedes editar el código generado o deshacer la inserción con Ctrl+Z.
 
 **Insertar gráfico** está junto a la tabla. Sitúa el cursor en el documento o capítulo y pulsa una miniatura para insertar código Typst editable. Hay ejemplos de funciones, ondas, barras, dispersión, fasores, geometría y CSV. Puedes escribir también `#import "@preview/lilaq:0.6.0" as lq` o `#import "@preview/cetz:0.5.2"`. Son paquetes comunitarios de Typst Universe incluidos en la web. El navegador los carga cuando se usan y compila automáticamente la vista y el PDF. Otras versiones requieren añadirlas al registro local.
 

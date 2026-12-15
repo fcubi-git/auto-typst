@@ -1,13 +1,13 @@
 # Cómo retomar Auto Typst
 
-Actualizado el 15 de diciembre de 2026. La [app pública](https://auto-typst.perkycaramel32.chatgpt.site/) corresponde al código de aplicación del commit `174f009`. La entrega se divide entre la rama `codex/vite-typst-smoke` (fases 0 y 1) y `codex/studio` (fases 2 a 4). Comprueba el estado de los PR antes de partir de `main`. El segundo cambio se construyó sobre el primero.
+Actualizado el 15 de diciembre de 2026. La [app pública](https://auto-typst.perkycaramel32.chatgpt.site/) corresponde al código de aplicación del commit `6648ed9`. La entrega se divide entre la rama `codex/vite-typst-smoke` (fases 0 y 1) y `codex/studio` (fases 2 a 4). Comprueba el estado de los PR antes de partir de `main`. El segundo cambio se construyó sobre el primero.
 
 ## Primeros diez minutos
 
 1. Lee [AGENTS.md](AGENTS.md). Conserva Vite, Vanilla JS ESM y el procesamiento local. Evita introducir un backend, Git dentro de la aplicación o proxies CORS.
 2. Usa Node 24, ejecuta `npm ci` y luego `npm run dev`. Abre la dirección que imprime Vite. OPFS requiere HTTPS o localhost.
-3. Ejecuta `npm test` y `npm run build`. En esta entrega pasaron 17 pruebas de Node. Vite avisa del tamaño del módulo de Monaco, que se carga por separado. El aviso no impide generar `dist/`.
-4. Instala Chromium con `npx playwright install chromium` y ejecuta `npm run test:e2e` después del build. Si ya hay Chromium del sistema, usa `CHROMIUM_PATH=/usr/bin/chromium npm run test:e2e`. La última revisión ejecutó las 29 pruebas de navegador en Chromium. Los proveedores de IA y GitHub se simulan en estas pruebas.
+3. Ejecuta `npm test` y `npm run build`. En esta entrega pasaron 18 pruebas de Node. Vite avisa del tamaño del módulo de Monaco, que se carga por separado. El aviso no impide generar `dist/`.
+4. Instala Chromium con `npx playwright install chromium` y ejecuta `npm run test:e2e` después del build. Si ya hay Chromium del sistema, usa `CHROMIUM_PATH=/usr/bin/chromium npm run test:e2e`. La última revisión ejecutó las 30 pruebas de navegador en Chromium. Los proveedores de IA y GitHub se simulan en estas pruebas.
 5. Para revisar el build manualmente usa `npm run preview`. No lo abras desde file://. Si Playwright espera al servidor sin arrancar, comprueba el puerto 4197 y el host. Vite llegó a escuchar en ::1 mientras la prueba consultaba 127.0.0.1. La configuración actual fija IPv4.
 
 ## Dónde intervenir
@@ -79,6 +79,13 @@ Tras verificar los tests, publica la carpeta dist completa en el mismo sitio con
 ## Perfiles de IA
 
 Actualiza los modelos sugeridos en src/ai/byok-agent.js. La lista es estática y puede variar por cuenta. El selector permite escribir otro identificador. Claude usa Messages con acceso directo desde navegador. El proveedor genérico requiere la URL completa de Chat Completions y conserva las URL personalizadas antiguas. Solo se guarda una configuración activa. Cambiar de proveedor borra la clave del formulario para evitar enviarla a otro destino.
+
+## Versión 13 · Pies e índices
+
+- `src/editor/insert.js` crea imágenes y tablas. `src/editor/figures.js` comparte los controles de ancho, posición, pie y numeración. Se inserta texto editable en Monaco con una sola operación. Los cuadros sirven para insertar, la edición posterior se hace sobre el código.
+- Con numeración se usa `figure` con `kind: image` o `kind: table` explícito, también cuando el marco envuelve la imagen en una caja. Las etiquetas y títulos toman el idioma de la interfaz al insertar. Los índices son `outline` independientes con `figure.where`. Excluir una entrada con `outlined: false` mantiene su número. Un pie vacío usa `figure.caption(separator: [], [])` para evitar puntuación sobrante.
+- La descripción se pasa a text como cadena literal. El contenido de las celdas también se escapa. Mantener el ancho del bloque exterior y el 100 % del contenido interior para que el pie quede centrado bajo la figura. Las tablas numeradas necesitan permitir cortes de página tanto en el bloque como en la figura. Se verificó en PDF con 50 filas y encabezado repetido.
+- La prueba de Node cuenta las entradas incluidas y excluidas en el SVG. Playwright prueba las opciones de ambos diálogos, el código del ZIP y la exportación PDF.
 
 ## Versión 12 · Proyectos locales y GitHub
 
