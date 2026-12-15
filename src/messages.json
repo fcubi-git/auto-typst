@@ -180,13 +180,8 @@
     "Your project is saved in this browser. Return to this address on the same device and profile. Clearing site data or closing a private session can erase it.",
     "El projecte es guarda en este navegador. Torna amb la mateixa adreça, dispositiu i perfil. Si esborres les dades del lloc o tanques una sessió privada, el pots perdre."
   ],
-  "Se sustituirá el proyecto actual. Solo se conserva una copia local del proyecto anterior. Descarga un ZIP antes de continuar.": [
-    "This will replace your project. Only the previous project is kept as a local backup. Download a ZIP before continuing.",
-    "Es reemplaçarà el projecte actual. Només es conserva una còpia local del projecte anterior. Descarrega un ZIP abans de continuar."
-  ],
   "Descargar copia ZIP": ["Download ZIP backup", "Descarrega una còpia ZIP"],
   "Cancelar": ["Cancel", "Cancel·la"],
-  "Continuar y reemplazar": ["Continue and replace", "Continua i reemplaça"],
   "Subir al proyecto": ["Upload to project", "Puja al projecte"],
   "Vista previa de la imagen": [
     "Image preview",
@@ -541,5 +536,71 @@
   "No hay cambios pendientes.": [
     "No pending changes.",
     "No hi ha canvis pendents."
-  ]
+  ],
+  "Proyecto anterior": ["Previous project", "Projecte anterior"],
+  "Proyecto actual": ["Current project", "Projecte actual"],
+  "Circuitos eléctricos": ["Electric circuits", "Circuits elèctrics"],
+  "Elige un nombre único para el proyecto.": [
+    "Choose a unique project name.",
+    "Tria un nom únic per al projecte."
+  ],
+  "Mis proyectos": ["My projects", "Els meus projectes"],
+  "Abrir desde GitHub": ["Open from GitHub", "Obri des de GitHub"],
+  "Guardar como…": ["Save as…", "Guarda com a…"],
+  "En este navegador · El estado compara los archivos locales con la última copia de GitHub conocida.": [
+    "In this browser · Status compares local files with the last known GitHub copy.",
+    "En este navegador · L’estat compara els fitxers locals amb l’última còpia coneguda de GitHub."
+  ],
+  "El proyecto actual seguirá en Mis proyectos. Al cambiar de proyecto se olvidan las claves temporales.": [
+    "The current project stays in My projects. Switching projects clears temporary keys.",
+    "El projecte actual continuarà en Els meus projectes. En canviar de projecte s’obliden les claus temporals."
+  ],
+  "Nombre del proyecto": ["Project name", "Nom del projecte"],
+  "Continuar": ["Continue", "Continua"],
+  "Destino sugerido para proyectos sin vincular. Usa un repositorio privado para documentos personales.": [
+    "Suggested location for unlinked projects. Use a private repository for personal documents.",
+    "Destinació suggerida per a projectes sense vincular. Usa un repositori privat per a documents personals."
+  ],
+  "Repositorio predeterminado": [
+    "Default repository",
+    "Repositori predeterminat"
+  ],
+  "Rama predeterminada": ["Default branch", "Branca predeterminada"],
+  "Carpeta raíz opcional": ["Optional root folder", "Carpeta arrel opcional"],
+  "Versión": ["Version", "Versió"],
+  "Autor": ["Author", "Autor"],
+  "Explorar proyectos": ["Browse projects", "Explora projectes"],
+  "Solo local": ["Local only", "Només local"],
+  "Guardado en GitHub": ["Saved on GitHub", "Guardat en GitHub"],
+  "Cambios pendientes": ["Pending changes", "Canvis pendents"],
+  "Renombrar": ["Rename", "Canvia el nom"],
+  "Actual": ["Current", "Actual"],
+  "Abrir": ["Open", "Obri"],
+  "Copia": ["Copy", "Còpia"],
+  "Copia local creada. No se pudo guardar el vínculo con GitHub.": [
+    "Local copy created. Could not save the GitHub link.",
+    "Còpia local creada. No s’ha pogut guardar el vincle amb GitHub."
+  ],
+  "GitHub devolvió una lista incompleta.": [
+    "GitHub returned an incomplete list.",
+    "GitHub ha retornat una llista incompleta."
+  ],
+  "La carpeta contiene otros proyectos. Elige una subcarpeta.": [
+    "This folder contains other projects. Choose a subfolder.",
+    "La carpeta conté altres projectes. Tria una subcarpeta."
+  ],
+  "El proyecto supera 50 MiB.": [
+    "Project exceeds 50 MiB.",
+    "El projecte supera els 50 MiB."
+  ],
+  "Preferencias guardadas.": ["Preferences saved.", "Preferències guardades."],
+  "Elige una carpeta para crear una copia local vinculada.": [
+    "Select a folder to create a linked local copy.",
+    "Tria una carpeta per a crear una còpia local vinculada."
+  ],
+  "No hay carpetas con main.typ en esta rama.": [
+    "No folders with main.typ on this branch.",
+    "No hi ha carpetes amb main.typ en esta branca."
+  ],
+  "Ya en Mis proyectos": ["Already in My projects", "Ja en Els meus projectes"]
 }

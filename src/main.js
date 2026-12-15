@@ -1,3 +1,4 @@
+import { setupLibrary } from './fs/library.js'
 import { showSvg } from './editor/svg-image.js'
 import { setupSession, warnOnExit } from './session.js'
 import { setupGithub } from './github/ui.js'
@@ -115,7 +116,7 @@ function include(path) {
   ui.editor.revealLineInCenter(pos.lineNumber)
 }
 
-function files() {
+async function files() {
   const menu = $('#menu')
   menu.ontoggle = () => {
     if (!menu.open) $('#new-project').open = false
@@ -132,15 +133,35 @@ function files() {
   )
   pdfExport = setupPdf(project, compile, ui, () => revision)
   $('#load').onclick = () => $('#zip').click()
-  let incoming
+  function reload() {
+    internalReload = true
+    location.reload()
+  }
+  setupLibrary(project, reload)
+  let incoming, associate
+  const nameInput = $('#project-name')
+  const names = new Set(
+    (await project.list()).map((p) => p.title.toLowerCase()),
+  )
+
   const protect = $('#protect')
-  function replace(next) {
+  setupGithub(project, replace)
+  $('#save-as').onclick = () =>
+    replace(new Map(project.files), project.title + ' — ' + t('Copia'))
+  function replace(next, title = t('Proyecto en blanco'), link) {
     if (next && !next.has('main.typ'))
       throw Error(t('Falta main.typ en la raíz'))
     incoming = next
+    associate = link
+    $('#project-label').hidden = !next
+    let suggested = title
+    for (let i = 2; names.has(suggested.toLowerCase()); i++)
+      suggested = title + ' ' + i
+    nameInput.value = suggested
     $('#warning').hidden = $('#proceed').hidden = next === undefined
     $('#backup-error').textContent = ''
     protect.showModal()
+    if (next) nameInput.select()
   }
   $('#saved').onclick = () => replace()
   $('#backup').onclick = async () => {
@@ -157,9 +178,15 @@ function files() {
     protect.inert = true
     protect.oncancel = (e) => e.preventDefault()
     try {
-      await project.replace(incoming)
-      internalReload = true
-      location.reload()
+      const id = await project.replace(incoming, nameInput.value.trim())
+      try {
+        associate?.(id)
+      } catch {
+        alert(
+          t('Copia local creada. No se pudo guardar el vínculo con GitHub.'),
+        )
+      }
+      reload()
     } catch (e) {
       protect.inert = false
       protect.oncancel = null
@@ -207,7 +234,7 @@ function files() {
         )
         button.onclick = () => {
           $('#gallery').close()
-          replace(next)
+          replace(next, name)
         }
         if (files.has('piano.typ')) {
           img.className = 'landscape'
@@ -230,7 +257,7 @@ function files() {
   $('#zip').onchange = run(async (event) => {
     const file = event.target.files[0]
     event.target.value = ''
-    if (file) await replace(await unpack(file))
+    if (file) replace(await unpack(file), file.name.replace(/\.zip$/i, ''))
   })
   $('#new').onclick = () =>
     replace(new Map([['main.typ', encode(blankProject(locale))]]))
@@ -311,10 +338,9 @@ async function start() {
   ui = setup(project, change, report, include)
   toolbar(ui, project)
   layout(() => render().catch(report))
-  files()
   setupSession()
+  await files()
   chat(ui, project, compile, () => revision)
-  setupGithub(project)
   document.querySelectorAll('[data-start]').forEach((el) => (el.inert = false))
   $('#version').textContent = 'WASM 0.7.0'
   $('#saved').textContent = t('Guardado local')

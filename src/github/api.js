@@ -96,10 +96,10 @@ function base64(bytes) {
   return btoa(data)
 }
 
-const checkQuery = `query CheckBranch($id:ID!,$ref:String!,$expression:String!){
+const checkQuery = `query CheckBranch($id:ID!,$ref:String!,$expression:String!,$base:String!){
   node(id:$id){... on Repository{
     nameWithOwner isPrivate ref(qualifiedName:$ref){target{oid}}
-    object(expression:$expression){oid}
+    object(expression:$expression){oid} base:object(expression:$base){oid}
   }}
 }`
 const mutation = `mutation SaveProject($input:CreateCommitOnBranchInput!){
@@ -132,7 +132,12 @@ export async function saveProject({
   const ref = 'refs/heads/' + branch
   const { node } = await api(token, signal, '/graphql', {
     query: checkQuery,
-    variables: { id: repo.id, ref, expression: ref + ':' + folder },
+    variables: {
+      id: repo.id,
+      ref,
+      expression: ref + ':' + folder,
+      base: (previous?.oid ?? ref) + ':' + folder,
+    },
   })
   const head = node?.ref?.target?.oid
   if (
@@ -143,7 +148,13 @@ export async function saveProject({
     throw Error(t('Vuelve a cargar las ramas y comprueba el destino.'))
   const expected =
     previous?.oid ?? repo.refs.nodes.find((r) => r.name === branch)?.target.oid
-  if (expected && expected !== head) throw Error(t(conflict))
+  if (
+    expected &&
+    expected !== head &&
+    !(previous && node.base?.oid && node.base.oid === node.object?.oid)
+  )
+    throw Error(t(conflict))
+  if (previous && !node.object) throw Error(t(conflict))
   if (!previous && node.object)
     throw Error(t('La carpeta ya existe. Elige una carpeta nueva.'))
   const hashes = new Map(previous?.hashes)
@@ -152,9 +163,7 @@ export async function saveProject({
   for (const [path, bytes] of files) {
     signal.throwIfAborted()
     safePath(path)
-    const hash = base64(
-      new Uint8Array(await crypto.subtle.digest('SHA-256', bytes)),
-    )
+    const hash = await hashBytes(bytes)
     if (hashes.get(path) === hash) continue
     hashes.set(path, hash)
     size += bytes.length
@@ -176,4 +185,78 @@ export async function saveProject({
   const oid = result?.createCommitOnBranch?.commit?.oid
   if (!oid) throw Error(t(network))
   return { oid, hashes: [...hashes] }
+}
+
+export async function hashBytes(bytes) {
+  return base64(new Uint8Array(await crypto.subtle.digest('SHA-256', bytes)))
+}
+
+// Resolve a branch once. The tree and all blobs are then immutable snapshots.
+export async function browse(token, signal, repo, branch) {
+  safePath(branch)
+  const endpoint = '/repos/' + repo.nameWithOwner + '/git/'
+  const ref = await api(
+    token,
+    signal,
+    endpoint +
+      'ref/heads/' +
+      branch.split('/').map(encodeURIComponent).join('/'),
+  )
+  const oid = ref.object?.sha
+  if (!/^[a-f0-9]{40}$/.test(oid)) throw Error(t(network))
+  const { truncated, tree } = await api(
+    token,
+    signal,
+    endpoint + 'trees/' + oid + '?recursive=1',
+  )
+  if (truncated || !Array.isArray(tree))
+    throw Error(t('GitHub devolvió una lista incompleta.'))
+  const folders = tree
+    .filter((item) => item.type === 'blob' && item.path.endsWith('/main.typ'))
+    .map((item) => item.path.slice(0, -9))
+  return folders.sort().map((folder) => ({
+    folder,
+    async download(downloadSignal) {
+      safePath(folder)
+      if (folders.some((other) => other.startsWith(folder + '/')))
+        throw Error(
+          t('La carpeta contiene otros proyectos. Elige una subcarpeta.'),
+        )
+      const items = tree.filter(
+        (item) => item.type !== 'tree' && item.path.startsWith(folder + '/'),
+      )
+      let total = 0
+      for (const item of items) {
+        safePath(item.path)
+        if (
+          item.type !== 'blob' ||
+          !['100644', '100755'].includes(item.mode) ||
+          !Number.isSafeInteger(item.size) ||
+          item.size < 0 ||
+          !/^[a-f0-9]{40}$/.test(item.sha)
+        )
+          throw Error(t('Ruta de GitHub no válida.'))
+        total += item.size
+      }
+      if (total > 50 * 1024 * 1024) throw Error(t('El proyecto supera 50 MiB.'))
+      const files = new Map(),
+        hashes = []
+      for (const item of items) {
+        downloadSignal.throwIfAborted()
+        const blob = await api(
+          token,
+          downloadSignal,
+          endpoint + 'blobs/' + item.sha,
+        )
+        if (blob.encoding !== 'base64' || typeof blob.content !== 'string')
+          throw Error(t(network))
+        const data = Uint8Array.from(atob(blob.content), (c) => c.charCodeAt(0))
+        if (data.length !== item.size) throw Error(t(network))
+        const path = item.path.slice(folder.length + 1)
+        files.set(path, data)
+        hashes.push([path, await hashBytes(data)])
+      }
+      return { files, tracking: { oid, hashes } }
+    },
+  }))
 }

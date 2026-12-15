@@ -23,6 +23,37 @@ async function github(page) {
       return route.fulfill({ json: { login: 'account' } })
     if (req.url().includes('/user/repos'))
       return route.fulfill({ json: [{ full_name: repo }] })
+    if (req.url().includes('/git/')) {
+      const files = [
+        ['examenes/ohm/main.typ', Buffer.from('#include "sub/test.typ"')],
+        ['examenes/ohm/sub/test.typ', Buffer.from('= Examen de Ohm')],
+        ['examenes/ohm/img.png', Buffer.from([255, 0, 254])],
+        ['otros/main.typ', Buffer.from('= Otro')],
+      ]
+      if (req.url().includes('/ref/heads/main'))
+        return route.fulfill({ json: { object: { sha: state.head } } })
+      if (req.url().includes('/trees/' + state.head))
+        return route.fulfill({
+          json: {
+            truncated: false,
+            tree: files.map(([path, bytes], i) => ({
+              path,
+              mode: '100644',
+              size: bytes.length,
+              type: 'blob',
+              sha: String(i).repeat(40),
+            })),
+          },
+        })
+      const index = Number(req.url().split('/').pop()[0])
+      expect(index).toBeLessThan(3)
+      return route.fulfill({
+        json: {
+          encoding: 'base64',
+          content: files[index][1].toString('base64'),
+        },
+      })
+    }
     const { query, variables } = req.postDataJSON()
     const ref = { name: 'main', target: { oid: state.head } }
     const info = {
@@ -39,7 +70,12 @@ async function github(page) {
       return route.fulfill({
         json: {
           data: {
-            node: { ...info, ref, object: state.taken ? { oid: 'old' } : null },
+            node: {
+              ...info,
+              ref,
+              base: state.base,
+              object: state.taken ? { oid: 'old' } : null,
+            },
           },
         },
       })
@@ -270,4 +306,104 @@ test('GitHub conserva el código del gráfico y sus datos CSV', async ({
   )
   expect(files.get('apuntes/main.typ')).toContain('csv("/datos/serie.csv")')
   expect(files.get('apuntes/datos/serie.csv')).toContain('x,y\n0,2')
+})
+
+test('Mis proyectos · abrir una carpeta, guardar cambios y crear una copia independiente', async ({
+  page,
+}) => {
+  const state = await github(page)
+  state.taken = true
+  await start(page)
+  await page.click('#options')
+  await expect(page.locator('#credits')).toContainText('F. Cubí')
+  await page.click('#gh-options summary')
+  await page.fill('#github-defaults [name=repo]', repo)
+  await page.fill('#github-defaults [name=branch]', 'main')
+  await page.fill('#github-defaults [name=root]', 'clase')
+  await page.click('#github-defaults button')
+  await page.keyboard.press('Escape')
+  await page.click('#menu > summary')
+  await page.click('#github-open')
+  await page.fill('#gh-token', token)
+  await page.check('#gh-remember')
+  await page.click('#gh-login button')
+  await page.click('#gh-browse .primary')
+  await expect(page.locator('#gh-results button')).toHaveCount(2)
+  await page.click('#gh-results button:text("examenes/ohm")')
+  await expect(page.locator('#project-name')).toHaveValue('ohm')
+  await page.click('#proceed')
+  await expect(page.locator('#current-project')).toHaveText('ohm')
+  await expect(page.locator('#files')).toContainText('test.typ')
+  await page.click('#current-project')
+  await expect(page.locator('#project-list .saved')).toHaveCount(1)
+  await page.keyboard.press('Escape')
+  await page.locator('.view-lines').first().click()
+  await page.keyboard.press('Control+End')
+  await page.keyboard.insertText(' Cambio')
+  await page.click('#current-project')
+  await expect(page.locator('#project-list .pending')).toHaveCount(1)
+  await page.keyboard.press('Escape')
+  state.head = 'c'.repeat(40)
+  state.base = { oid: 'old' }
+  await page.click('#github')
+  await expect(page.locator('#gh-folder')).toHaveValue('examenes/ohm')
+  await page.click('#gh-save')
+  await expect(page.locator('#gh-status')).toContainText('guardado')
+  expect(state.commits[0].fileChanges.additions.map((x) => x.path)).toEqual([
+    'examenes/ohm/main.typ',
+  ])
+  await page.keyboard.press('Escape')
+  await page.click('#menu > summary')
+  await page.click('#save-as')
+  await page.fill('#project-name', 'Examen motores eléctricos')
+  await page.click('#proceed')
+  await expect(page.locator('#current-project')).toHaveText(
+    'Examen motores eléctricos',
+  )
+  await page.click('#github')
+  await expect(page.locator('#gh-folder')).toHaveValue(
+    'clase/examen-motores-electricos',
+  )
+  await page.keyboard.press('Escape')
+  await page.click('#current-project')
+  await expect(page.locator('#project-list article')).toHaveCount(3)
+  await expect(page.locator('#project-list .local')).toHaveCount(2)
+  await page
+    .locator('article')
+    .filter({ hasText: 'Circuitos eléctricos' })
+    .locator('.primary')
+    .click()
+  await expect(page.locator('#files')).toContainText('tema1.typ')
+  expect(state.commits).toHaveLength(1)
+})
+
+test('Mis proyectos · migrar las dos carpetas de la versión anterior', async ({
+  page,
+}) => {
+  await start(page)
+  await page.evaluate(async () => {
+    const root = await navigator.storage.getDirectory()
+    const active = await root.getFileHandle('active')
+    const { name } = JSON.parse(await (await active.getFile()).text())
+    const previous = crypto.randomUUID()
+    const dir = await root.getDirectoryHandle(previous, { create: true })
+    const doc = await (
+      await dir.getFileHandle('main.typ', { create: true })
+    ).createWritable()
+    await doc.write('= Original')
+    await doc.close()
+    const manifest = await active.createWritable()
+    await manifest.write(JSON.stringify({ name, previous }))
+    await manifest.close()
+  })
+  await page.reload()
+  await page.click('#current-project')
+  await expect(page.locator('article')).toHaveCount(2)
+  await page
+    .locator('article')
+    .filter({ hasText: 'Proyecto anterior' })
+    .locator('.primary')
+    .click()
+  await expect(page.locator('#current-project')).toHaveText('Proyecto anterior')
+  await expect(page.locator('.view-lines').first()).toContainText('Original')
 })

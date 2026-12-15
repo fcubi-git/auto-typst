@@ -1,6 +1,15 @@
+import {
+  linked,
+  baseline,
+  associate,
+  defaults,
+  suggestion,
+  setupDefaults,
+} from './projects.js'
 import { t } from '../i18n.js'
 import { credential, setCredential, onLogout } from '../session.js'
 import {
+  browse,
   destination,
   identity,
   repositories,
@@ -11,9 +20,11 @@ import {
 const $ = (id) => document.getElementById(id)
 const field = (name) => $('gh-' + name)
 
-export function setupGithub(project) {
+export function setupGithub(project, accept) {
+  setupDefaults()
   const dialog = $('github-dialog')
-  const prefix = 'auto-typst.destination.' + project.id
+  let opening = false
+  const results = field('results')
   const repoInput = field('repo')
   const branch = field('branch')
   const folder = field('folder')
@@ -87,11 +98,6 @@ export function setupGithub(project) {
     field('token').value = ''
     verified = true
     account()
-    const last = JSON.parse(localStorage.getItem(prefix))
-    if (last?.login === login) {
-      repoInput.value = last.repo
-      folder.value = last.folder
-    }
     status(t('Conexión comprobada.'))
     // Suggestions are optional. A full name can also be entered manually.
     const names = await repositories(key, signal).catch(() => [])
@@ -100,14 +106,74 @@ export function setupGithub(project) {
       ...names.map((name) => new Option(name, name)),
     )
     if (!repoInput.value && names.length === 1) repoInput.value = names[0]
-    if (last?.login === login) await load(signal, last.branch)
+    await prepare(signal)
+  }
+  async function prepare(signal) {
+    const prefs = defaults()
+    const last = linked(project.id)
+    const target =
+      !opening && last?.login === credential('github').login ? last : null
+    repoInput.value =
+      target?.repo ||
+      prefs.repo ||
+      (field('repos').options.length === 1
+        ? field('repos').options[0].value
+        : '')
+    folder.value = target?.folder || suggestion(project.title, prefs.root)
+    if (target || prefs.repo) await load(signal, target?.branch || prefs.branch)
+    else status()
+  }
+  async function explore(signal) {
+    results.replaceChildren()
+    const { key, login } = credential('github')
+    const name = branch.value.trim()
+    const projects = await browse(key, signal, repo, name)
+    signal.throwIfAborted()
+    status(
+      projects.length
+        ? t('Elige una carpeta para crear una copia local vinculada.')
+        : t('No hay carpetas con main.typ en esta rama.'),
+    )
+    const local = (await project.list())
+      .map((p) => linked(p.id))
+      .filter(
+        (target) =>
+          target?.repo === repo.nameWithOwner && target.branch === name,
+      )
+    signal.throwIfAborted()
+    for (const { folder, download } of projects) {
+      const button = document.createElement('button')
+      button.type = 'button'
+      button.textContent =
+        folder +
+        (local.some((l) => l.folder === folder)
+          ? ' · ' + t('Ya en Mis proyectos')
+          : '')
+      button.onclick = () =>
+        run(async (signal) => {
+          const target = {
+            login,
+            repo: repo.nameWithOwner,
+            repoId: repo.id,
+            branch: name,
+            folder,
+          }
+          const { files, tracking } = await download(signal)
+          signal.throwIfAborted()
+          dialog.close()
+          await accept(files, folder.split('/').pop(), (id) =>
+            associate(id, target, tracking),
+          )
+        })
+      results.append(button)
+    }
   }
   field('login').onsubmit = (e) => {
     e.preventDefault()
     run(connect)
   }
   function summary() {
-    if (!repo) return
+    if (!repo || opening) return
     const el = field('summary')
     el.classList.toggle('public', !repo.isPrivate)
     el.textContent = [
@@ -120,6 +186,7 @@ export function setupGithub(project) {
   }
   async function load(signal, preferred) {
     field('fields').disabled = field('fields').hidden = true
+    results.replaceChildren()
     repo = null
     const result = await destination(
       credential('github').key,
@@ -132,19 +199,21 @@ export function setupGithub(project) {
     field('branches').replaceChildren(
       ...repo.refs.nodes.map((r) => new Option(r.name, r.name)),
     )
-    branch.value = preferred || repo.defaultBranchRef.name
+    branch.value = preferred || defaults().branch || repo.defaultBranchRef.name
     field('fields').disabled = field('fields').hidden = false
     status()
     summary()
   }
   field('load').onclick = () => run((s) => load(s))
   repoInput.oninput = () => {
+    results.replaceChildren()
     repo = null
     field('fields').disabled = field('fields').hidden = true
     field('link').hidden = true
     status()
   }
   branch.oninput = folder.oninput = () => {
+    results.replaceChildren()
     field('link').hidden = true
     status()
     summary()
@@ -152,17 +221,17 @@ export function setupGithub(project) {
   field('destination').onsubmit = (e) => {
     e.preventDefault()
     if (!repo) return run((s) => load(s))
+    if (opening) return run(explore)
     run(async (signal) => {
       const { key: token, login } = credential('github')
       const target = {
         login,
+        repoId: repo.id,
         repo: repo.nameWithOwner,
         branch: branch.value.trim(),
         folder: folder.value.trim(),
       }
-      const tracking =
-        prefix + '.' + JSON.stringify([repo.id, target.branch, target.folder])
-      const previous = JSON.parse(localStorage.getItem(tracking))
+      const previous = baseline(project.id, target)
       const result = await saveProject({
         ...target,
         repo,
@@ -173,10 +242,10 @@ export function setupGithub(project) {
         previous,
       })
       signal.throwIfAborted()
+      if (!result) associate(project.id, target, previous)
       if (result) {
         try {
-          localStorage.setItem(tracking, JSON.stringify(result))
-          localStorage.setItem(prefix, JSON.stringify(target))
+          associate(project.id, target, result)
         } catch {
           throw Error(
             t(
@@ -200,11 +269,25 @@ export function setupGithub(project) {
     })
   }
   dialog.onclose = () => {
+    controller?.abort()
     field('login').reset()
   }
-  $('github-menu').onclick = $('github').onclick = () => {
+  function show(open) {
+    opening = open
+    repo = null
+    results.replaceChildren()
+    field('heading').textContent = t(
+      open ? 'Abrir desde GitHub' : 'Guardar en GitHub',
+    )
+    field('fields').disabled = field('fields').hidden = true
+    field('write').hidden = field('write').disabled = open
+    field('browse').hidden = field('browse').disabled = !open
+    field('link').hidden = true
+    field('destination').reset()
+    status()
     dialog.showModal()
-    if (credential('github') && !verified) run(connect)
-    else summary()
+    if (credential('github')) run(verified ? prepare : connect)
   }
+  $('github-open').onclick = () => show(true)
+  $('github-menu').onclick = $('github').onclick = () => show(false)
 }

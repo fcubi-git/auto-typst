@@ -26,15 +26,50 @@ async function write(dir, path, data) {
 }
 
 async function read(dir, files, prefix = '') {
+  let modified = 0
   for await (const [name, handle] of dir.entries()) {
     if (handle.kind === 'directory')
-      await read(handle, files, prefix + name + '/')
-    else
-      files.set(
-        prefix + name,
-        new Uint8Array(await (await handle.getFile()).arrayBuffer()),
+      modified = Math.max(
+        modified,
+        await read(handle, files, prefix + name + '/'),
       )
+    else {
+      const file = await handle.getFile()
+      modified = Math.max(modified, file.lastModified)
+      if (files)
+        files.set(prefix + name, new Uint8Array(await file.arrayBuffer()))
+    }
   }
+  return modified
+}
+
+async function catalog(root) {
+  let manifest
+  try {
+    manifest = await root.getFileHandle('active')
+  } catch (e) {
+    if (e.name === 'NotFoundError') return { projects: [] }
+    throw e
+  }
+  const data = await (await manifest.getFile()).text()
+  const state = data.startsWith('{') ? JSON.parse(data) : { name: data }
+  state.projects ??= [state.name, state.previous]
+    .filter(Boolean)
+    .map((id, i) => ({
+      id,
+      title: t(i ? 'Proyecto anterior' : 'Proyecto actual'),
+    }))
+  return state
+}
+
+function checkTitle(projects, title, id) {
+  if (
+    !title ||
+    projects.some(
+      (p) => p.id !== id && p.title.toLowerCase() === title.toLowerCase(),
+    )
+  )
+    throw Error(t('Elige un nombre único para el proyecto.'))
 }
 
 export async function openProject(seed, onEmpty) {
@@ -50,42 +85,55 @@ export async function openProject(seed, onEmpty) {
   const scheduled = new Map()
   const dirty = new Set()
 
-  // Switch the manifest only after the entire new project is on disk.
-  async function replace(next) {
+  const locked = (task) =>
+    navigator.locks.request('auto-typst.catalog', async () =>
+      task(await catalog(root)),
+    )
+  const persist = (state) => write(root, 'active', JSON.stringify(state))
+  async function add(state, next, title) {
     if (!next.has('main.typ')) throw Error(t('Falta main.typ en la raíz'))
-    const name = crypto.randomUUID()
-    const target = await root.getDirectoryHandle(name, { create: true })
+    checkTitle(state.projects, title)
+    const id = crypto.randomUUID()
+    const target = await root.getDirectoryHandle(id, { create: true })
     for (const [path, data] of next) await write(target, path, data)
-    const obsolete = previous
-    await write(root, 'active', JSON.stringify({ name, previous: dir?.name }))
-    previous = dir?.name
-    dir = target
-    dirty.clear()
-    files.clear()
-    for (const entry of next) files.set(...entry)
-    if (obsolete)
-      await root.removeEntry(obsolete, { recursive: true }).catch(console.warn)
+    state.projects.push({ id, title })
+    state.previous = dir?.name
+    state.name = id
+    await persist(state)
+    return id
   }
-
-  let manifest
-  try {
-    manifest = await root.getFileHandle('active')
-  } catch (error) {
-    if (error.name !== 'NotFoundError') throw error
-  }
-  if (manifest) {
-    const data = await (await manifest.getFile()).text()
-    const state = data.startsWith('{') ? JSON.parse(data) : { name: data }
-    previous = state.previous
-    dir = await root.getDirectoryHandle(state.name)
-    await read(dir, files)
-  } else {
-    // The sample is safe to show as soon as we know storage is empty.
-    onEmpty?.()
-    await replace(new Map([...seed].map(([p, s]) => [p, encode(s)])))
-  }
-
+  const state = await locked(async (state) => {
+    if (!state.name) {
+      onEmpty?.()
+      await add(
+        state,
+        new Map([...seed].map(([p, s]) => [p, encode(s)])),
+        t('Circuitos eléctricos'),
+      )
+    }
+    return state
+  })
+  previous = state.previous
+  dir = await root.getDirectoryHandle(state.name)
+  await read(dir, files)
+  // Keep writes bound to this tab's directory until the page reloads.
   return {
+    title: state.projects.find((p) => p.id === dir.name).title,
+    async list() {
+      return (await catalog(root)).projects
+    },
+    async inspect(id, withFiles) {
+      const data = withFiles ? new Map() : null
+      const modified = await read(await root.getDirectoryHandle(id), data)
+      return { modified, data }
+    },
+    rename(id, title) {
+      return locked(async (state) => {
+        checkTitle(state.projects, title, id)
+        state.projects.find((p) => p.id === id).title = title
+        await persist(state)
+      })
+    },
     files,
     get id() {
       return dir.name
@@ -100,19 +148,18 @@ export async function openProject(seed, onEmpty) {
       await pending
       if (dirty.size) throw Error(t('Guarda una copia ZIP antes de continuar.'))
     },
-    replace: (next) =>
-      queue(async () => {
-        if (dirty.size)
-          throw Error(t('Guarda una copia ZIP antes de continuar.'))
-        if (next) return replace(next)
-        const restored = await root.getDirectoryHandle(previous)
-        await restored.getFileHandle('main.typ')
-        await write(
-          root,
-          'active',
-          JSON.stringify({ name: previous, previous: dir.name }),
-        )
-      }),
+    replace: (next, title, id = previous) =>
+      queue(() =>
+        locked(async (state) => {
+          if (dirty.size)
+            throw Error(t('Guarda una copia ZIP antes de continuar.'))
+          if (next) return add(state, next, title)
+          if (!state.projects.some((p) => p.id === id))
+            throw Error(t('Falta main.typ en la raíz'))
+          await (await root.getDirectoryHandle(id)).getFileHandle('main.typ')
+          await persist({ ...state, name: id, previous: dir.name })
+        }),
+      ),
     create(path, data) {
       return queue(async () => {
         if (files.has(path)) throw Error('Ya existe ' + path)

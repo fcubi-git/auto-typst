@@ -22,6 +22,14 @@
             <button id="new" data-icon="FileText">Proyecto en blanco</button>
             <button id="templates" data-icon="BookOpen">Plantilla</button>
           </details>
+          <button id="projects" data-icon="Files">Mis proyectos</button>
+          <button id="github-open" data-icon="Download">
+            Abrir desde GitHub
+          </button>
+          <button id="github-menu" data-icon="CloudUpload">
+            Guardar en GitHub
+          </button>
+          <button id="save-as" data-icon="FilePlus2">Guardar como…</button>
           <button id="restore" data-icon="Undo2" hidden>
             Recuperar proyecto anterior
           </button>
@@ -29,9 +37,6 @@
           <hr />
           <button id="load" data-icon="FolderUp">Importar ZIP</button>
           <button id="export" data-icon="Archive">Exportar ZIP</button>
-          <button id="github-menu" data-icon="CloudUpload">
-            Guardar en GitHub
-          </button>
           <button id="pdf" data-icon="FileDown">Exportar PDF</button>
         </div>
       </details>
@@ -178,6 +183,7 @@
           Archivos
           <button id="add" data-icon="FilePlus2" title="Nuevo archivo"></button>
         </h2>
+        <button id="current-project" title="Mis proyectos"></button>
         <nav id="files"></nav>
       </section>
       <div class="split"></div>
@@ -331,6 +337,17 @@
       <div id="cards"></div>
       <p id="gallery-error" role="alert" class="error"></p>
     </dialog>
+    <dialog id="library">
+      <h2>
+        Mis proyectos<button data-close title="Cerrar" data-icon="X"></button>
+      </h2>
+      <small
+        >En este navegador · El estado compara los archivos locales con la
+        última copia de GitHub conocida.</small
+      >
+      <div id="project-list"></div>
+      <p class="error" role="alert"></p>
+    </dialog>
     <dialog id="protect">
       <h2>
         Protege tu trabajo<button
@@ -345,16 +362,22 @@
         privada, puedes perderlo.
       </p>
       <p id="warning">
-        Se sustituirá el proyecto actual. Solo se conserva una copia local del
-        proyecto anterior. Descarga un ZIP antes de continuar.
+        El proyecto actual seguirá en Mis proyectos. Al cambiar de proyecto se
+        olvidan las claves temporales.
       </p>
+      <label id="project-label"
+        >Nombre del proyecto<input
+          id="project-name"
+          maxlength="120"
+          autocomplete="off"
+      /></label>
       <button id="backup" class="primary" data-icon="Archive">
         Descargar copia ZIP
       </button>
       <p id="backup-error" role="alert" class="error"></p>
       <div class="actions">
         <button data-close autofocus>Cancelar</button
-        ><button id="proceed">Continuar y reemplazar</button>
+        ><button id="proceed">Continuar</button>
       </div>
     </dialog>
     <dialog id="image-dialog">
@@ -637,6 +660,28 @@
         /></label>
         <small>La hoja conserva los colores del documento.</small>
       </section>
+      <details id="gh-options">
+        <summary>GitHub<i data-icon="ChevronDown"></i></summary>
+        <form id="github-defaults">
+          <small
+            >Destino sugerido para proyectos sin vincular. Usa un repositorio
+            privado para documentos personales.</small
+          >
+          <label
+            >Repositorio predeterminado<input
+              name="repo"
+              placeholder="usuario/documentos-typst"
+          /></label>
+          <label
+            >Rama predeterminada<input name="branch" placeholder="main"
+          /></label>
+          <label
+            >Carpeta raíz opcional<input name="root" placeholder="apuntes"
+          /></label>
+          <button class="primary">Guardar</button>
+          <p role="status"></p>
+        </form>
+      </details>
       <details id="ai-options">
         <summary>Configuración de IA<i data-icon="ChevronDown"></i></summary>
         <form id="settings-form">
@@ -688,6 +733,10 @@
         </form>
         <p id="config-error" class="error" role="alert"></p>
       </details>
+      <div id="credits">
+        <span><span>Versión</span> 12</span
+        ><span><span>Autor</span> · F. Cubí</span>
+      </div>
     </dialog>
     <dialog id="session-dialog">
       <h2>
@@ -727,11 +776,8 @@
     </dialog>
     <dialog id="github-dialog">
       <h2>
-        Guardar en GitHub<button
-          data-close
-          data-icon="X"
-          title="Cerrar"
-        ></button>
+        <span id="gh-heading">Guardar en GitHub</span
+        ><button data-close data-icon="X" title="Cerrar"></button>
       </h2>
       <form id="gh-login">
         <p>Conecta un repositorio existente con al menos un commit.</p>
@@ -792,27 +838,32 @@
               autocomplete="off"
           /></label>
           <datalist id="gh-branches"></datalist>
-          <label
-            >Carpeta del proyecto<input
-              id="gh-folder"
-              required
-              value="auto-typst"
-              autocomplete="off"
-          /></label>
-          <small
-            >Elige una carpeta nueva para el primer guardado. No se eliminan
-            archivos remotos.</small
-          >
-          <label
-            >Mensaje del commit<input
-              id="gh-message"
-              placeholder="Actualizar proyecto Auto Typst"
-              maxlength="160"
-          /></label>
-          <p id="gh-summary"></p>
-          <button class="primary" data-icon="CloudUpload" id="gh-save">
-            Guardar en GitHub
-          </button>
+          <fieldset id="gh-browse" hidden disabled>
+            <button class="primary">Explorar proyectos</button>
+            <div id="gh-results"></div>
+          </fieldset>
+          <fieldset id="gh-write">
+            <label
+              >Carpeta del proyecto<input
+                id="gh-folder"
+                required
+                autocomplete="off"
+            /></label>
+            <small
+              >Elige una carpeta nueva para el primer guardado. No se eliminan
+              archivos remotos.</small
+            >
+            <label
+              >Mensaje del commit<input
+                id="gh-message"
+                placeholder="Actualizar proyecto Auto Typst"
+                maxlength="160"
+            /></label>
+            <p id="gh-summary"></p>
+            <button class="primary" data-icon="CloudUpload" id="gh-save">
+              Guardar en GitHub
+            </button>
+          </fieldset>
         </fieldset>
       </form>
       <p id="gh-status" role="status"></p>
