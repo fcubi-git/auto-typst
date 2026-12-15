@@ -906,3 +906,73 @@ test('vista previa cancelable, formatos plegados e índices seleccionables', asy
   expect(src).not.toContain('figure.where(kind: table)')
   expect((await download(page, 'pdf')).subarray(0, 4).toString()).toBe('%PDF')
 })
+
+test('Gemini · catálogo paginado con clave temporal, filtros y conservación del modelo', async ({
+  page,
+}) => {
+  const key = 'ficticia-catalogo'
+  const calls = []
+  let denied = false
+  await page.route(
+    'https://generativelanguage.googleapis.com/**',
+    async (route) => {
+      const req = route.request()
+      const url = new URL(req.url())
+      calls.push(url)
+      expect(req.method()).toBe('GET')
+      expect(req.headers()['x-goog-api-key']).toBe(key)
+      expect(req.url()).not.toContain(key)
+      expect(req.postData()).toBeNull()
+      if (denied) return route.fulfill({ status: 403, json: {} })
+      const model = (id, method = 'generateContent') => ({
+        name: 'models/' + id,
+        supportedGenerationMethods: [method],
+      })
+      await route.fulfill({
+        json: url.searchParams.has('pageToken')
+          ? { models: [model('gemini-test-chat'), model('gemini-4-hydrogen')] }
+          : {
+              models: [
+                model('gemini-4-hydrogen'),
+                model('gemini-test-tts'),
+                model('gemini-other', 'embedContent'),
+              ],
+              nextPageToken: 'next+page',
+            },
+      })
+    },
+  )
+  await page.click('#byok')
+  await expect(page.locator('#models')).toHaveValue('gemini-4-hydrogen')
+  await page.click('#refresh-models')
+  expect(calls).toHaveLength(0)
+  await page.fill('#key', key)
+  await page.click('#refresh-models')
+  await expect(page.locator('#model-status')).toContainText('recibidos: 2')
+  expect(calls[1].searchParams.get('pageToken')).toBe('next+page')
+  await expect(page.locator('#models option')).toHaveCount(3)
+  await page.selectOption('#models', 'gemini-test-chat')
+  await page.click('#settings-form .primary')
+  await page.click('#byok')
+  await expect(page.locator('#key')).toHaveValue('')
+  await expect(page.locator('#models')).toHaveValue('gemini-test-chat')
+  denied = true
+  await page.click('#refresh-models')
+  await expect(page.locator('#model-status')).toContainText('permisos')
+  await expect(page.locator('#models')).toHaveValue('gemini-test-chat')
+  denied = false
+  await page.selectOption('#models', '')
+  await page.fill('#model', 'gemini-privado')
+  await page.click('#refresh-models')
+  await expect(page.locator('#model-status')).toContainText('manual')
+  await expect(page.locator('#model')).toHaveValue('gemini-privado')
+  await page.click('#settings-form .primary')
+  await expect(page.locator('#byok')).toContainText('gemini-privado')
+  expect(await page.evaluate(() => JSON.stringify(localStorage))).not.toContain(
+    key,
+  )
+  await page.click('#byok')
+  await page.selectOption('#provider', 'generic')
+  await expect(page.locator('#refresh-models')).toBeHidden()
+  await expect(page.locator('#key')).toHaveAttribute('required', '')
+})

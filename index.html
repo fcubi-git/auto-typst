@@ -891,14 +891,6 @@
                 required
                 placeholder="https://ejemplo.com/v1/chat/completions"
             /></label>
-            <label>Modelo<select id="models"></select></label>
-            <label id="custom-model"
-              >Identificador del modelo<input
-                id="model"
-                name="model"
-                placeholder="Nombre indicado por el proveedor"
-                required
-            /></label>
             <label
               >Clave API<input
                 type="password"
@@ -906,6 +898,20 @@
                 id="key"
                 required
                 autocomplete="off"
+            /></label>
+            <div id="gemini-catalog" hidden>
+              <button type="button" id="refresh-models">
+                Actualizar modelos
+              </button>
+              <small id="model-status" role="status"></small>
+            </div>
+            <label>Modelo<select id="models"></select></label>
+            <label id="custom-model"
+              >Identificador del modelo<input
+                id="model"
+                name="model"
+                placeholder="Nombre indicado por el proveedor"
+                required
             /></label>
             <label
               ><input id="ai-remember" type="checkbox" /> Recordarme en este
@@ -922,7 +928,7 @@
         <p id="config-error" class="error" role="alert"></p>
       </details>
       <div id="credits">
-        <span><span>Versión</span> 14</span
+        <span><span>Versión</span> 15</span
         ><span><span>Autor</span> · F. Cubí</span>
       </div>
     </dialog>

@@ -670,5 +670,40 @@
     "Preparing preview…",
     "S’està preparant la vista prèvia…"
   ],
-  "Volver": ["Back", "Torna"]
+  "Volver": ["Back", "Torna"],
+  "Actualizar modelos": ["Refresh models", "Actualitza els models"],
+  "No se pudo completar la lista de modelos.": [
+    "Could not load the complete model list.",
+    "No s’ha pogut completar la llista de models."
+  ],
+  "No se pudo conectar con Google.": [
+    "Could not connect to Google.",
+    "No s’ha pogut connectar amb Google."
+  ],
+  "Comprueba la clave de Gemini y sus permisos.": [
+    "Check your Gemini key and its permissions.",
+    "Comprova la clau de Gemini i els seus permisos."
+  ],
+  "Google ha limitado las consultas. Inténtalo más tarde.": [
+    "Google rate limit reached. Try again later.",
+    "Google ha limitat les consultes. Torna-ho a intentar més tard."
+  ],
+  "Google no devolvió modelos Gemini compatibles.": [
+    "Google returned no compatible Gemini models.",
+    "Google no ha retornat models Gemini compatibles."
+  ],
+  "Consultando a Google…": ["Checking with Google…", "Consultant Google…"],
+  "Modelos recibidos: ": ["Models received: ", "Models rebuts: "],
+  "El modelo anterior se conserva como manual. Elige otro de la lista si lo prefieres.": [
+    "Your previous model is kept as a manual entry. You can choose another from the list.",
+    "El model anterior es manté com a manual. Pots triar-ne un altre de la llista."
+  ],
+  "Usar la clave actual de Gemini": [
+    "Use current Gemini key",
+    "Usa la clau actual de Gemini"
+  ],
+  "Consulta el catálogo de Google con tu clave. No se envía el documento.": [
+    "Check Google’s catalog with your key. Your document stays local.",
+    "Consulta el catàleg de Google amb la clau. No s’envia el document."
+  ]
 }

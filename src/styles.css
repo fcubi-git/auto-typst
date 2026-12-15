@@ -1578,3 +1578,12 @@ dialog #table-styles input[type='radio'] {
   width: auto;
   margin: 6px 0;
 }
+#refresh-models {
+  background: var(--tint);
+  color: var(--green);
+  font-weight: 600;
+  padding: 7px 12px;
+}
+#model-status:empty {
+  display: none;
+}

@@ -1,3 +1,4 @@
+import { listGeminiModels } from './gemini-models.js'
 import { showSvg } from '../editor/svg-image.js'
 import { setupIdeas } from './ideas.js'
 import { credential, setCredential, onLogout } from '../session.js'
@@ -86,29 +87,105 @@ export function chat(ui, project, compile, revision) {
         )
       : t('Sin clave, los archivos permanecen en este dispositivo.')
   }
-  function choose(provider) {
-    const saved = config?.provider === provider ? config : null
-    const generic = provider === 'generic'
-    $('key').value = ''
-    $('config-error').textContent = ''
-    $('address').hidden = $('url').disabled = !generic
-    $('url').value = generic ? (saved?.url ?? '') : ''
-    const models = providers[provider].models
-    const select = $('models')
+  let lookup, catalog, draftCatalog
+  const select = $('models')
+  const refresh = $('refresh-models')
+  const modelStatus = $('model-status')
+  const activeGemini = () =>
+    config?.provider === 'gemini' && $('provider').value === 'gemini'
+      ? config
+      : null
+  const geminiKey = () => $('key').value.trim() || activeGemini()?.key
+  function stopLookup() {
+    lookup?.abort()
+    lookup = null
+    refresh.disabled = false
+    modelStatus.textContent = ''
+    modelStatus.classList.remove('error')
+  }
+  function populate(models, current) {
     select.replaceChildren(
       ...models.map((id) => new Option(id, id)),
       new Option(t('Otro modelo…'), ''),
     )
-    select.parentElement.hidden = generic
     select.value =
-      saved && !models.includes(saved.model)
-        ? ''
-        : (saved?.model ?? models[0] ?? '')
-    $('model').value = saved?.model ?? ''
-    select.onchange = () => {
-      $('custom-model').hidden = $('model').disabled = !!select.value
-    }
+      current == null
+        ? (models[0] ?? '')
+        : models.includes(current)
+          ? current
+          : ''
+    $('model').value = current ?? ''
     select.onchange()
+  }
+  select.onchange = () => {
+    $('custom-model').hidden = $('model').disabled = !!select.value
+  }
+  $('key').oninput = () => {
+    stopLookup()
+    if (draftCatalog) {
+      draftCatalog = null
+      populate(providers.gemini.models, select.value || $('model').value.trim())
+    }
+  }
+  refresh.onclick = async () => {
+    stopLookup()
+    if ($('provider').value !== 'gemini') return
+    const key = geminiKey()
+    if (!key) {
+      modelStatus.textContent = t('Introduce la clave')
+      $('key').focus()
+      return
+    }
+    lookup = new AbortController()
+    const { signal } = lookup
+    refresh.disabled = true
+    modelStatus.textContent = t('Consultando a Google…')
+    try {
+      const models = await listGeminiModels(key, signal)
+      if (signal.aborted || !$('settings').open) return
+      const current = select.value || $('model').value.trim()
+      const missing = current && !models.includes(current)
+      draftCatalog = models
+      populate(models, current || null)
+      modelStatus.textContent =
+        t('Modelos recibidos: ') +
+        models.length +
+        (missing
+          ? ' · ' +
+            t(
+              'El modelo anterior se conserva como manual. Elige otro de la lista si lo prefieres.',
+            )
+          : '')
+    } catch (error) {
+      if (signal.aborted) return
+      modelStatus.classList.add('error')
+      modelStatus.textContent = error.message
+    } finally {
+      if (!signal.aborted) refresh.disabled = false
+    }
+  }
+  function choose(provider) {
+    stopLookup()
+    const saved = config?.provider === provider ? config : null
+    const generic = provider === 'generic'
+    $('key').value = ''
+    $('key').required = !activeGemini()
+    $('key').placeholder = activeGemini()
+      ? t('Usar la clave actual de Gemini')
+      : ''
+    $('ai-remember').checked =
+      !!activeGemini() && !!localStorage.getItem('auto-typst.session.ai')
+    $('gemini-catalog').hidden = provider !== 'gemini'
+    if (provider === 'gemini')
+      modelStatus.textContent = t(
+        'Consulta el catálogo de Google con tu clave. No se envía el documento.',
+      )
+    $('config-error').textContent = ''
+    $('address').hidden = $('url').disabled = !generic
+    $('url').value = generic ? (saved?.url ?? '') : ''
+    select.parentElement.hidden = generic
+    draftCatalog = activeGemini() ? catalog : null
+    populate(draftCatalog ?? providers[provider].models, saved?.model)
   }
   $('provider').onchange = () => choose($('provider').value)
   for (const button of document.querySelectorAll('.settings')) {
@@ -122,6 +199,7 @@ export function chat(ui, project, compile, revision) {
     }
   }
   $('settings').onclose = () => {
+    stopLookup()
     $('key').value = ''
   }
   $('settings-form').onsubmit = (event) => {
@@ -129,11 +207,12 @@ export function chat(ui, project, compile, revision) {
     try {
       const next = Object.fromEntries(new FormData(event.target))
       next.model = $('models').value || next.model.trim()
-      next.key = next.key.trim()
+      next.key = next.provider === 'gemini' ? geminiKey() : next.key.trim()
       if (!next.key) throw Error(t('Introduce la clave'))
       endpoint(next)
       setCredential('ai', next, $('ai-remember').checked)
       turns.clear()
+      catalog = next.provider === 'gemini' ? draftCatalog : null
       config = next
       $('settings').close()
       update()
@@ -144,7 +223,9 @@ export function chat(ui, project, compile, revision) {
   let controller
   function reset() {
     controller?.abort()
+    stopLookup()
     turns.clear()
+    catalog = draftCatalog = null
     config = pending = null
     $('key').value = $('prompt').value = ''
     $('history').replaceChildren()

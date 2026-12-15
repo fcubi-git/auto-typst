@@ -1,10 +1,17 @@
+import { geminiBase } from './gemini-models.js'
 import { libraryHint } from './library.js'
 import { t } from '../i18n.js'
 import { encode } from '../fs/opfs-manager.js'
 
 export const providers = {
   gemini: {
-    models: ['gemini-3.5-flash', 'gemini-2.5-flash', 'gemini-2.5-pro'],
+    models: [
+      'gemini-4-hydrogen',
+      'gemini-4-neon',
+      'gemini-4-carbon',
+      'gemini-3.8-flash',
+      'gemini-3.5-flash-lite',
+    ],
   },
   deepseek: {
     url: 'https://api.deepseek.com/chat/completions',
@@ -24,11 +31,7 @@ export const providers = {
 export function endpoint({ provider, model, url }) {
   if (!model.trim()) throw Error(t('Indica el modelo'))
   if (provider === 'gemini')
-    return (
-      'https://generativelanguage.googleapis.com/v1beta/models/' +
-      encodeURIComponent(model) +
-      ':generateContent'
-    )
+    return geminiBase + '/' + encodeURIComponent(model) + ':generateContent'
   if (provider !== 'generic') {
     if (!providers[provider]?.url) throw Error(t('Proveedor desconocido'))
     return providers[provider].url
@@ -76,7 +79,10 @@ export async function request(config, prompt, signal) {
   if (!response.ok) throw Error(t('Proveedor HTTP ') + response.status)
   const data = await response.json()
   const text = gemini
-    ? data.candidates?.[0]?.content?.parts?.[0]?.text
+    ? data.candidates?.[0]?.content?.parts
+        ?.filter((part) => !part.thought)
+        .map((part) => part.text ?? '')
+        .join('')
     : config.provider === 'claude'
       ? data.content?.find((part) => part.type === 'text')?.text
       : data.choices?.[0]?.message?.content
