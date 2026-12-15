@@ -45,7 +45,11 @@ La primera compilación de Pintorita puede tardar varios segundos. Los paquetes 
 
 Espera a que aparezca **Guardado local** antes de cerrar. Al volver con la misma dirección, dispositivo y perfil, el navegador abre el último proyecto. Pulsa ese indicador para descargar una copia ZIP. Los datos pueden perderse si borras el almacenamiento del navegador o cierras una sesión privada.
 
-Antes de cargar una plantilla, crear un proyecto, recuperar otro o importar un ZIP puedes cancelar o descargar una copia. **Archivo → Recuperar proyecto anterior** intercambia el proyecto actual con el anterior. Se conserva un solo proyecto anterior. Exporta un ZIP antes de cambiar de dominio, perfil o dispositivo. El ZIP requiere `main.typ` en la raíz y al importarlo se reemplaza el proyecto actual.
+## Mis proyectos
+
+Abre **Archivo → Mis proyectos** o pulsa el nombre encima del árbol de archivos. Puedes cambiar de proyecto y renombrarlo. Se muestran la fecha de modificación, el destino y el estado de cada copia. **Guardado en GitHub** indica que los archivos locales coinciden con la última copia conocida. La lista funciona sin consultar la red.
+
+**Archivo → Guardar como…** duplica todos los archivos, sin vincular la copia a GitHub. Cada plantilla, proyecto en blanco e importación ZIP crea un proyecto independiente con un nombre único. El ZIP requiere `main.typ` en la raíz. **Recuperar proyecto anterior** permite volver al último proyecto. Exporta un ZIP antes de cambiar de dominio, perfil o dispositivo.
 
 La IA es opcional. Pulsa **Intro** para enviar y **Mayús + Intro** para escribir otra línea. Puedes preguntar sin editar. El proveedor recibe la instrucción, el archivo activo completo y hasta ocho intercambios recientes de ese archivo. El botón **+** del chat borra la conversación. El chat y el historial de deshacer se pierden al recargar. Puedes insertar en el cursor, añadir al final o editar el archivo mediante cambios puntuales. Con texto seleccionado, elige **Editar selección** para sustituirlo o **Completar selección** para conservarlo y continuar justo después. El resto del proyecto se usa localmente para comprobar la compilación. La propuesta se compila y se muestra para aceptar o rechazar antes de escribir en el editor. Usa solo endpoints de confianza.
 
@@ -57,10 +61,14 @@ La IA es opcional. Pulsa **Intro** para enviar y **Mayús + Intro** para escribi
 4. Selecciona o escribe `propietario/repositorio`, pulsa **Cargar ramas** y comprueba la visibilidad. Elige una rama existente y una carpeta nueva. En un repositorio público cualquier persona podrá ver los archivos.
 5. Escribe un mensaje opcional y pulsa **Guardar en GitHub**. El enlace **Ver commit** abre la versión guardada. El primer envío incluye todo el proyecto local, incluidas las imágenes y los archivos importados. Los siguientes envían únicamente los archivos modificados.
 
-El guardado es manual. Si la rama cambia externamente, la app se detiene. Revisa los cambios en GitHub y, si necesitas otra copia, elige una carpeta nueva después de volver a cargar las ramas. La app no fusiona, descarga ni elimina archivos remotos. El guardado local y la descarga de ZIP siguen disponibles sin conexión a GitHub.
+En **Opciones → GitHub** puedes guardar repositorio, rama y carpeta raíz. Por ejemplo, con la raíz `examenes`, un proyecto nuevo llamado «Motores eléctricos» propone `examenes/motores-electricos`. Los proyectos vinculados conservan su propio destino aunque cambies el nombre local. Para documentos personales, usa un repositorio privado separado del código de la aplicación.
+
+**Archivo → Abrir desde GitHub** permite elegir un repositorio y una rama. Pulsa **Explorar proyectos** y elige una carpeta con `main.typ`. Se crea una copia local vinculada sin sustituir otros proyectos. La búsqueda recorre toda la rama y admite una carpeta independiente por proyecto, hasta 50 MiB. Si ya hay una copia local y quieres seguir editándola, ábrela desde **Mis proyectos**.
+
+El guardado es manual. Si otra persona cambia la misma carpeta, revisa los cambios en GitHub antes de continuar. Puedes abrir otra copia o guardar en una carpeta nueva. Los cambios en proyectos vecinos de la misma rama permiten continuar si se comprueba que la carpeta vinculada sigue intacta. La app no fusiona ni borra archivos remotos.
 
 ## Credenciales
 
-Cada credencial se olvida al recargar o cerrar salvo que marques **Recordarme en este dispositivo**. Cambiar el idioma o reemplazar el proyecto también recarga la página. **Mantener la sesión iniciada** conserva las credenciales activas sin cifrar en el almacenamiento local. Úsalo solo en un perfil de confianza. Si hay una clave de IA de la versión anterior, la aplicación pregunta si deseas conservarla, usarla temporalmente o borrarla.
+Cada credencial se olvida al recargar o cerrar salvo que marques **Recordarme en este dispositivo**. Cambiar el idioma o cambiar de proyecto también recarga la página. **Mantener la sesión iniciada** conserva las credenciales activas sin cifrar en el almacenamiento local. Úsalo solo en un perfil de confianza. Si hay una clave de IA de la versión anterior, la aplicación pregunta si deseas conservarla, usarla temporalmente o borrarla.
 
 El botón **Cerrar sesión** en la barra izquierda permite borrar las dos credenciales y el chat en las pestañas de Auto Typst del mismo perfil y origen. Se conservan los documentos, el destino y las preferencias. El aviso al cerrar la pestaña es genérico y el navegador puede omitirlo. Usa el botón antes de salir en equipos compartidos. Para revocar el token acude a [GitHub](https://github.com/settings/personal-access-tokens). Las claves de IA se revocan en el proveedor correspondiente.

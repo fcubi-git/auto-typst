@@ -1,13 +1,13 @@
 # Cómo retomar Auto Typst
 
-Actualizado el 14 de diciembre de 2026. La [app pública](https://auto-typst.perkycaramel32.chatgpt.site/) corresponde al código de aplicación del commit `2acbc18`. La entrega se divide entre la rama `codex/vite-typst-smoke` (fases 0 y 1) y `codex/studio` (fases 2 a 4). Comprueba el estado de los PR antes de partir de `main`. El segundo cambio se construyó sobre el primero.
+Actualizado el 15 de diciembre de 2026. La [app pública](https://auto-typst.perkycaramel32.chatgpt.site/) corresponde al código de aplicación del commit `174f009`. La entrega se divide entre la rama `codex/vite-typst-smoke` (fases 0 y 1) y `codex/studio` (fases 2 a 4). Comprueba el estado de los PR antes de partir de `main`. El segundo cambio se construyó sobre el primero.
 
 ## Primeros diez minutos
 
 1. Lee [AGENTS.md](AGENTS.md). Conserva Vite, Vanilla JS ESM y el procesamiento local. Evita introducir un backend, Git dentro de la aplicación o proxies CORS.
 2. Usa Node 24, ejecuta `npm ci` y luego `npm run dev`. Abre la dirección que imprime Vite. OPFS requiere HTTPS o localhost.
 3. Ejecuta `npm test` y `npm run build`. En esta entrega pasaron 17 pruebas de Node. Vite avisa del tamaño del módulo de Monaco, que se carga por separado. El aviso no impide generar `dist/`.
-4. Instala Chromium con `npx playwright install chromium` y ejecuta `npm run test:e2e` después del build. Si ya hay Chromium del sistema, usa `CHROMIUM_PATH=/usr/bin/chromium npm run test:e2e`. La última revisión ejecutó las 27 pruebas de navegador en Chromium. Los proveedores de IA y GitHub se simulan en estas pruebas.
+4. Instala Chromium con `npx playwright install chromium` y ejecuta `npm run test:e2e` después del build. Si ya hay Chromium del sistema, usa `CHROMIUM_PATH=/usr/bin/chromium npm run test:e2e`. La última revisión ejecutó las 29 pruebas de navegador en Chromium. Los proveedores de IA y GitHub se simulan en estas pruebas.
 5. Para revisar el build manualmente usa `npm run preview`. No lo abras desde file://. Si Playwright espera al servidor sin arrancar, comprueba el puerto 4197 y el host. Vite llegó a escuchar en ::1 mientras la prueba consultaba 127.0.0.1. La configuración actual fija IPv4.
 
 ## Dónde intervenir
@@ -53,8 +53,8 @@ Actualizado el 14 de diciembre de 2026. La [app pública](https://auto-typst.per
 
 ## Plantillas, recuperación e idiomas
 
-- El manifiesto OPFS active admite el UUID antiguo y el nuevo JSON con name y previous. El cambio de proyecto se encola tras las escrituras y se bloquea si quedan rutas sin guardar. Solo se elimina la copia más antigua después de escribir el manifiesto. La recuperación intercambia las dos referencias. El ZIP de seguridad se crea a partir de los datos en memoria, también si ha fallado el almacenamiento local.
-- Se comprobó el guardado cerrando Chromium y abriéndolo de nuevo con un perfil persistente. El navegador decide si muestra el aviso de cierre con escrituras pendientes. La navegación privada y la limpieza del almacenamiento pueden borrar ambas copias. Evita abrir varias pestañas de edición simultáneas.
+- El cambio de proyecto se encola tras las escrituras y se bloquea si quedan rutas sin guardar. Recuperar el proyecto anterior intercambia los identificadores activo y anterior sin borrar los demás. El ZIP de seguridad se crea a partir de los datos en memoria, también si ha fallado el almacenamiento local.
+- Se comprobó el guardado cerrando Chromium y abriéndolo de nuevo con un perfil persistente. El navegador decide si muestra el aviso de cierre con escrituras pendientes. La navegación privada y la limpieza del almacenamiento pueden borrar todos los proyectos locales. Evita abrir varias pestañas de edición simultáneas.
 - La interfaz se traduce en src/i18n.js antes de cargar los documentos. En messages.json cada entrada española contiene las versiones inglesa y valenciana, en ese orden. El cambio de idioma espera a que se guarden los archivos y recarga la página. Los mensajes externos de Typst y del navegador pueden tener otro idioma.
 - src/templates.js genera seis plantillas y el proyecto en blanco en tres idiomas. Cada plantilla contiene un Map de archivos. El libro debe conservar sus tres capítulos tanto en la miniatura como al abrirlo, guardar y exportar el ZIP. La miniatura de piano se generó a partir de su PDF en public/examples/piano.webp para evitar cargar Scoryst al abrir la galería. Las demás usan el compilador local. El SVG de Typst contiene marcas HTML que hay que serializar como XML para mostrarlo mediante img. Prueba los dieciocho documentos al actualizar el compilador.
 - La cabecera del ZIP original está en public/templates/cabecera-docum-vinalopo-26-27.png. Typst evalúa el contador dentro de header para mostrar la imagen solo en la primera página. Solo el proyecto de examen lleva ese PNG en el Map como Uint8Array. Codifica con TextEncoder solo las cadenas. Para ver números como 1/4 utiliza `numbering: "1/1"`. El numerador y el denominador se actualizan automáticamente.
@@ -64,8 +64,8 @@ Actualizado el 14 de diciembre de 2026. La [app pública](https://auto-typst.per
 
 ## Datos, seguridad y limitaciones
 
-- Cada origen, perfil y dispositivo conserva su propio proyecto. La URL privada, la pública y localhost tienen almacenes distintos. Exporta un ZIP antes de cambiar de URL, limpiar datos o importar otro proyecto. Espera el estado Guardado local antes de cerrar. Evita editar desde dos pestañas a la vez. No hay sincronización ni historial persistente.
-- Importa ZIP de confianza con main.typ en la raíz. El proyecto se reemplaza tras confirmar. No hay límite explícito de expansión. Proyectos grandes pueden agotar memoria o cuota. Los recursos binarios se conservan, pero solo los archivos .typ son editables.
+- Cada origen, perfil y dispositivo conserva su propia lista de proyectos. La URL privada, la pública y localhost tienen almacenes distintos. Exporta un ZIP antes de cambiar de URL, limpiar datos o importar otro proyecto. Espera el estado Guardado local antes de cerrar. Evita editar desde dos pestañas a la vez. No hay sincronización ni historial persistente.
+- Importa ZIP de confianza con main.typ en la raíz. Se crea un proyecto independiente tras confirmar. No hay límite explícito de expansión. Proyectos grandes pueden agotar memoria o cuota. Los recursos binarios se conservan, pero solo los archivos .typ son editables.
 - La clave antigua auto-typst.byok se migra con elección explícita. Las credenciales nuevas se mantienen en memoria y solo se guardan en localStorage sin cifrar si se elige recordarlas. No la pongas en archivos, registros ni variables de Vite. Usa Borrar clave en dispositivos compartidos. El proveedor debe permitir CORS y aceptar la ruta y el modelo configurados. No se verificaron credenciales, cuotas ni modelos reales.
 - Cada solicitud envía el archivo activo completo y hasta ocho intercambios de ese archivo durante la sesión. Las respuestas de conversación usan el campo answer y se muestran como texto sin ejecutar HTML. Las API se usan sin estado y sin sincronización periódica. El modo de archivo devuelve cambios por coincidencia exacta y única. La validación es local y se detienen los reintentos si hay errores en otro archivo. Antes se perdían el prefijo y el sufijo de una selección dentro de una línea. Conserva los índices UTF-16 de Monaco y los saltos de línea del modelo. Completar inserta en el extremo derecho de la selección y Editar sustituye el rango original. Una petición puede producir cuatro llamadas por errores de compilación. Se descartan respuestas si cambia el proyecto. El motor comprueba main.typ y sus dependencias. Los archivos desconectados y el significado del texto requieren revisión humana. Ctrl+Z deshace por archivo.
 - Antes de ampliar el uso público, prioriza límites de tamaño y cuota en ZIP, recuperación de escrituras fallidas, pruebas en Safari y Firefox y recuperación del historial entre sesiones.
@@ -79,6 +79,15 @@ Tras verificar los tests, publica la carpeta dist completa en el mismo sitio con
 ## Perfiles de IA
 
 Actualiza los modelos sugeridos en src/ai/byok-agent.js. La lista es estática y puede variar por cuenta. El selector permite escribir otro identificador. Claude usa Messages con acceso directo desde navegador. El proveedor genérico requiere la URL completa de Chat Completions y conserva las URL personalizadas antiguas. Solo se guarda una configuración activa. Cambiar de proveedor borra la clave del formulario para evitar enviarla a otro destino.
+
+## Versión 12 · Proyectos locales y GitHub
+
+- El pie de Opciones en `index.html` muestra la versión y la autoría de F. Cubí. Actualizar el número en cada publicación. Sites sirve `dist` en modo estático. Mantener el origen para conservar el acceso a OPFS.
+- El manifiesto OPFS `active` acepta el UUID antiguo, el par name/previous y el catálogo con projects. Los dos directorios antiguos se conservan con sus identificadores. Se escribe el proyecto completo antes de cambiar el puntero. Web Locks serializa las modificaciones del catálogo. Evitar editar el mismo proyecto en dos pestañas a la vez. No se eliminan proyectos automáticamente, vigilar la cuota del navegador.
+- La lista obtiene las fechas de los archivos y compara SHA-256 con la última copia conocida solo al abrir Mis proyectos. No consulta la red ni detecta por sí sola cambios remotos. Las referencias antiguas sin repoId pueden figurar como pendientes hasta confirmar el destino con un guardado. Guardar como crea un UUID nuevo sin vínculo.
+- El valor `auto-typst.github.defaults` propone el destino inicial. Una vinculación existente tiene prioridad. Abrir desde GitHub usa REST para fijar el commit y leer el árbol recursivo y los blobs. Solo se ofrecen carpetas con main.typ, no la raíz del repositorio. Rechaza árboles truncados, enlaces, submódulos, proyectos anidados dentro de la carpeta elegida y más de 50 MiB. La descarga genera una copia vinculada independiente. No hay sincronización automática.
+- En CheckBranch se compara el identificador del árbol de la carpeta con el del commit guardado. Si la rama avanzó pero el árbol es idéntico, se permite guardar contra la nueva punta. Una colisión en la carpeta o durante la mutación detiene el guardado. No forzar la actualización. Las pruebas de migración, binarios, estado y conflictos están en `e2e/github.spec.js`.
+- Inicializar setupSession antes de setupGithub para que el indicador de conexión se restaure al abrir otra pestaña. Cambiar de proyecto recarga la página y olvida las credenciales temporales.
 
 ## GitHub y sesiones
 
