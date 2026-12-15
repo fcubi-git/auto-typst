@@ -112,9 +112,11 @@
         ></button>
         <button
           id="insert-outlines"
-          title="Insertar índice de figuras o tablas"
+          title="Insertar índices"
           data-icon="ListTree"
-        ></button>
+        >
+          Índices
+        </button>
         <em></em>
         <button
           id="break"
@@ -399,16 +401,38 @@
           Elige qué insertar en el cursor. Typst actualiza los números de página
           al compilar.
         </p>
+        <div class="toc-row">
+          <label class="index-option"
+            ><input id="index-content" type="checkbox" checked /> Tabla de
+            contenido</label
+          >
+          <label
+            >Niveles<select id="index-depth">
+              <option value="">Todos</option>
+              <option value="1">1</option>
+              <option value="2">2</option>
+              <option value="3">3</option>
+              <option value="4">4</option>
+              <option value="5">5</option>
+              <option value="6">6</option>
+            </select></label
+          >
+        </div>
         <label class="index-option"
-          ><input id="index-images" type="checkbox" checked /> Índice de
-          figuras</label
-        >
-        <label class="index-option"
+          ><input id="index-images" type="checkbox" /> Índice de figuras</label
+        ><label class="index-option"
           ><input id="index-tables" type="checkbox" /> Índice de tablas</label
-        >
-        <small
-          >Activa la numeración y la inclusión en el índice al insertar cada
-          elemento.</small
+        ><label class="index-option"
+          ><input id="index-charts" type="checkbox" /> Índice de gráficos</label
+        ><label class="index-option"
+          ><input id="index-diagrams" type="checkbox" /> Índice de
+          esquemas</label
+        ><label class="index-option"
+          ><input id="index-scores" type="checkbox" /> Índice de
+          partituras</label
+        ><small
+          >La tabla de contenido recoge los títulos. Los demás índices muestran
+          los elementos numerados que hayas incluido en cada categoría.</small
         >
         <div class="actions">
           <button type="button" data-close>Cancelar</button
@@ -416,29 +440,9 @@
         </div>
       </form>
     </dialog>
-    <dialog id="image-dialog">
-      <form id="image-form">
-        <h2>
-          Insertar imagen<button
-            data-close
-            type="button"
-            title="Cerrar"
-            data-icon="X"
-          ></button>
-        </h2>
-        <label id="upload-label"
-          >Subir al proyecto
-          <input
-            type="file"
-            id="image-file"
-            accept=".png,.jpg,.jpeg,.svg"
-            required
-          />
-        </label>
-        <div id="image-stage" hidden>
-          <img id="image-preview" hidden alt="Vista previa de la imagen" />
-        </div>
-        <small id="image-path"></small>
+    <template id="figure-controls">
+      <details class="format-panel">
+        <summary>Formato avanzado<i data-icon="ChevronDown"></i></summary>
         <div class="format-row">
           <label
             >Ancho (% del texto)<input
@@ -475,15 +479,12 @@
             ></label>
           </fieldset>
         </div>
-        <label
-          >Texto alternativo<input
-            id="image-alt"
-            placeholder="Describe la imagen para lectores de pantalla"
-        /></label>
-        <label><input id="image-frame" type="checkbox" /> Marco fino</label>
+      </details>
+      <details class="caption-panel">
+        <summary>Pie y numeración<i data-icon="ChevronDown"></i></summary>
         <div class="caption-options">
           <label
-            >Pie de figura<input
+            >Descripción del pie<input
               id="image-caption"
               placeholder="Descripción opcional"
               autocomplete="off"
@@ -498,7 +499,64 @@
               Incluir en el índice</label
             >
           </div>
+          <label class="category"
+            >Categoría<select id="image-category"></select
+          ></label>
           <small class="caption-sample" hidden></small>
+        </div></details
+    ></template>
+    <dialog id="chart-format">
+      <form id="chart-form">
+        <h2>
+          <span id="chart-title"></span
+          ><button
+            type="button"
+            data-close
+            title="Cerrar"
+            data-icon="X"
+          ></button>
+        </h2>
+        <div id="chart-stage">
+          <img id="chart-preview" alt="Vista previa del gráfico" hidden />
+        </div>
+        <p id="chart-status" role="status"></p>
+        <div data-format="chart" data-width="80"></div>
+        <div class="actions">
+          <button type="button" data-close>Volver</button
+          ><button id="chart-submit" class="primary" disabled>Insertar</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="image-dialog">
+      <form id="image-form">
+        <h2>
+          Insertar imagen<button
+            data-close
+            type="button"
+            title="Cerrar"
+            data-icon="X"
+          ></button>
+        </h2>
+        <label id="upload-label"
+          >Subir al proyecto
+          <input
+            type="file"
+            id="image-file"
+            accept=".png,.jpg,.jpeg,.svg"
+            required
+          />
+        </label>
+        <div id="image-stage" hidden>
+          <img id="image-preview" hidden alt="Vista previa de la imagen" />
+        </div>
+        <small id="image-path"></small>
+        <div data-format="image" data-width="65">
+          <label
+            >Texto alternativo<input
+              id="image-alt"
+              placeholder="Describe la imagen para lectores de pantalla"
+          /></label>
+          <label><input id="image-frame" type="checkbox" /> Marco fino</label>
         </div>
         <div class="error" id="image-error" role="alert"></div>
         <div class="actions">
@@ -731,76 +789,23 @@
         <small
           >Escribe el contenido ahora o completa las celdas en el editor.</small
         >
-        <div class="format-row">
-          <label
-            >Ancho (% del texto)<input
-              type="number"
-              id="table-width"
-              min="1"
-              max="100"
-              value="100"
-              required
-          /></label>
-          <fieldset class="position">
-            <legend>Posición</legend>
-            <label title="Izquierda"
-              ><input
-                type="radio"
-                name="position"
-                value="left"
-                aria-label="Izquierda" /><i data-icon="AlignLeft"></i
-            ></label>
-            <label title="Centro"
-              ><input
-                type="radio"
-                name="position"
-                value="center"
-                aria-label="Centro"
-                checked /><i data-icon="AlignCenter"></i
-            ></label>
-            <label title="Derecha"
-              ><input
-                type="radio"
-                name="position"
-                value="right"
-                aria-label="Derecha" /><i data-icon="AlignRight"></i
-            ></label>
-          </fieldset>
-        </div>
-        <div class="table-options">
-          <label
-            >Texto de las celdas<select id="cell-align">
-              <option value="left">Izquierda</option>
-              <option value="center">Centro</option>
-              <option value="right">Derecha</option>
-            </select></label
-          >
-          <label
-            >Espaciado<select id="cell-inset">
-              <option value="3">Compacto</option>
-              <option value="5" selected>Normal</option>
-              <option value="9">Amplio</option>
-            </select></label
-          >
-        </div>
-        <div class="caption-options">
-          <label
-            >Pie de tabla<input
-              id="table-caption"
-              placeholder="Descripción opcional"
-              autocomplete="off"
-          /></label>
-          <div>
+        <div data-format="table" data-width="100">
+          <div class="table-options">
             <label
-              ><input id="table-number" type="checkbox" /> Numeración
-              automática</label
+              >Texto de las celdas<select id="cell-align">
+                <option value="left">Izquierda</option>
+                <option value="center">Centro</option>
+                <option value="right">Derecha</option>
+              </select></label
             >
             <label
-              ><input id="table-outlined" type="checkbox" checked disabled />
-              Incluir en el índice</label
+              >Espaciado<select id="cell-inset">
+                <option value="3">Compacto</option>
+                <option value="5" selected>Normal</option>
+                <option value="9">Amplio</option>
+              </select></label
             >
           </div>
-          <small class="caption-sample" hidden></small>
         </div>
         <div class="actions">
           <button type="button" data-close>Cancelar</button>
@@ -917,7 +922,7 @@
         <p id="config-error" class="error" role="alert"></p>
       </details>
       <div id="credits">
-        <span><span>Versión</span> 13</span
+        <span><span>Versión</span> 14</span
         ><span><span>Autor</span> · F. Cubí</span>
       </div>
     </dialog>

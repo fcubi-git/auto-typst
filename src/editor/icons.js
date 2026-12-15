@@ -97,8 +97,10 @@ export function icon(name) {
   })
 }
 
-for (const el of document.querySelectorAll('[data-icon]')) {
-  if (el.title && !el.textContent.trim())
-    el.setAttribute('aria-label', el.title)
-  el.prepend(icon(el.dataset.icon))
+export function mountIcons() {
+  for (const el of document.querySelectorAll('[data-icon]')) {
+    if (el.title && !el.textContent.trim())
+      el.setAttribute('aria-label', el.title)
+    el.prepend(icon(el.dataset.icon))
+  }
 }

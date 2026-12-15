@@ -1474,11 +1474,6 @@ dialog #table-styles input[type='radio'] {
 #cells[data-style='bands'] input.band {
   background: var(--tint);
 }
-.caption-options {
-  border-top: 1px solid var(--line);
-  margin-top: 10px;
-  padding-top: 12px;
-}
 .caption-options div {
   display: flex;
   gap: 6px 16px;
@@ -1516,4 +1511,70 @@ dialog #table-styles input[type='radio'] {
     width: 36px;
     flex-shrink: 0;
   }
+}
+[data-format] details {
+  border-top: 1px solid var(--line);
+  margin-top: 8px;
+}
+[data-format] summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-weight: 600;
+  padding: 11px 0;
+  color: var(--green);
+}
+[data-format] details[open] summary i {
+  transform: rotate(180deg);
+}
+[data-format] .category {
+  display: block;
+  margin-top: 12px;
+}
+#chart-format {
+  width: min(540px, 95vw);
+}
+#chart-stage {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 12px;
+}
+#chart-stage:has([hidden]),
+#chart-status:empty {
+  display: none;
+}
+#chart-preview {
+  display: block;
+  max-height: 30vh;
+  object-fit: contain;
+}
+#chart-status {
+  padding: 10px 0;
+  overflow-wrap: anywhere;
+}
+#chart-form .actions {
+  margin-top: 10px;
+  padding: 8px 0 0;
+}
+.toc-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  border-top: 1px solid var(--line);
+}
+.toc-row .index-option {
+  border: none;
+}
+.toc-row label:last-child {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 13px;
+}
+#index-depth {
+  width: auto;
+  margin: 6px 0;
 }

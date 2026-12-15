@@ -368,6 +368,7 @@ test('inserta una imagen desde un capítulo, la conserva y permite reutilizarla'
     mimeType: 'image/svg+xml',
     buffer,
   })
+  await page.click('#image-form .format-panel summary')
   await page.fill('#image-width', '35')
   await page.click('#image-submit')
   const images = page.locator('.sheet image.typst-image')
@@ -653,11 +654,13 @@ test('gráficos bajo demanda, CSV, PDF y ZIP', async ({ page }) => {
     buffer: Buffer.from('x,y\n0,2\n1,4\n2,1\n'),
   })
   await page.click('[data-chart="Datos CSV"]')
+  await page.click('#chart-submit')
   await expect.poll(() => paths.count()).toBeGreaterThan(before)
   expect(packages).toContain('lilaq-0.6.0.bin')
   expect(packages).not.toContain('cetz-0.5.2.bin')
   await page.click('#insert-chart')
   await page.click('[data-chart="Geometría"]')
+  await page.click('#chart-submit')
   await expect.poll(() => packages).toContain('cetz-0.5.2.bin')
   await checkPdf(page, '#download', 'main.pdf')
   expect(new Set(packages).size).toBe(packages.length)
@@ -722,6 +725,7 @@ test('galería de partitura y sugerencia editable de atajos con validación', as
   await page.click('#insert-chart')
   await expect(page.locator('#library-charts button')).toHaveCount(8)
   await page.click('[data-chart="Partitura horizontal"]')
+  await page.click('#chart-submit')
   await expect.poll(() => paths.count()).toBeGreaterThan(count)
   await page.click('[data-panel=chat]')
   await page.click('#chat .settings')
@@ -808,9 +812,11 @@ test('pies, índices y formato de tablas e imágenes en el documento', async ({
 }) => {
   await endOfFile(page)
   await page.click('#insert-outlines')
+  await page.check('#index-images')
   await page.check('#index-tables')
   await page.click('#outlines-form .primary')
   await page.click('#insert-table')
+  await page.click('#table-form .format-panel summary')
   await page.fill('#table-width', '72')
   await page.click('#table-styles label:has([value=bands])')
   await expect(page.locator('#table-styles [value=bands]')).toBeChecked()
@@ -819,6 +825,7 @@ test('pies, índices y formato de tablas e imágenes en el documento', async ({
     page.locator('#table-form .position [value=right]'),
   ).toBeChecked()
   await page.selectOption('#cell-align', 'center')
+  await page.click('#table-form .caption-panel summary')
   await page.fill('#table-caption', 'Tensiones #1')
   await page.check('#table-number')
   await page.click('#table-form .primary')
@@ -831,7 +838,9 @@ test('pies, índices y formato de tablas e imágenes en el documento', async ({
       '<svg xmlns="http://www.w3.org/2000/svg" width="60" height="10"><rect width="60" height="10"/></svg>',
     ),
   })
+  await page.click('#image-form .format-panel summary')
   await page.fill('#image-alt', 'Montaje')
+  await page.click('#image-form .caption-panel summary')
   await page.fill('#image-caption', 'Circuito $A')
   await page.check('#image-number')
   await page.uncheck('#image-outlined')
@@ -854,5 +863,46 @@ test('pies, índices y formato de tablas e imágenes en el documento', async ({
     'alt: "Montaje"',
   ])
     expect(source).toContain(part)
+  expect((await download(page, 'pdf')).subarray(0, 4).toString()).toBe('%PDF')
+})
+
+test('vista previa cancelable, formatos plegados e índices seleccionables', async ({
+  page,
+}) => {
+  await endOfFile(page)
+  await page.click('#insert-chart')
+  await page.click('[data-chart="Datos CSV"]')
+  await expect(page.locator('#chart-preview')).toBeVisible()
+  await page.click('#chart-form .actions [data-close]')
+  await expect(page.locator('#files')).not.toContainText('serie.csv')
+  await page.click('[data-chart="Geometría"]')
+  await expect(page.locator('#chart-form details[open]')).toHaveCount(0)
+  await expect(page.locator('#chart-preview')).toBeVisible()
+  await page.click('#chart-form .format-panel summary')
+  await page.fill('#chart-width', '55')
+  await page.click('#chart-form .position label:has([value=left])')
+  await page.click('#chart-form .caption-panel summary')
+  await page.check('#chart-number')
+  await expect(page.locator('#chart-category')).toHaveValue('image')
+  await page.selectOption('#chart-category', 'diagram')
+  await page.fill('#chart-caption', 'Triángulo inscrito')
+  await page.click('#chart-submit')
+  await page.click('#insert-outlines')
+  await page.selectOption('#index-depth', '2')
+  await page.check('#index-diagrams')
+  await page.click('#outlines-form .primary')
+  const zip = await JSZip.loadAsync(await download(page, 'export'))
+  expect(zip.file('datos/serie.csv')).toBeNull()
+  const src = await zip.file('main.typ').async('string')
+  for (const part of [
+    'width: 55%',
+    '#align(left)',
+    'Triángulo inscrito',
+    'supplement: [Esquema]',
+    'figure.where(kind: "diagram")',
+    'title: [Tabla de contenido], depth: 2',
+  ])
+    expect(src).toContain(part)
+  expect(src).not.toContain('figure.where(kind: table)')
   expect((await download(page, 'pdf')).subarray(0, 4).toString()).toBe('%PDF')
 })

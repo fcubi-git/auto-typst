@@ -292,6 +292,7 @@ test('GitHub conserva el código del gráfico y sus datos CSV', async ({
   await page.keyboard.press('Control+End')
   await page.click('#insert-chart')
   await page.click('[data-chart="Datos CSV"]')
+  await page.click('#chart-submit')
   await connect(page)
   await page.click('#gh-load')
   await expect(page.locator('#gh-branch')).toHaveValue('main')

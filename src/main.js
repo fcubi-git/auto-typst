@@ -5,7 +5,8 @@ import { setupGithub } from './github/ui.js'
 import { locale, t, translatePage } from './i18n.js'
 import { templates, blankProject, examHeader } from './templates.js'
 import './styles.css'
-import './editor/icons.js'
+import { mountIcons } from './editor/icons.js'
+import { mountFigureControls } from './editor/figures.js'
 import { layout } from './editor/layout.js'
 import { toolbar } from './editor/toolbar.js'
 import { setupPdf } from './editor/pdf-export.js'
@@ -30,6 +31,8 @@ const run = (fn) => (event) =>
   Promise.resolve()
     .then(() => fn(event))
     .catch(report)
+mountFigureControls()
+mountIcons()
 translatePage()
 document.documentElement.classList.toggle(
   'dark',
@@ -336,7 +339,7 @@ async function start() {
   }
   const { setup } = await editorModule
   ui = setup(project, change, report, include)
-  toolbar(ui, project)
+  toolbar(ui, project, compile)
   layout(() => render().catch(report))
   setupSession()
   await files()

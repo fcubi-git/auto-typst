@@ -1,10 +1,12 @@
+import { chartSource, setupFormat } from './figures.js'
+import { showSvg } from './svg-image.js'
 import { library } from '../ai/library.js'
 import { t } from '../i18n.js'
 import { charts, sampleCSV } from './charts.js'
 import { encode } from '../fs/opfs-manager.js'
 
 const $ = (id) => document.getElementById(id)
-export function setupCharts(ui, project, edit) {
+export function setupCharts(ui, project, edit, compile) {
   const dialog = $('chart-dialog')
   const source = $('chart-source')
   const upload = $('chart-upload')
@@ -40,7 +42,12 @@ export function setupCharts(ui, project, edit) {
     error.textContent = ''
   }
   async function csvPath() {
-    if (source.value && source.value !== '/') return source.value
+    if (source.value && source.value !== '/')
+      return {
+        path: source.value,
+        bytes: project.files.get(source.value),
+        existing: true,
+      }
     const file = source.value === '/' ? upload.files[0] : null
     if (file === undefined) throw Error(t('Elige un archivo CSV.'))
     const bytes = file
@@ -53,26 +60,92 @@ export function setupCharts(ui, project, edit) {
     let path = base + '.csv'
     let suffix = 2
     while (project.files.has(path)) path = base + '-' + suffix++ + '.csv'
-    await project.create(path, bytes)
-    ui.tree()
-    return path
+    return { path, bytes }
   }
+
+  const modal = $('chart-format')
+  const form = $('chart-form')
+  const preview = $('chart-preview')
+  const status = $('chart-status')
+  const submit = $('chart-submit')
+  let pending
+  const format = setupFormat('chart', ({ position, width }) => {
+    preview.style.width = width + '%'
+    preview.style.marginInline =
+      position === 'center'
+        ? 'auto'
+        : position === 'right'
+          ? 'auto 0'
+          : '0 auto'
+  })
+
   for (const button of dialog.querySelectorAll('[data-chart]')) {
     button.onclick = async () => {
-      dialog.inert = true
-      dialog.oncancel = (e) => e.preventDefault()
+      const name = button.dataset.chart
+      const request = {}
+      pending = request
+      form.reset()
+      if (name === 'Partitura horizontal') $('chart-category').value = 'score'
+      format.refresh()
+      $('chart-title').textContent = t(name)
+      submit.disabled = true
+      preview.hidden = true
+      status.classList.remove('error')
+      status.textContent = t('Preparando vista previa…')
+      modal.showModal()
       try {
-        const name = button.dataset.chart
-        const path = name === 'Datos CSV' ? await csvPath() : undefined
-        const code = samples.get(name) ?? charts(path)[name]
-        dialog.close()
-        edit(ui.editor.getSelection().collapseToEnd(), '\n\n' + code + '\n\n')
+        const data = name === 'Datos CSV' ? await csvPath() : null
+        if (pending !== request || !modal.open) return
+        const code = samples.get(name) ?? charts(data?.path)[name]
+        // Preview in an isolated VFS, even if the user's document has errors.
+        const drawing = chartSource(code, { width: 100, position: 'center' })
+        const files = new Map([
+          [
+            'main.typ',
+            encode(
+              '#set page(width: 17cm, height: auto, margin: 3pt)' + drawing,
+            ),
+          ],
+        ])
+        if (data) files.set(data.path, data.bytes)
+        const { svg, diagnostics } = await compile(files, 'svg')
+        if (pending !== request || !modal.open) return
+        if (!svg) throw Error(diagnostics.map((d) => d.message).join(' · '))
+        showSvg(preview, svg)
+        preview.hidden = false
+        status.textContent = ''
+        request.code = code
+        request.data = data
+        submit.disabled = false
       } catch (e) {
-        error.textContent = e.message
-      } finally {
-        dialog.inert = false
-        dialog.oncancel = null
+        if (pending !== request || !modal.open) return
+        status.classList.add('error')
+        status.textContent = e.message
       }
+    }
+  }
+  form.onsubmit = async (event) => {
+    event.preventDefault()
+    if (submit.disabled || !pending?.code) return
+    const { code, data } = pending
+    const text = chartSource(code, format.read())
+    form.inert = true
+    modal.oncancel = (e) => e.preventDefault()
+    try {
+      if (data && !data.existing) {
+        await project.create(data.path, data.bytes)
+        data.existing = true
+        ui.tree()
+      }
+      modal.close()
+      dialog.close()
+      edit(ui.editor.getSelection().collapseToEnd(), text)
+    } catch (e) {
+      status.classList.add('error')
+      status.textContent = e.message
+    } finally {
+      form.inert = false
+      modal.oncancel = null
     }
   }
 }

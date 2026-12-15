@@ -378,3 +378,32 @@ test('las figuras y las tablas mantienen índices distintos y pies literales', a
     assert.equal(svg.split(word).length - 1, 1)
   assert.equal(outlineSource(false, false), '')
 })
+
+import { chartSource, contentsSource } from './src/editor/figures.js'
+test('índices por categoría y tabla de contenido con profundidad limitada', async () => {
+  const compile = await createLocalEngine()
+  let text =
+    contentsSource(1) +
+    '\n\n' +
+    outlineSource(false, false, true, true, true) +
+    '\n\n= Capítulo\n== Sección\n'
+  for (const [category, caption, code] of [
+    ['chart', 'Curva', charts().Barras],
+    ['diagram', 'Triángulo', charts()['Geometría']],
+    ['score', 'Melodía', examples.scoryst],
+  ]) {
+    text += chartSource(code, {
+      width: 55,
+      position: 'right',
+      category,
+      caption,
+      number: true,
+      outlined: true,
+    })
+  }
+  const { diagnostics, svg } = await compile(new Map([['main.typ', text]]))
+  assert.deepEqual(diagnostics, [])
+  for (const word of ['Curva', 'Triángulo', 'Melodía', 'Capítulo'])
+    assert.equal(svg.split(word).length - 1, 2, word)
+  assert.equal(svg.split('Sección').length - 1, 1)
+})

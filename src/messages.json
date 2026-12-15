@@ -607,7 +607,7 @@
     "Insert list of figures or tables",
     "Insereix un índex de figures o taules"
   ],
-  "Índices": ["Lists of figures and tables", "Índexs"],
+  "Índices": ["Indexes", "Índexs"],
   "Elige qué insertar en el cursor. Typst actualiza los números de página al compilar.": [
     "Choose what to insert at the cursor. Typst updates the page numbers on compilation.",
     "Tria què vols inserir en el cursor. Typst actualitza els números de pàgina en compilar."
@@ -646,5 +646,29 @@
   "Normal": ["Normal", "Normal"],
   "Amplio": ["Roomy", "Ampli"],
   "Tabla": ["Table", "Taula"],
-  "Figura": ["Figure", "Figura"]
+  "Figura": ["Figure", "Figura"],
+  "Insertar índices": ["Insert indexes", "Insereix índexs"],
+  "Tabla de contenido": ["Table of contents", "Taula de continguts"],
+  "Niveles": ["Levels", "Nivells"],
+  "Todos": ["All", "Tots"],
+  "Índice de gráficos": ["List of charts", "Índex de gràfics"],
+  "Índice de esquemas": ["List of diagrams", "Índex d’esquemes"],
+  "Índice de partituras": ["List of scores", "Índex de partitures"],
+  "La tabla de contenido recoge los títulos. Los demás índices muestran los elementos numerados que hayas incluido en cada categoría.": [
+    "The table of contents lists headings. Other lists show the numbered items you include in each category.",
+    "La taula de continguts arreplega els títols. Els altres índexs mostren els elements numerats que hages inclòs en cada categoria."
+  ],
+  "Gráfico": ["Chart", "Gràfic"],
+  "Esquema": ["Diagram", "Esquema"],
+  "Partitura": ["Score", "Partitura"],
+  "Categoría": ["Category", "Categoria"],
+  "Descripción del pie": ["Caption text", "Descripció del peu"],
+  "Formato avanzado": ["Advanced formatting", "Format avançat"],
+  "Pie y numeración": ["Caption and numbering", "Peu i numeració"],
+  "Vista previa del gráfico": ["Chart preview", "Vista prèvia del gràfic"],
+  "Preparando vista previa…": [
+    "Preparing preview…",
+    "S’està preparant la vista prèvia…"
+  ],
+  "Volver": ["Back", "Torna"]
 }
