@@ -774,5 +774,22 @@
   "Gemini ha bloqueado esta solicitud.": [
     "Gemini blocked this request.",
     "Gemini ha bloquejat esta sol·licitud."
+  ],
+  "Versión de Auto Typst": ["Auto Typst version", "Versió d’Auto Typst"],
+  "Recordar token en este dispositivo": [
+    "Remember token on this device",
+    "Recorda el token en este dispositiu"
+  ],
+  "Token guardado sin cifrar en este navegador.": [
+    "Token saved unencrypted in this browser.",
+    "Token guardat sense xifrar en este navegador."
+  ],
+  "Al conectar, el token se guardará sin cifrar. Desmarca esta opción en equipos compartidos.": [
+    "The token will be saved unencrypted when you connect. Uncheck this on shared devices.",
+    "En connectar, el token es guardarà sense xifrar. Desmarca esta opció en equips compartits."
+  ],
+  "El token se olvidará al recargar o cerrar.": [
+    "The token will be forgotten on reload or close.",
+    "El token s’oblidarà en recarregar o tancar."
   ]
 }

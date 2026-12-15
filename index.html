@@ -329,6 +329,9 @@
         </button></span
       >
       <output>Cargando Typst…</output>
+      <span id="release" title="Versión de Auto Typst"
+        ><b>v17</b> · Caracol supersónico</span
+      >
       <span id="version"></span>
       <span id="position"></span>
       <label
@@ -939,7 +942,7 @@
         <p id="config-error" class="error" role="alert"></p>
       </details>
       <div id="credits">
-        <span><span>Versión</span> 16</span
+        <span><span>Versión</span> <span id="release-credit"></span></span
         ><span><span>Autor</span> · F. Cubí</span>
       </div>
     </dialog>
@@ -1006,14 +1009,13 @@
             autocomplete="off"
             spellcheck="false"
         /></label>
-        <label
-          ><input type="checkbox" id="gh-remember" /> Recordarme en este
-          dispositivo</label
-        >
-        <small
-          >Si lo marcas, se guardará sin cifrar. Si lo dejas vacío, se olvidará
-          al recargar o cerrar.</small
-        >
+        <div id="gh-storage">
+          <label
+            ><input type="checkbox" id="gh-remember" checked /> Recordar token
+            en este dispositivo</label
+          >
+          <small id="gh-retention" role="status"></small>
+        </div>
         <button class="primary">Comprobar conexión</button>
       </form>
       <div id="gh-account" hidden>

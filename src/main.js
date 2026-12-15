@@ -34,6 +34,7 @@ const run = (fn) => (event) =>
 mountFigureControls()
 mountIcons()
 translatePage()
+$('#release-credit').textContent = $('#release').textContent.trim().slice(1)
 document.documentElement.classList.toggle(
   'dark',
   localStorage.getItem('auto-typst.theme') === 'dark',

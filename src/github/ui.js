@@ -7,7 +7,7 @@ import {
   setupDefaults,
 } from './projects.js'
 import { t } from '../i18n.js'
-import { credential, setCredential, onLogout } from '../session.js'
+import { credential, setCredential, onLogout, remembered } from '../session.js'
 import {
   browse,
   destination,
@@ -35,6 +35,39 @@ export function setupGithub(project, accept) {
     field('status').textContent = message
     field('status').classList.toggle('error', error)
   }
+  const remember = field('remember')
+  const preference = 'auto-typst.github.remember'
+  function retention() {
+    const connected = !!credential('github')
+    field('retention').textContent = remember.checked
+      ? t(
+          connected
+            ? 'Token guardado sin cifrar en este navegador.'
+            : 'Al conectar, el token se guardará sin cifrar. Desmarca esta opción en equipos compartidos.',
+        )
+      : t('El token se olvidará al recargar o cerrar.')
+  }
+  remember.onchange = () => {
+    const user = credential('github')
+    try {
+      if (user) setCredential('github', user, remember.checked)
+      localStorage.setItem(preference, String(remember.checked))
+    } catch {
+      if (user) remember.checked = remembered('github')
+      status(t('No se pudo guardar la sesión.'), true)
+    }
+    retention()
+  }
+  function showStorage() {
+    const connected = !!credential('github')
+    // Keep the same control accessible after login and on a restored session.
+    if (connected) field('account').after(field('storage'))
+    else field('login').querySelector('button').before(field('storage'))
+    remember.checked = connected
+      ? remembered('github')
+      : localStorage.getItem(preference) !== 'false'
+    retention()
+  }
   function account() {
     const user = credential('github')
     $('github').classList.toggle('connected', !!user)
@@ -52,6 +85,7 @@ export function setupGithub(project, accept) {
       field('link').hidden = true
       status()
     }
+    showStorage()
   }
   function reset() {
     controller?.abort()
@@ -285,6 +319,7 @@ export function setupGithub(project, accept) {
     field('link').hidden = true
     field('destination').reset()
     status()
+    showStorage()
     dialog.showModal()
     if (credential('github')) run(verified ? prepare : connect)
   }

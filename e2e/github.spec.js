@@ -98,7 +98,7 @@ async function start(page) {
 async function connect(page, remember = false) {
   await page.click('#github')
   await page.fill('#gh-token', token)
-  if (remember) await page.check('#gh-remember')
+  await page.setChecked('#gh-remember', remember)
   await page.click('#gh-login button')
 }
 async function ai(page) {
@@ -407,4 +407,48 @@ test('Mis proyectos · migrar las dos carpetas de la versión anterior', async (
     .click()
   await expect(page.locator('#current-project')).toHaveText('Proyecto anterior')
   await expect(page.locator('.view-lines').first()).toContainText('Original')
+})
+
+test('GitHub · recordar por defecto, alternar tras conectar y olvidar al desconectar', async ({
+  page,
+}) => {
+  await github(page)
+  await start(page)
+  await page.click('#github')
+  await expect(page.locator('#gh-remember')).toBeChecked()
+  await page.fill('#gh-token', token)
+  await page.click('#gh-login button')
+  await expect(page.locator('#gh-retention')).toContainText('Token guardado')
+  await expect(page.locator('#gh-token')).toHaveValue('')
+  const saved = () =>
+    page.evaluate(() => localStorage.getItem('auto-typst.session.github'))
+  expect(await saved()).toContain(token)
+  await page.uncheck('#gh-remember')
+  expect(await saved()).toBeNull()
+  await expect(page.locator('#gh-user')).toHaveText('@account')
+  await page.check('#gh-remember')
+  page.once('dialog', (d) => d.accept())
+  await page.reload()
+  await expect(page.locator('#github')).toHaveClass(/connected/)
+  await page.click('#github')
+  await expect(page.locator('#gh-user')).toHaveText('@account')
+  await expect(page.locator('#gh-remember')).toBeChecked()
+  await page.click('#gh-disconnect')
+  await expect(page.locator('#gh-token')).toBeVisible()
+  expect(await saved()).toBeNull()
+})
+
+test('versión visible en la barra inferior y en opciones', async ({ page }) => {
+  await start(page)
+  const release = page.locator('footer #release')
+  const text = (await release.innerText()).trim()
+  expect(text).toMatch(/^v\d+\s*·\s*\S+ \S+$/)
+  await page.click('#options')
+  await expect(page.locator('#release-credit')).toHaveText(text.slice(1))
+  await expect(page.locator('#credits')).toContainText('F. Cubí')
+  await page.keyboard.press('Escape')
+  for (const width of [1280, 768, 390, 320]) {
+    await page.setViewportSize({ width, height: 800 })
+    await expect(release).toBeInViewport({ ratio: 1 })
+  }
 })
