@@ -802,3 +802,53 @@ test('examen con cabecera original solo en primera página y ZIP autocontenido',
   expect(await zip.file('main.typ').async('string')).toContain('Ley de Coulomb')
   await checkPdf(page, '#download', 'main.pdf')
 })
+
+test('pies, índices y formato de tablas e imágenes en el documento', async ({
+  page,
+}) => {
+  await endOfFile(page)
+  await page.click('#insert-outlines')
+  await page.check('#index-tables')
+  await page.click('#outlines-form .primary')
+  await page.click('#insert-table')
+  await page.fill('#table-width', '72')
+  await page.click('#table-styles [value=bands]')
+  await page.click('#table-form [value=right][type=radio]')
+  await page.selectOption('#cell-align', 'center')
+  await page.fill('#table-caption', 'Tensiones #1')
+  await page.check('#table-number')
+  await page.click('#table-form .primary')
+  await page.keyboard.press('Control+End')
+  await page.click('#insert-image')
+  await page.setInputFiles('#image-file', {
+    name: 'uno.svg',
+    mimeType: 'image/svg+xml',
+    buffer: Buffer.from(
+      '<svg xmlns="http://www.w3.org/2000/svg" width="60" height="10"><rect width="60" height="10"/></svg>',
+    ),
+  })
+  await page.fill('#image-alt', 'Montaje')
+  await page.fill('#image-caption', 'Circuito $A')
+  await page.check('#image-number')
+  await page.uncheck('#image-outlined')
+  await page.check('#image-frame')
+  await page.click('#image-submit')
+  await expect(page.locator('.sheet image.typst-image')).toHaveCount(1)
+  await expect(page.locator('output')).toContainText('ms')
+  const zip = await JSZip.loadAsync(await download(page, 'export'))
+  const source = await zip.file('main.typ').async('string')
+  for (const part of [
+    'figure.where(kind: image)',
+    'figure.where(kind: table)',
+    '#align(right)',
+    'width: 72%',
+    'calc.even(y)',
+    'align: center',
+    'Tensiones #1',
+    'Circuito $A',
+    'outlined: false',
+    'alt: "Montaje"',
+  ])
+    expect(source).toContain(part)
+  expect((await download(page, 'pdf')).subarray(0, 4).toString()).toBe('%PDF')
+})

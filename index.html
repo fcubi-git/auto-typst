@@ -110,6 +110,11 @@
           title="Insertar gráfico"
           data-icon="ChartSpline"
         ></button>
+        <button
+          id="insert-outlines"
+          title="Insertar índice de figuras o tablas"
+          data-icon="ListTree"
+        ></button>
         <em></em>
         <button
           id="break"
@@ -380,6 +385,37 @@
         ><button id="proceed">Continuar</button>
       </div>
     </dialog>
+    <dialog id="outlines-dialog">
+      <form id="outlines-form">
+        <h2>
+          Índices<button
+            type="button"
+            data-close
+            title="Cerrar"
+            data-icon="X"
+          ></button>
+        </h2>
+        <p>
+          Elige qué insertar en el cursor. Typst actualiza los números de página
+          al compilar.
+        </p>
+        <label class="index-option"
+          ><input id="index-images" type="checkbox" checked /> Índice de
+          figuras</label
+        >
+        <label class="index-option"
+          ><input id="index-tables" type="checkbox" /> Índice de tablas</label
+        >
+        <small
+          >Activa la numeración y la inclusión en el índice al insertar cada
+          elemento.</small
+        >
+        <div class="actions">
+          <button type="button" data-close>Cancelar</button
+          ><button class="primary">Insertar</button>
+        </div>
+      </form>
+    </dialog>
     <dialog id="image-dialog">
       <form id="image-form">
         <h2>
@@ -399,19 +435,71 @@
             required
           />
         </label>
-        <img id="image-preview" hidden alt="Vista previa de la imagen" />
+        <div id="image-stage" hidden>
+          <img id="image-preview" hidden alt="Vista previa de la imagen" />
+        </div>
         <small id="image-path"></small>
+        <div class="format-row">
+          <label
+            >Ancho (% del texto)<input
+              type="number"
+              id="image-width"
+              min="1"
+              max="100"
+              value="65"
+              required
+          /></label>
+          <fieldset class="position">
+            <legend>Posición</legend>
+            <label title="Izquierda"
+              ><input
+                type="radio"
+                name="position"
+                value="left"
+                aria-label="Izquierda" /><i data-icon="AlignLeft"></i
+            ></label>
+            <label title="Centro"
+              ><input
+                type="radio"
+                name="position"
+                value="center"
+                aria-label="Centro"
+                checked /><i data-icon="AlignCenter"></i
+            ></label>
+            <label title="Derecha"
+              ><input
+                type="radio"
+                name="position"
+                value="right"
+                aria-label="Derecha" /><i data-icon="AlignRight"></i
+            ></label>
+          </fieldset>
+        </div>
         <label
-          >Ancho de la imagen (% del texto)
-          <input
-            id="image-width"
-            type="number"
-            min="1"
-            max="100"
-            value="65"
-            required
-          />
-        </label>
+          >Texto alternativo<input
+            id="image-alt"
+            placeholder="Describe la imagen para lectores de pantalla"
+        /></label>
+        <label><input id="image-frame" type="checkbox" /> Marco fino</label>
+        <div class="caption-options">
+          <label
+            >Pie de figura<input
+              id="image-caption"
+              placeholder="Descripción opcional"
+              autocomplete="off"
+          /></label>
+          <div>
+            <label
+              ><input id="image-number" type="checkbox" /> Numeración
+              automática</label
+            >
+            <label
+              ><input id="image-outlined" type="checkbox" checked disabled />
+              Incluir en el índice</label
+            >
+          </div>
+          <small class="caption-sample" hidden></small>
+        </div>
         <div class="error" id="image-error" role="alert"></div>
         <div class="actions">
           <button type="button" data-close>Cancelar</button>
@@ -611,6 +699,30 @@
               required
           /></label>
         </div>
+        <fieldset id="table-styles">
+          <legend>Estilo de tabla</legend>
+          <label
+            ><input type="radio" name="styleChoice" value="grid" checked /><i
+              aria-hidden="true"
+            ></i
+            >Cuadrícula</label
+          ><label
+            ><input type="radio" name="styleChoice" value="bands" /><i
+              aria-hidden="true"
+            ></i
+            >Filas alternas</label
+          ><label
+            ><input type="radio" name="styleChoice" value="lines" /><i
+              aria-hidden="true"
+            ></i
+            >Líneas</label
+          ><label
+            ><input type="radio" name="styleChoice" value="plain" /><i
+              aria-hidden="true"
+            ></i
+            >Sin bordes</label
+          >
+        </fieldset>
         <label
           ><input id="header-row" type="checkbox" checked /> Usar la primera
           fila como encabezado</label
@@ -619,6 +731,77 @@
         <small
           >Escribe el contenido ahora o completa las celdas en el editor.</small
         >
+        <div class="format-row">
+          <label
+            >Ancho (% del texto)<input
+              type="number"
+              id="table-width"
+              min="1"
+              max="100"
+              value="100"
+              required
+          /></label>
+          <fieldset class="position">
+            <legend>Posición</legend>
+            <label title="Izquierda"
+              ><input
+                type="radio"
+                name="position"
+                value="left"
+                aria-label="Izquierda" /><i data-icon="AlignLeft"></i
+            ></label>
+            <label title="Centro"
+              ><input
+                type="radio"
+                name="position"
+                value="center"
+                aria-label="Centro"
+                checked /><i data-icon="AlignCenter"></i
+            ></label>
+            <label title="Derecha"
+              ><input
+                type="radio"
+                name="position"
+                value="right"
+                aria-label="Derecha" /><i data-icon="AlignRight"></i
+            ></label>
+          </fieldset>
+        </div>
+        <div class="table-options">
+          <label
+            >Texto de las celdas<select id="cell-align">
+              <option value="left">Izquierda</option>
+              <option value="center">Centro</option>
+              <option value="right">Derecha</option>
+            </select></label
+          >
+          <label
+            >Espaciado<select id="cell-inset">
+              <option value="3">Compacto</option>
+              <option value="5" selected>Normal</option>
+              <option value="9">Amplio</option>
+            </select></label
+          >
+        </div>
+        <div class="caption-options">
+          <label
+            >Pie de tabla<input
+              id="table-caption"
+              placeholder="Descripción opcional"
+              autocomplete="off"
+          /></label>
+          <div>
+            <label
+              ><input id="table-number" type="checkbox" /> Numeración
+              automática</label
+            >
+            <label
+              ><input id="table-outlined" type="checkbox" checked disabled />
+              Incluir en el índice</label
+            >
+          </div>
+          <small class="caption-sample" hidden></small>
+        </div>
         <div class="actions">
           <button type="button" data-close>Cancelar</button>
           <button class="primary">Insertar tabla</button>
@@ -734,7 +917,7 @@
         <p id="config-error" class="error" role="alert"></p>
       </details>
       <div id="credits">
-        <span><span>Versión</span> 12</span
+        <span><span>Versión</span> 13</span
         ><span><span>Autor</span> · F. Cubí</span>
       </div>
     </dialog>

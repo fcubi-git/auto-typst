@@ -329,3 +329,52 @@ test('piano apaisado en un solo sistema con claves de sol y fa y acordes', async
   assert.match(score, /E050-/)
   assert.match(score, /E062-/)
 })
+
+import { figureSource, outlineSource } from './src/editor/figures.js'
+test('las figuras y las tablas mantienen índices distintos y pies literales', async () => {
+  const compile = await createLocalEngine()
+  const indexed = {
+    position: 'center',
+    width: 60,
+    caption: 'Mediciones',
+    number: true,
+    outlined: true,
+  }
+  const table = tableSource([['Voltios'], ['3']], true, {
+    style: 'lines',
+    align: 'center',
+    inset: 3,
+  })
+  const image = '#image("/f.svg", width: 100%)'
+  const source =
+    outlineSource(true, true) +
+    figureSource('table', table, indexed) +
+    figureSource('image', image, { ...indexed, caption: 'Esquema' }) +
+    figureSource('image', image, {
+      ...indexed,
+      caption: 'Privada',
+      outlined: false,
+    }) +
+    figureSource('table', table, {
+      ...indexed,
+      number: false,
+      caption: 'Literal #panic("error")',
+    }) +
+    figureSource('image', image, { ...indexed, caption: '' })
+  const files = new Map([
+    ['main.typ', source],
+    [
+      'f.svg',
+      encode(
+        '<svg xmlns="http://www.w3.org/2000/svg" width="100" height="15"><rect width="100" height="15"/></svg>',
+      ),
+    ],
+  ])
+  const { diagnostics, svg } = await compile(files)
+  assert.deepEqual(diagnostics, [])
+  for (const word of ['Mediciones', 'Esquema'])
+    assert.equal(svg.split(word).length - 1, 2)
+  for (const word of ['Privada', 'Literal'])
+    assert.equal(svg.split(word).length - 1, 1)
+  assert.equal(outlineSource(false, false), '')
+})

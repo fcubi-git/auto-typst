@@ -759,16 +759,6 @@ dialog button + button {
   margin-top: 8px;
   white-space: normal;
 }
-#image-preview {
-  display: block;
-  width: 100%;
-  height: 160px;
-  object-fit: contain;
-  background: var(--soft);
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  margin-bottom: 8px;
-}
 #image-path {
   overflow-wrap: anywhere;
 }
@@ -779,9 +769,6 @@ dialog button + button {
   padding: 6px;
   cursor: pointer;
   border-radius: 4px;
-}
-#table-dialog {
-  width: min(540px, 95vw);
 }
 .table-options {
   display: grid;
@@ -1348,4 +1335,185 @@ dialog button + button {
   margin-top: 5px;
   background: var(--tint);
   white-space: normal;
+}
+#image-dialog {
+  width: min(500px, 95vw);
+}
+#table-dialog {
+  width: min(600px, 95vw);
+}
+#image-stage {
+  padding: 10px;
+  background: var(--soft);
+  border: 1px solid var(--line);
+  border-radius: 7px;
+}
+#image-preview {
+  height: auto;
+  max-height: 160px;
+  object-fit: contain;
+  display: block;
+  margin-block: 0;
+  border: none;
+  border-radius: 0;
+}
+#image-preview.framed {
+  outline: 1px solid var(--muted);
+  padding: 4px;
+}
+.format-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  align-items: end;
+}
+.position,
+#table-styles {
+  display: flex;
+  margin: 0 0 13px;
+  gap: 5px;
+}
+.position legend,
+#table-styles legend {
+  padding: 0;
+  margin-bottom: 4px;
+}
+.position label,
+#table-styles label {
+  position: relative;
+  cursor: pointer;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  min-width: 0;
+}
+.position label:has(:checked),
+#table-styles label:has(:checked) {
+  color: var(--green);
+  background: var(--tint);
+  box-shadow: inset 0 0 0 1px var(--green);
+  border-color: var(--green);
+  font-weight: 600;
+}
+.position label:focus-within,
+#table-styles label:focus-within {
+  outline: 2px solid var(--green);
+  outline-offset: 1px;
+}
+dialog .position input[type='radio'],
+dialog #table-styles input[type='radio'] {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  height: 100%;
+  margin: 0;
+  cursor: pointer;
+}
+#table-styles label {
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12px;
+  padding: 8px 2px;
+  text-align: center;
+}
+#table-styles i {
+  width: 54px;
+  height: 29px;
+  --rows: repeating-linear-gradient(
+    to bottom,
+    currentColor 0 1px,
+    transparent 1px 9px
+  );
+  background: var(--rows);
+  border-bottom: 1px solid;
+}
+#table-styles [value='grid'] + i {
+  background:
+    var(--rows),
+    repeating-linear-gradient(
+      to right,
+      currentColor 0 1px,
+      transparent 1px 18px
+    );
+  border-right: 1px solid;
+}
+#table-styles [value='bands'] + i {
+  background: linear-gradient(
+    to bottom,
+    currentColor 33%,
+    transparent 33% 66%,
+    currentColor 66%
+  );
+  opacity: 0.65;
+  border: 0;
+}
+#table-styles [value='plain'] + i {
+  background: repeating-linear-gradient(
+    to right,
+    transparent 0 2px,
+    currentColor 2px 14px,
+    transparent 14px 18px
+  );
+  mask: repeating-linear-gradient(to bottom, black 0 3px, transparent 3px 9px);
+  border: 0;
+}
+#cells input {
+  padding: var(--inset, 5px) 8px;
+  text-align: var(--align, left);
+}
+#cells:is([data-style='plain'], [data-style='bands']) {
+  background: var(--surface, white);
+}
+#cells[data-style='lines'] {
+  column-gap: 0;
+}
+#cells[data-style='bands'] input.band {
+  background: var(--tint);
+}
+.caption-options {
+  border-top: 1px solid var(--line);
+  margin-top: 10px;
+  padding-top: 12px;
+}
+.caption-options div {
+  display: flex;
+  gap: 6px 16px;
+  flex-wrap: wrap;
+}
+.caption-options label:has(:disabled) {
+  opacity: 0.6;
+}
+.caption-options small {
+  text-align: center;
+  background: var(--soft);
+  padding: 8px;
+  overflow-wrap: anywhere;
+  margin: 10px 0;
+}
+.index-option {
+  display: block;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+#image-form .actions,
+#table-form .actions {
+  margin-top: 14px;
+  padding: 10px 0 0;
+}
+@media (max-width: 480px) {
+  #table-styles {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  #table-styles label {
+    flex-direction: row;
+  }
+  #table-styles i {
+    width: 36px;
+    flex-shrink: 0;
+  }
 }

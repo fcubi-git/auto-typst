@@ -602,5 +602,49 @@
     "No folders with main.typ on this branch.",
     "No hi ha carpetes amb main.typ en esta branca."
   ],
-  "Ya en Mis proyectos": ["Already in My projects", "Ja en Els meus projectes"]
+  "Ya en Mis proyectos": ["Already in My projects", "Ja en Els meus projectes"],
+  "Insertar índice de figuras o tablas": [
+    "Insert list of figures or tables",
+    "Insereix un índex de figures o taules"
+  ],
+  "Índices": ["Lists of figures and tables", "Índexs"],
+  "Elige qué insertar en el cursor. Typst actualiza los números de página al compilar.": [
+    "Choose what to insert at the cursor. Typst updates the page numbers on compilation.",
+    "Tria què vols inserir en el cursor. Typst actualitza els números de pàgina en compilar."
+  ],
+  "Índice de figuras": ["List of figures", "Índex de figures"],
+  "Índice de tablas": ["List of tables", "Índex de taules"],
+  "Activa la numeración y la inclusión en el índice al insertar cada elemento.": [
+    "Enable numbering and inclusion in the list when inserting each item.",
+    "Activa la numeració i la inclusió en l’índex en inserir cada element."
+  ],
+  "Insertar": ["Insert", "Insereix"],
+  "Ancho (% del texto)": ["Width (% of text)", "Amplària (% del text)"],
+  "Posición": ["Position", "Posició"],
+  "Izquierda": ["Left", "Esquerra"],
+  "Centro": ["Center", "Centre"],
+  "Derecha": ["Right", "Dreta"],
+  "Pie de figura": ["Figure caption", "Peu de figura"],
+  "Pie de tabla": ["Table caption", "Peu de taula"],
+  "Descripción opcional": ["Optional description", "Descripció opcional"],
+  "Numeración automática": ["Automatic numbering", "Numeració automàtica"],
+  "Incluir en el índice": ["Include in list", "Inclou en l’índex"],
+  "Texto alternativo": ["Alternative text", "Text alternatiu"],
+  "Describe la imagen para lectores de pantalla": [
+    "Describe the image for screen readers",
+    "Descriu la imatge per a lectors de pantalla"
+  ],
+  "Marco fino": ["Thin border", "Marc fi"],
+  "Estilo de tabla": ["Table style", "Estil de taula"],
+  "Cuadrícula": ["Grid", "Quadrícula"],
+  "Filas alternas": ["Banded rows", "Files alternes"],
+  "Líneas": ["Lines", "Línies"],
+  "Sin bordes": ["Borderless", "Sense vores"],
+  "Texto de las celdas": ["Cell text", "Text de les cel·les"],
+  "Espaciado": ["Spacing", "Espaiat"],
+  "Compacto": ["Compact", "Compacte"],
+  "Normal": ["Normal", "Normal"],
+  "Amplio": ["Roomy", "Ampli"],
+  "Tabla": ["Table", "Taula"],
+  "Figura": ["Figure", "Figura"]
 }

@@ -1,3 +1,4 @@
+import { figureSource, setupFormat, setupOutlines } from './figures.js'
 import { t } from '../i18n.js'
 const $ = (id) => document.getElementById(id)
 export const isImage = (path) => /\.(?:png|jpe?g|svg)$/i.test(path)
@@ -29,7 +30,23 @@ function raw(editor, edit, block) {
   edit(range, left + value + right, [left.length, left.length + value.length])
 }
 
-export function tableSource(rows, header) {
+export function tableSource(rows, header, options) {
+  const styles = {
+    grid: 'stroke: 0.5pt,',
+    bands:
+      'stroke: none,\n  fill: (_, y) => if calc.even(y) { rgb("#e3efeb") },',
+    lines: 'stroke: (x: none, y: 0.5pt),',
+    plain: 'stroke: none,',
+  }
+  const format = options
+    ? '  ' +
+      styles[options.style] +
+      '\n  align: ' +
+      options.align +
+      ', inset: ' +
+      options.inset +
+      'pt,\n'
+    : ''
   const columns = Array(rows[0].length).fill('1fr').join(', ')
   const lines = rows.map((row, index) => {
     const cells = row
@@ -45,7 +62,14 @@ export function tableSource(rows, header) {
       ? '  table.header(' + cells + '),'
       : '  ' + cells + ','
   })
-  return '#table(\n  columns: (' + columns + ',),\n' + lines.join('\n') + '\n)'
+  return (
+    '#table(\n  columns: (' +
+    columns +
+    ',),\n' +
+    format +
+    lines.join('\n') +
+    '\n)'
+  )
 }
 
 function setupTable(editor, edit) {
@@ -54,6 +78,11 @@ function setupTable(editor, edit) {
   const cells = $('cells')
   const header = $('header-row')
   const values = new Map()
+  const format = setupFormat('table', () => {
+    cells.dataset.style = form.elements.styleChoice.value
+    cells.style.setProperty('--align', $('cell-align').value)
+    cells.style.setProperty('--inset', $('cell-inset').value + 'px')
+  })
   function grid() {
     if (!$('rows').validity.valid || !$('cols').validity.valid) return
     const columns = $('cols').valueAsNumber
@@ -66,6 +95,7 @@ function setupTable(editor, edit) {
         input.setAttribute('aria-label', t('Fila ') + i + t(', columna ') + j)
         input.placeholder = header.checked && i === 1 ? t('Título ') + j : key
         input.classList.toggle('heading-cell', header.checked && i === 1)
+        input.classList.toggle('band', i % 2 === 1)
         input.value = values.get(key) ?? ''
         input.oninput = () => values.set(key, input.value)
         cells.append(input)
@@ -75,6 +105,7 @@ function setupTable(editor, edit) {
   $('insert-table').onclick = () => {
     form.reset()
     values.clear()
+    format.refresh()
     grid()
     dialog.showModal()
   }
@@ -87,7 +118,12 @@ function setupTable(editor, edit) {
         (_, j) => values.get(i + 1 + ':' + (j + 1)) ?? '',
       ),
     )
-    const text = '\n\n' + tableSource(rows, header.checked) + '\n\n'
+    const table = tableSource(rows, header.checked, {
+      style: form.elements.styleChoice.value,
+      align: $('cell-align').value,
+      inset: $('cell-inset').value,
+    })
+    const text = figureSource('table', table, format.read())
     const empty = text.indexOf('[]') + 1
     dialog.close()
     edit(
@@ -104,6 +140,16 @@ function setupImages(ui, project, edit) {
   const file = $('image-file')
   const preview = $('image-preview')
   const submit = $('image-submit')
+  const format = setupFormat('image', ({ width, position }) => {
+    preview.style.width = width + '%'
+    preview.style.marginInline =
+      position === 'center'
+        ? 'auto'
+        : position === 'right'
+          ? 'auto 0'
+          : '0 auto'
+    preview.classList.toggle('framed', $('image-frame').checked)
+  })
   let path,
     url,
     serial = 0
@@ -112,7 +158,7 @@ function setupImages(ui, project, edit) {
     if (url) URL.revokeObjectURL(url)
     url = null
     path = null
-    preview.hidden = true
+    $('image-stage').hidden = preview.hidden = true
     submit.disabled = true
     $('image-error').textContent = ''
     $('image-path').textContent = t('PNG, JPG o SVG')
@@ -127,7 +173,7 @@ function setupImages(ui, project, edit) {
       preview.src = url
       await preview.decode()
       if (id !== serial) return
-      preview.hidden = false
+      $('image-stage').hidden = preview.hidden = false
       path = pathname
       $('image-path').textContent = path
       submit.disabled = false
@@ -140,6 +186,7 @@ function setupImages(ui, project, edit) {
   ui.insertImage = (existing) => {
     form.reset()
     clear()
+    format.refresh()
     file.disabled = !!existing
     $('upload-label').hidden = !!existing
     dialog.showModal()
@@ -165,7 +212,7 @@ function setupImages(ui, project, edit) {
     event.preventDefault()
     if (!path || submit.disabled) return
     const target = path
-    const width = $('image-width').valueAsNumber
+    const options = format.read()
     submit.disabled = true
     form.inert = true
     dialog.oncancel = (e) => e.preventDefault()
@@ -177,12 +224,26 @@ function setupImages(ui, project, edit) {
         )
         ui.tree()
       }
-      const text =
-        '\n\n#image(' +
+      const alt = $('image-alt').value.trim()
+      const frame = $('image-frame').checked
+      const width =
+        options.number || options.caption || frame ? 100 : options.width
+      const image =
+        'image(' +
         JSON.stringify('/' + target) +
         ', width: ' +
         width +
-        '%)\n\n'
+        '%' +
+        (alt ? ', alt: ' + JSON.stringify(alt) : '') +
+        ')'
+      const source = frame
+        ? '#box(width: ' +
+          (options.number || options.caption ? 100 : options.width) +
+          '%, stroke: 0.5pt, inset: 4pt, ' +
+          image +
+          ')'
+        : '#' + image
+      const text = figureSource('image', source, options)
       dialog.close()
       edit(ui.editor.getSelection().collapseToEnd(), text)
     } catch (error) {
@@ -199,6 +260,7 @@ function setupImages(ui, project, edit) {
 export function setupInsert(ui, project, edit) {
   $('inline-code').onclick = () => raw(ui.editor, edit, false)
   $('code-block').onclick = () => raw(ui.editor, edit, true)
+  setupOutlines(ui.editor, edit)
   setupTable(ui.editor, edit)
   setupImages(ui, project, edit)
 }
