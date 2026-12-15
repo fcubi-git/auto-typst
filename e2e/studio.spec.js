@@ -976,3 +976,120 @@ test('Gemini · catálogo paginado con clave temporal, filtros y conservación d
   await expect(page.locator('#refresh-models')).toBeHidden()
   await expect(page.locator('#key')).toHaveAttribute('required', '')
 })
+
+test('IA · claves independientes, recarga, prueba de Gemini y olvido selectivo', async ({
+  page,
+}) => {
+  const gem = 'gemini-ficticia',
+    deep = 'deepseek-ficticia'
+  await page.evaluate(
+    (key) =>
+      localStorage.setItem(
+        'auto-typst.session.ai',
+        JSON.stringify({ provider: 'gemini', model: 'gemini-4-hydrogen', key }),
+      ),
+    gem,
+  )
+  await page.reload()
+  await expect(page.locator('output')).toContainText('ms')
+  await page.click('#byok')
+  await expect(page.locator('#ai-remember')).toBeChecked()
+  await page.selectOption('#provider', 'deepseek')
+  await expect(page.locator('#ai-remember')).not.toBeChecked()
+  await page.fill('#key', deep)
+  await page.click('#settings-form .primary')
+  await page.click('#byok')
+  await page.selectOption('#provider', 'gemini')
+  await expect(page.locator('#key-state')).toContainText('guardada')
+  await page.selectOption('#provider', 'deepseek')
+  await expect(page.locator('#key-state')).toContainText('recargar')
+  expect(await page.evaluate(() => JSON.stringify(localStorage))).not.toContain(
+    deep,
+  )
+  await page.check('#ai-remember')
+  await page.click('#settings-form .primary')
+  page.once('dialog', (d) => d.accept())
+  await page.reload()
+  await expect(page.locator('#byok')).toContainText('deepseek')
+  await page.click('#byok')
+  await page.selectOption('#provider', 'gemini')
+  await expect(page.locator('#key')).toHaveValue('')
+  await expect(page.locator('#ai-remember')).toBeChecked()
+  let quota = true
+  await page.route(
+    'https://generativelanguage.googleapis.com/**',
+    async (route) => {
+      const req = route.request()
+      expect(req.headers()['x-goog-api-key']).toBe(gem)
+      expect(req.postData()).not.toContain('Circuitos')
+      expect(req.headers().referer).toBe('http://127.0.0.1:4197/')
+      if (quota)
+        return route.fulfill({ status: 429, json: { error: { message: gem } } })
+      await route.fulfill({
+        json: {
+          candidates: [{ content: { parts: [{ text: '{"answer":"OK"}' }] } }],
+        },
+      })
+    },
+  )
+  await page.click('#test-gemini')
+  await expect(page.locator('#model-status')).toContainText('cuota')
+  await expect(page.locator('#model-status')).not.toContainText(gem)
+  quota = false
+  await page.click('#test-gemini')
+  await expect(page.locator('#model-status')).toContainText('correctamente')
+  await page.click('#forget')
+  const stored = await page.evaluate(() => JSON.stringify(localStorage))
+  expect(stored).not.toContain(gem)
+  expect(stored).toContain(deep)
+  await page.keyboard.press('Escape')
+  await page.click('#session')
+  await page.click('#logout')
+  expect(await page.evaluate(() => JSON.stringify(localStorage))).not.toContain(
+    deep,
+  )
+})
+
+test('IA · espera visible, cancelación y diagnóstico sin mostrar la clave', async ({
+  page,
+}) => {
+  let release
+  const gate = new Promise((resolve) => {
+    release = resolve
+  })
+  let count = 0
+  await page.route(
+    'https://generativelanguage.googleapis.com/**',
+    async (route) => {
+      if (++count === 1) await gate
+      await route
+        .fulfill({
+          status: 400,
+          json: {
+            error: {
+              message: 'private-data',
+              details: [{ reason: 'API_KEY_INVALID' }],
+            },
+          },
+        })
+        .catch(() => {})
+    },
+  )
+  await page.click('[data-panel=chat]')
+  await page.click('#chat .settings')
+  await page.fill('#key', 'secret-mock')
+  await page.click('#settings-form .primary')
+  await page.fill('#prompt', 'Hola')
+  await page.click('#send')
+  await expect.poll(() => count).toBe(1)
+  await expect(page.locator('#ai-progress .spinner')).toBeVisible()
+  await expect(page.locator('#ai-stage')).toContainText('Esperando')
+  await page.click('#ai-stop')
+  release()
+  await expect(page.locator('#ai-progress')).toBeHidden()
+  await expect(page.locator('#prompt')).toHaveValue('Hola')
+  await page.click('#send')
+  await expect(page.locator('#reply')).toContainText('no válida')
+  await expect(page.locator('#reply')).not.toContainText('private-data')
+  await expect(page.locator('#ai-progress')).toBeHidden()
+})

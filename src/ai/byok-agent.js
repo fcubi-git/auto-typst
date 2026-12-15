@@ -1,4 +1,4 @@
-import { geminiBase } from './gemini-models.js'
+import { geminiBase, geminiError } from './gemini-models.js'
 import { libraryHint } from './library.js'
 import { t } from '../i18n.js'
 import { encode } from '../fs/opfs-manager.js'
@@ -71,11 +71,18 @@ export async function request(config, prompt, signal) {
     body: JSON.stringify(body),
     credentials: 'omit',
     redirect: 'error',
-    referrerPolicy: 'no-referrer',
+    referrerPolicy: gemini ? 'origin' : 'no-referrer',
     signal: signal
       ? AbortSignal.any([signal, AbortSignal.timeout(60000)])
       : AbortSignal.timeout(60000),
+  }).catch((error) => {
+    if (signal?.aborted) throw error
+    if (error.name === 'TimeoutError')
+      throw Error(t('Tiempo de espera agotado. Prueba un modelo más rápido.'))
+    if (gemini) throw Error(t('No se pudo conectar con Google.'))
+    throw error
   })
+  if (!response.ok && gemini) throw await geminiError(response)
   if (!response.ok) throw Error(t('Proveedor HTTP ') + response.status)
   const data = await response.json()
   const text = gemini
@@ -86,6 +93,8 @@ export async function request(config, prompt, signal) {
     : config.provider === 'claude'
       ? data.content?.find((part) => part.type === 'text')?.text
       : data.choices?.[0]?.message?.content
+  if (!text && gemini && data.promptFeedback?.blockReason)
+    throw Error(t('Gemini ha bloqueado esta solicitud.'))
   if (!text) throw Error(t('Respuesta vacía del proveedor'))
   try {
     return JSON.parse(text.trim().replace(/^```(?:json)?\s*|\s*```$/g, ''))

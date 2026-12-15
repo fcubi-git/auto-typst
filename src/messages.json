@@ -705,5 +705,74 @@
   "Consulta el catálogo de Google con tu clave. No se envía el documento.": [
     "Check Google’s catalog with your key. Your document stays local.",
     "Consulta el catàleg de Google amb la clau. No s’envia el document."
+  ],
+  "Detener": ["Stop", "Detín"],
+  "Esperando respuesta…": ["Waiting for a response…", "Esperant resposta…"],
+  "Solicitud detenida.": ["Request stopped.", "Sol·licitud aturada."],
+  "Probar modelo": ["Test model", "Prova el model"],
+  "La prueba envía un saludo sin el documento y puede consumir cuota.": [
+    "The test sends a greeting without your document and may use quota.",
+    "La prova envia una salutació sense el document i pot consumir quota."
+  ],
+  "El modelo ha respondido correctamente.": [
+    "The model responded successfully.",
+    "El model ha respost correctament."
+  ],
+  "Usar la clave actual": ["Use current key", "Usa la clau actual"],
+  "Clave guardada en este navegador": [
+    "Key saved in this browser",
+    "Clau guardada en este navegador"
+  ],
+  "Clave disponible hasta recargar": [
+    "Key available until reload",
+    "Clau disponible fins a recarregar"
+  ],
+  "Guarda la clave de este proveedor sin cifrar. Sin marcar, solo se conserva hasta recargar o cerrar.": [
+    "Save this provider’s key unencrypted. If unchecked, the key is kept until you reload or close.",
+    "Guarda la clau d’este proveïdor sense xifrar. Sense marcar, només es conserva fins a recarregar o tancar."
+  ],
+  "¿Qué quieres hacer con todas las claves de IA y el token de GitHub?": [
+    "What would you like to do with all AI keys and the GitHub token?",
+    "Què vols fer amb totes les claus d’IA i el token de GitHub?"
+  ],
+  "Google ha bloqueado una clave expuesta. Revócala y crea otra en AI Studio.": [
+    "Google blocked an exposed key. Revoke it and create another in AI Studio.",
+    "Google ha bloquejat una clau exposada. Revoca-la i crea’n una altra en AI Studio."
+  ],
+  "Google bloquea este sitio. Revisa los sitios web permitidos para la clave.": [
+    "Google blocked this site. Check the key’s allowed websites.",
+    "Google bloqueja este lloc. Revisa els llocs web permesos per a la clau."
+  ],
+  "Clave de Gemini no válida o caducada. Revisa la clave en AI Studio.": [
+    "Invalid or expired Gemini key. Check your key in AI Studio.",
+    "Clau de Gemini no vàlida o caducada. Revisa la clau en AI Studio."
+  ],
+  "Gemini ha alcanzado un límite. Revisa la cuota del modelo y del proyecto en AI Studio.": [
+    "Gemini limit reached. Check the model and project quotas in AI Studio.",
+    "Gemini ha arribat a un límit. Revisa la quota del model i del projecte en AI Studio."
+  ],
+  "Modelo no disponible. Actualiza los modelos y elige otro.": [
+    "Model unavailable. Refresh the list and choose another model.",
+    "Model no disponible. Actualitza els models i tria’n un altre."
+  ],
+  "Gemini no está disponible en esta región.": [
+    "Gemini is unavailable in this region.",
+    "Gemini no està disponible en esta regió."
+  ],
+  "Google rechazó la petición. Revisa la clave y la compatibilidad del modelo.": [
+    "Google rejected the request. Check the key and model compatibility.",
+    "Google ha rebutjat la petició. Revisa la clau i la compatibilitat del model."
+  ],
+  "Gemini no está disponible temporalmente.": [
+    "Gemini is temporarily unavailable.",
+    "Gemini no està disponible temporalment."
+  ],
+  "Tiempo de espera agotado. Prueba un modelo más rápido.": [
+    "Request timed out. Try a faster model.",
+    "S’ha esgotat el temps. Prova un model més ràpid."
+  ],
+  "Gemini ha bloqueado esta solicitud.": [
+    "Gemini blocked this request.",
+    "Gemini ha bloquejat esta sol·licitud."
   ]
 }

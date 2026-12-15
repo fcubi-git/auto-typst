@@ -1,7 +1,7 @@
 import { listGeminiModels } from './gemini-models.js'
 import { showSvg } from '../editor/svg-image.js'
 import { setupIdeas } from './ideas.js'
-import { credential, setCredential, onLogout } from '../session.js'
+import { credential, setCredential, onLogout, remembered } from '../session.js'
 import { t, locale } from '../i18n.js'
 import { providers, endpoint, request, propose } from './byok-agent.js'
 import { selectionBridge } from '../editor/selection-bridge.js'
@@ -64,6 +64,8 @@ export function chat(ui, project, compile, revision) {
     pending,
     busy = false
   function update() {
+    $('ai-progress').hidden = !busy
+    $('send').hidden = busy
     $('byok').textContent = config
       ? t('IA · ') + config.model
       : t('IA desactivada')
@@ -91,15 +93,30 @@ export function chat(ui, project, compile, revision) {
   const select = $('models')
   const refresh = $('refresh-models')
   const modelStatus = $('model-status')
-  const activeGemini = () =>
-    config?.provider === 'gemini' && $('provider').value === 'gemini'
-      ? config
-      : null
-  const geminiKey = () => $('key').value.trim() || activeGemini()?.key
+  const testGemini = $('test-gemini')
+  const profile = () => credential('ai.' + $('provider').value)
+  function reusable() {
+    const saved = profile()
+    if (saved?.provider === 'generic' && saved.url !== $('url').value.trim())
+      return null
+    return saved
+  }
+  const inputKey = () => $('key').value.trim() || reusable()?.key
+  function keyState() {
+    const saved = reusable()
+    const permanent = remembered('ai.' + $('provider').value)
+    $('key').required = !saved
+    $('key').placeholder = saved ? t('Usar la clave actual') : ''
+    $('key-state').hidden = !saved || !!$('key').value
+    $('key-state').textContent = permanent
+      ? t('Clave guardada en este navegador')
+      : t('Clave disponible hasta recargar')
+  }
+  $('url').oninput = keyState
   function stopLookup() {
     lookup?.abort()
     lookup = null
-    refresh.disabled = false
+    testGemini.disabled = refresh.disabled = false
     modelStatus.textContent = ''
     modelStatus.classList.remove('error')
   }
@@ -121,16 +138,17 @@ export function chat(ui, project, compile, revision) {
     $('custom-model').hidden = $('model').disabled = !!select.value
   }
   $('key').oninput = () => {
+    keyState()
     stopLookup()
     if (draftCatalog) {
       draftCatalog = null
       populate(providers.gemini.models, select.value || $('model').value.trim())
     }
   }
-  refresh.onclick = async () => {
+  refresh.onclick = testGemini.onclick = async (event) => {
     stopLookup()
     if ($('provider').value !== 'gemini') return
-    const key = geminiKey()
+    const key = inputKey()
     if (!key) {
       modelStatus.textContent = t('Introduce la clave')
       $('key').focus()
@@ -138,9 +156,21 @@ export function chat(ui, project, compile, revision) {
     }
     lookup = new AbortController()
     const { signal } = lookup
-    refresh.disabled = true
+    testGemini.disabled = refresh.disabled = true
     modelStatus.textContent = t('Consultando a Google…')
     try {
+      if (event.currentTarget === testGemini) {
+        const model = select.value || $('model').value.trim()
+        if (!model) throw Error(t('Indica el modelo'))
+        await request(
+          { provider: 'gemini', model, key },
+          'Hola. Responde con {"answer":"OK"}.',
+          signal,
+        )
+        if (!signal.aborted)
+          modelStatus.textContent = t('El modelo ha respondido correctamente.')
+        return
+      }
       const models = await listGeminiModels(key, signal)
       if (signal.aborted || !$('settings').open) return
       const current = select.value || $('model').value.trim()
@@ -161,20 +191,16 @@ export function chat(ui, project, compile, revision) {
       modelStatus.classList.add('error')
       modelStatus.textContent = error.message
     } finally {
-      if (!signal.aborted) refresh.disabled = false
+      if (!signal.aborted) testGemini.disabled = refresh.disabled = false
     }
   }
   function choose(provider) {
     stopLookup()
-    const saved = config?.provider === provider ? config : null
+    const saved = profile()
     const generic = provider === 'generic'
     $('key').value = ''
-    $('key').required = !activeGemini()
-    $('key').placeholder = activeGemini()
-      ? t('Usar la clave actual de Gemini')
-      : ''
-    $('ai-remember').checked =
-      !!activeGemini() && !!localStorage.getItem('auto-typst.session.ai')
+    $('ai-remember').checked = remembered('ai.' + provider)
+    $('forget').disabled = !saved
     $('gemini-catalog').hidden = provider !== 'gemini'
     if (provider === 'gemini')
       modelStatus.textContent = t(
@@ -184,7 +210,8 @@ export function chat(ui, project, compile, revision) {
     $('address').hidden = $('url').disabled = !generic
     $('url').value = generic ? (saved?.url ?? '') : ''
     select.parentElement.hidden = generic
-    draftCatalog = activeGemini() ? catalog : null
+    keyState()
+    draftCatalog = provider === 'gemini' ? catalog : null
     populate(draftCatalog ?? providers[provider].models, saved?.model)
   }
   $('provider').onchange = () => choose($('provider').value)
@@ -194,7 +221,6 @@ export function chat(ui, project, compile, revision) {
       $('settings-form').reset()
       $('provider').value = config?.provider ?? 'gemini'
       choose($('provider').value)
-      $('forget').disabled = !config
       $('settings').showModal()
     }
   }
@@ -207,12 +233,12 @@ export function chat(ui, project, compile, revision) {
     try {
       const next = Object.fromEntries(new FormData(event.target))
       next.model = $('models').value || next.model.trim()
-      next.key = next.provider === 'gemini' ? geminiKey() : next.key.trim()
+      next.key = inputKey()
       if (!next.key) throw Error(t('Introduce la clave'))
       endpoint(next)
       setCredential('ai', next, $('ai-remember').checked)
       turns.clear()
-      catalog = next.provider === 'gemini' ? draftCatalog : null
+      if (next.provider === 'gemini') catalog = draftCatalog
       config = next
       $('settings').close()
       update()
@@ -236,8 +262,15 @@ export function chat(ui, project, compile, revision) {
   }
   onLogout('ai', reset)
   $('forget').onclick = () => {
-    setCredential('ai', null, false)
-    reset()
+    const provider = $('provider').value
+    setCredential('ai.' + provider, null, false)
+    if (provider === 'gemini') catalog = null
+    if (provider === config?.provider) reset()
+    else choose(provider)
+  }
+  $('ai-stop').onclick = () => {
+    controller?.abort()
+    status.textContent = t('Solicitud detenida.')
   }
   $('ask').onsubmit = async (event) => {
     event.preventDefault()
@@ -251,7 +284,8 @@ export function chat(ui, project, compile, revision) {
     update()
     log(selection.label + ' · ' + instruction, 'question')
     const history = turns.get(selection.path) ?? []
-    status.textContent = t('Pensando…')
+    status.textContent = ''
+    $('ai-stage').textContent = t('Pensando…')
     try {
       const { answer, updated, replacement, svg } = await propose({
         history,
@@ -260,11 +294,11 @@ export function chat(ui, project, compile, revision) {
         selection,
         instruction,
         compile: (...args) => {
-          status.textContent = t('Compilando…')
+          $('ai-stage').textContent = t('Compilando…')
           return compile(...args)
         },
         ask: (prompt) => {
-          status.textContent = t('Pensando…')
+          $('ai-stage').textContent = t('Esperando respuesta…')
           return request(config, prompt, signal)
         },
         current: () => !signal.aborted && revision() === version,
@@ -343,13 +377,6 @@ export function chat(ui, project, compile, revision) {
   function restore() {
     try {
       config = credential('ai')
-      // Older versions used openai for any compatible host.
-      if (
-        config?.provider === 'openai' &&
-        config.url &&
-        config.url !== providers.openai.url
-      )
-        config.provider = 'generic'
       if (config) endpoint(config)
     } catch (e) {
       config = null

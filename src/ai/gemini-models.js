@@ -20,16 +20,12 @@ export async function listGeminiModels(key, signal) {
       cache: 'no-store',
       credentials: 'omit',
       redirect: 'error',
-      referrerPolicy: 'no-referrer',
+      referrerPolicy: 'origin',
       signal: timeout,
     }).catch(() => {
       throw Error(t('No se pudo conectar con Google.'))
     })
-    if ([400, 401, 403].includes(response.status))
-      throw Error(t('Comprueba la clave de Gemini y sus permisos.'))
-    if (response.status === 429)
-      throw Error(t('Google ha limitado las consultas. Inténtalo más tarde.'))
-    if (!response.ok) throw Error(t('Proveedor HTTP ') + response.status)
+    if (!response.ok) throw await geminiError(response)
     const data = await response.json().catch(() => null)
     if (!Array.isArray(data?.models))
       throw Error(t('No se pudo completar la lista de modelos.'))
@@ -51,4 +47,45 @@ export async function listGeminiModels(key, signal) {
   if (!ids.size)
     throw Error(t('Google no devolvió modelos Gemini compatibles.'))
   return [...ids].sort((a, b) => b.localeCompare(a, 'en', { numeric: true }))
+}
+
+// Never echo upstream error details, which may contain credentials or input.
+export async function geminiError(response) {
+  const { status } = response
+  const data = await response.json().catch(() => null)
+  const error = data?.error
+  const reason = error?.details?.find?.((item) => item.reason)?.reason
+  const msg = error?.message ?? ''
+  let label
+  if (/leaked|reported as compromised/i.test(msg))
+    label =
+      'Google ha bloqueado una clave expuesta. Revócala y crea otra en AI Studio.'
+  else if (
+    reason === 'API_KEY_HTTP_REFERRER_BLOCKED' ||
+    /refer(r)?er/i.test(msg)
+  )
+    label =
+      'Google bloquea este sitio. Revisa los sitios web permitidos para la clave.'
+  else if (
+    reason === 'API_KEY_INVALID' ||
+    status === 401 ||
+    /api key (not valid|expired)/i.test(msg)
+  )
+    label =
+      'Clave de Gemini no válida o caducada. Revisa la clave en AI Studio.'
+  else if (status === 429 || error?.status === 'RESOURCE_EXHAUSTED')
+    label =
+      'Gemini ha alcanzado un límite. Revisa la cuota del modelo y del proyecto en AI Studio.'
+  else if (status === 404)
+    label = 'Modelo no disponible. Actualiza los modelos y elige otro.'
+  else if (/location|region/i.test(msg))
+    label = 'Gemini no está disponible en esta región.'
+  else if (status === 403)
+    label = 'Comprueba la clave de Gemini y sus permisos.'
+  else if (status === 400)
+    label =
+      'Google rechazó la petición. Revisa la clave y la compatibilidad del modelo.'
+  else if (status >= 500) label = 'Gemini no está disponible temporalmente.'
+  else label = 'No se pudo conectar con Google.'
+  return Error('Gemini · HTTP ' + status + ' · ' + t(label))
 }

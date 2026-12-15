@@ -4,17 +4,38 @@ const $ = (id) => document.getElementById(id)
 const prefix = 'auto-typst.session.'
 const legacy = 'auto-typst.byok'
 const logoutKey = prefix + 'logout'
-const kinds = ['ai', 'github']
+const profiles = ['gemini', 'deepseek', 'claude', 'openai', 'generic'].map(
+  (id) => 'ai.' + id,
+)
+const kinds = ['github', ...profiles]
+const selectedKey = prefix + 'selected'
+let selected
 const active = new Map()
 const resets = new Map()
 let generation = localStorage.getItem(logoutKey)
 let acknowledged = false
 
 export function credential(kind) {
-  return active.get(kind)
+  return active.get(kind === 'ai' ? selected : kind)
 }
 
+export function remembered(kind) {
+  const saved = localStorage.getItem(prefix + kind)
+  return !!saved && saved === JSON.stringify(active.get(kind))
+}
 export function setCredential(kind, value, remember) {
+  if (kind === 'ai') {
+    if (
+      value.provider === 'openai' &&
+      value.url &&
+      value.url !== 'https://api.openai.com/v1/chat/completions'
+    )
+      value.provider = 'generic'
+    kind = 'ai.' + value.provider
+    if (!profiles.includes(kind)) throw Error(t('Proveedor desconocido'))
+    if (remember) localStorage.setItem(selectedKey, kind)
+    selected = kind
+  }
   if (remember) localStorage.setItem(prefix + kind, JSON.stringify(value))
   else localStorage.removeItem(prefix + kind)
   if (value) active.set(kind, value)
@@ -33,6 +54,7 @@ export function warnOnExit() {
 
 function clearSession() {
   active.clear()
+  selected = null
   acknowledged = false
   for (const reset of resets.values()) reset()
   $('session').classList.remove('connected')
@@ -59,11 +81,29 @@ export function setupSession() {
     const key = prefix + kind
     try {
       const data = JSON.parse(localStorage.getItem(key))
-      if (data?.key) active.set(kind, data)
+      if (data?.key && (kind === 'github' || kind === 'ai.' + data.provider))
+        active.set(kind, data)
     } catch {
       localStorage.removeItem(key)
     }
   }
+  // The old single-profile slot was written only with explicit persistence.
+  const old = localStorage.getItem(prefix + 'ai')
+  if (old) {
+    try {
+      const data = JSON.parse(old)
+      if (data?.key && !active.has('ai.' + data.provider))
+        setCredential('ai', data, true)
+      localStorage.removeItem(prefix + 'ai')
+    } catch {
+      /* Keep the original if migration failed. */
+    }
+  }
+  const last = localStorage.getItem(selectedKey)
+  selected =
+    profiles.includes(last) && active.has(last)
+      ? last
+      : profiles.find((id) => active.has(id))
   $('session').classList.toggle('connected', active.size > 0)
   $('session').onclick = () => {
     $('keep').disabled = !active.size
@@ -73,6 +113,8 @@ export function setupSession() {
   $('keep').onclick = () => {
     try {
       for (const [kind, value] of active) setCredential(kind, value, true)
+      if (selected && active.has(selected))
+        localStorage.setItem(selectedKey, selected)
       acknowledged = true
       $('session-dialog').close()
     } catch {
@@ -81,6 +123,8 @@ export function setupSession() {
   }
   $('logout').onclick = () => {
     for (const kind of kinds) localStorage.removeItem(prefix + kind)
+    localStorage.removeItem(prefix + 'ai')
+    localStorage.removeItem(selectedKey)
     localStorage.removeItem(legacy)
     generation = crypto.randomUUID()
     localStorage.setItem(logoutKey, generation)

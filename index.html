@@ -274,6 +274,11 @@
           </div>
         </div>
         <form id="ask">
+          <div id="ai-progress" hidden>
+            <span class="spinner" aria-hidden="true"></span
+            ><strong role="status" id="ai-stage"></strong
+            ><button type="button" id="ai-stop">Detener</button>
+          </div>
           <select id="ai-mode" aria-label="Destino de la propuesta"></select>
           <div id="selection-badge" hidden></div>
           <small id="scope"></small>
@@ -899,10 +904,16 @@
                 required
                 autocomplete="off"
             /></label>
+            <small id="key-state" hidden></small>
             <div id="gemini-catalog" hidden>
               <button type="button" id="refresh-models">
                 Actualizar modelos
               </button>
+              <button type="button" id="test-gemini">Probar modelo</button>
+              <small
+                >La prueba envía un saludo sin el documento y puede consumir
+                cuota.</small
+              >
               <small id="model-status" role="status"></small>
             </div>
             <label>Modelo<select id="models"></select></label>
@@ -918,8 +929,8 @@
               dispositivo</label
             >
             <small
-              >Si lo marcas, se guardará sin cifrar. Si lo dejas vacío, se
-              olvidará al recargar o cerrar.</small
+              >Guarda la clave de este proveedor sin cifrar. Sin marcar, solo se
+              conserva hasta recargar o cerrar.</small
             >
             <button class="primary">Guardar</button
             ><button type="button" id="forget">Borrar clave</button>
@@ -928,7 +939,7 @@
         <p id="config-error" class="error" role="alert"></p>
       </details>
       <div id="credits">
-        <span><span>Versión</span> 15</span
+        <span><span>Versión</span> 16</span
         ><span><span>Autor</span> · F. Cubí</span>
       </div>
     </dialog>
@@ -936,7 +947,7 @@
       <h2>
         Cerrar sesión<button data-close data-icon="X" title="Cerrar"></button>
       </h2>
-      <p>¿Qué quieres hacer con la clave de IA y el token de GitHub?</p>
+      <p>¿Qué quieres hacer con todas las claves de IA y el token de GitHub?</p>
       <p>
         Al cerrar sesión se borrarán las credenciales y el chat de Auto Typst en
         todas las pestañas de este navegador. Tus documentos se conservarán.
