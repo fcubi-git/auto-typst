@@ -88,6 +88,16 @@ La IA es opcional. Pulsa **Intro** para enviar y **Mayús + Intro** para escribi
 
 Elige **Editar proyecto completo** en el chat para trabajar con varios archivos. Cada envío en ese modo comparte con el proveedor todos los archivos `.typ` existentes, incluidos los que no estén abiertos, y hasta ocho intercambios del modo de proyecto. Evita enviar documentos con datos sensibles. La IA puede editar archivos de texto existentes o preparar una propuesta de creación de archivos. Las imágenes y demás recursos binarios se usan localmente en la compilación. Revisa las diferencias por archivo y acepta o rechaza el conjunto. Puedes deshacer los cambios en cada archivo por separado.
 
+### Adjuntar al chat
+
+Al conectar un modelo, Auto Typst comprueba en segundo plano si lee un PDF generado localmente con seis cifras aleatorias. No incluye datos del proyecto. Esta llamada puede consumir cuota. La aplicación recuerda el éxito junto con la configuración de IA. El clip permanece deshabilitado si falta la clave, durante la prueba o si la lectura falla. Para reintentar tras un fallo de conexión vuelve a guardar la configuración. La integración actual de DeepSeek solo admite texto y deja el clip deshabilitado.
+
+1. Pulsa **Adjuntar** y elige un archivo. El selector admite cualquier extensión. Elige entre enviar el original cuando el proveedor lo permite o extraer texto en el navegador. Un PDF leído correctamente no garantiza que el modelo acepte otros formatos.
+2. Escribe «Convierte este archivo a Typst». Por defecto se propone un nuevo `.typ` junto al archivo activo. Si prefieres un fragmento, elige **Insertar en el cursor** antes de enviar. Puedes preguntar por el contenido sin pedir cambios.
+3. Revisa las diferencias y acepta o rechaza. Si el proveedor rechaza el original, cambia a extracción de texto y vuelve a enviar. El adjunto permanece en el chat hasta quitarlo, terminar la propuesta o cambiar la configuración. No se guarda con el proyecto.
+
+Se envían la petición y el adjunto o su texto al proveedor. Se excluyen el historial y los archivos del proyecto. El límite local es de 20 MB y 200 000 caracteres extraídos. La extracción admite texto UTF-8, incluidos Markdown, LaTeX y código, PDF con texto, DOCX, ODT, XLS y XLSX. Puede perder imágenes, fórmulas o diseño. No incluye OCR. Comprueba los datos antes de compartir el resultado.
+
 ### Crear archivos desde el chat
 
 - Con la IA configurada, prueba «crea tres capítulos vacíos en tres archivos de nombres consecutivos y extensión .typ». Auto Typst reconoce esta petición en español y prepara los archivos localmente, sin consultar al proveedor. Los nombres empiezan en `capitulo1.typ` o continúan la numeración existente. Los capítulos se crean vacíos en la carpeta del archivo activo. Usa el botón de inclusión del árbol cuando quieras incorporarlos a `main.typ`.

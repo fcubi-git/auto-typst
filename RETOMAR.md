@@ -1,13 +1,13 @@
 # Cómo retomar Auto Typst
 
-Actualizado el 16 de diciembre de 2026. La [app pública](https://auto-typst.perkycaramel32.chatgpt.site/) corresponde al código de aplicación del commit `e155953`. La entrega se divide entre la rama `codex/vite-typst-smoke` (fases 0 y 1) y `codex/studio` (fases 2 a 4). Comprueba el estado de los PR antes de partir de `main`. El segundo cambio se construyó sobre el primero.
+Actualizado el 16 de diciembre de 2026. La [app pública](https://auto-typst.perkycaramel32.chatgpt.site/) corresponde al código de aplicación del commit `d63ceac`. La entrega se divide entre la rama `codex/vite-typst-smoke` (fases 0 y 1) y `codex/studio` (fases 2 a 4). Comprueba el estado de los PR antes de partir de `main`. El segundo cambio se construyó sobre el primero.
 
 ## Primeros diez minutos
 
 1. Lee [AGENTS.md](AGENTS.md). Conserva Vite, Vanilla JS ESM y el procesamiento local. Evita introducir un backend, Git dentro de la aplicación o proxies CORS.
 2. Usa Node 24, ejecuta `npm ci` y luego `npm run dev`. Abre la dirección que imprime Vite. OPFS requiere HTTPS o localhost.
-3. Ejecuta `npm test` y `npm run build`. En esta entrega pasaron 23 pruebas de Node. Vite avisa del tamaño del módulo de Monaco, que se carga por separado. El aviso no impide generar `dist/`.
-4. Instala Chromium con `npx playwright install chromium` y ejecuta `npm run test:e2e` después del build. Si ya hay Chromium del sistema, usa `CHROMIUM_PATH=/usr/bin/chromium npm run test:e2e`. En la versión 21 pasaron las 10 pruebas seleccionadas de Chromium sobre ortografía, editor, persistencia, PDF, IA y versión. La versión 20 pasó 26 pruebas de Chromium de interfaz, proyectos, IA y plantillas. La versión 14 pasó las 31 pruebas que tenía entonces. Los proveedores de IA y GitHub se simulan en estas pruebas.
+3. Ejecuta `npm test` y `npm run build`. En esta entrega pasaron 24 pruebas de Node. Vite avisa del tamaño del módulo de Monaco, que se carga por separado. El aviso no impide generar `dist/`.
+4. Instala Chromium con `npx playwright install chromium` y ejecuta `npm run test:e2e` después del build. Si ya hay Chromium del sistema, usa `CHROMIUM_PATH=/usr/bin/chromium npm run test:e2e`. En la versión 22 pasaron 16 pruebas seleccionadas de Chromium sobre IA, adjuntos y versión. En la versión 21 pasaron las 10 pruebas seleccionadas de Chromium sobre ortografía, editor, persistencia, PDF, IA y versión. La versión 20 pasó 26 pruebas de Chromium de interfaz, proyectos, IA y plantillas. La versión 14 pasó las 31 pruebas que tenía entonces. Los proveedores de IA y GitHub se simulan en estas pruebas.
 5. Para revisar el build manualmente usa `npm run preview`. No lo abras desde file://. Si Playwright espera al servidor sin arrancar, comprueba el puerto 4197 y el host. Vite llegó a escuchar en ::1 mientras la prueba consultaba 127.0.0.1. La configuración actual fija IPv4.
 
 ## Dónde intervenir
@@ -75,6 +75,14 @@ Actualizado el 16 de diciembre de 2026. La [app pública](https://auto-typst.per
 La aplicación pública es un despliegue estático de Sites, proyecto `appgprj_6b1ef5ed3df8819189ffc1d83ea1e31f`. GitHub contiene el código de desarrollo. Un push al repositorio de GitHub no actualiza la web automáticamente.
 
 Tras verificar los tests, publica la carpeta dist completa en el mismo sitio con su manifiesto de alojamiento y conserva el dominio para que los usuarios mantengan acceso a OPFS. No incluyas node_modules, claves ni datos de navegador. Comprueba el estado final del despliegue, el acceso público y la URL. Anota arriba el commit publicado. En el entorno de esta entrega faltaban los scripts auxiliares de Sites y se usó el repositorio de publicación con un archivo tar del build.
+
+## Versión 22 · Caracol supersónico 🐌🚀
+
+- Las instrucciones estables están en `src/ai/typst-instructions.js`. Cada turno de edición las envía como instrucciones de sistema. El esquema por acción, el alcance y las correcciones siguen en `byok-agent.js`. Los ejemplos específicos de paquetes se eligen en `library.js`. Las pruebas de modelo y PDF usan peticiones independientes.
+- `foreignMarkup` comprueba fragmentos generados antes de compilar. Es una heurística. Puede confundir ejemplos literales con marcado y no cubre toda la gramática. Comparte con la compilación el máximo de tres reintentos. Al cambiar las instrucciones ejecuta `npm test` para compilar sus ejemplos.
+- `checkAttachments` en `chat.js` envía un PDF sintético y compara el número devuelto. Guarda el éxito en el perfil de la clave y modelo. Cancelar al cambiar de configuración evita aplicar resultados obsoletos. Un fallo de cuota, red o CORS también deja el clip desactivado. El botón no indica el motivo. El chat de texto sigue disponible.
+- `attachment.js` prepara el envío directo o la extracción local. PDF.js y SheetJS se importan bajo demanda. Revisar la licencia de ambos al actualizar. La entrada de texto puede ser cualquier archivo UTF-8. Los documentos escaneados requieren un proveedor que interprete el original. Los archivos comprimidos grandes pueden consumir memoria al extraerse.
+- Las pruebas de Chromium usan respuestas simuladas. El doble de proveedor lee el PDF de prueba y devuelve sus cifras. Verifica los dos destinos, los nombres duplicados, el rechazo sin reenvío automático y el fallo de la prueba con `npm run test:e2e -- -g adjuntos` después del build.
 
 ## Versión 21 · Elefante diminuto 🐘🔬
 
