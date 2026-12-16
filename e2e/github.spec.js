@@ -96,7 +96,8 @@ async function start(page) {
   await expect(page.locator('output')).toContainText('ms')
 }
 async function connect(page, remember = false) {
-  await page.click('#github')
+  await page.click('#menu > summary')
+  await page.click('#github-menu')
   await page.fill('#gh-token', token)
   await page.setChecked('#gh-remember', remember)
   await page.click('#gh-login button')
@@ -168,7 +169,8 @@ test('GitHub · alta, edición incremental, reanudación, colisión y permisos',
   await page.locator('.view-lines').first().click()
   await page.keyboard.press('Control+End')
   await page.keyboard.insertText(' verde')
-  await page.click('#github')
+  await page.click('#menu > summary')
+  await page.click('#github-menu')
   await expect(page.locator('#gh-folder')).toHaveValue('apuntes')
   await page.click('#gh-save')
   await expect(status).toContainText('guardado')
@@ -223,13 +225,13 @@ test('sesión temporal, permanencia opcional y cierre en todas las pestañas', a
   }
   const other = await context.newPage()
   await start(other)
-  await expect(other.locator('#github')).toHaveClass(/connected/)
+  await expect(other.locator('#github-menu')).toHaveClass(/connected/)
   await expect(other.locator('#prompt')).toBeEnabled()
   await page.click('#session')
   await page.click('#logout')
   for (const tab of [page, other]) {
     await expect(tab.locator('#prompt')).toBeDisabled()
-    await expect(tab.locator('#github')).not.toHaveClass(/connected/)
+    await expect(tab.locator('#github-menu')).not.toHaveClass(/connected/)
     await expect(tab.locator('#preview .sheet')).toBeVisible()
   }
   expect(await saved()).not.toContain(key)
@@ -346,7 +348,8 @@ test('Mis proyectos · abrir una carpeta, guardar cambios y crear una copia inde
   await page.keyboard.press('Escape')
   state.head = 'c'.repeat(40)
   state.base = { oid: 'old' }
-  await page.click('#github')
+  await page.click('#menu > summary')
+  await page.click('#github-menu')
   await expect(page.locator('#gh-folder')).toHaveValue('examenes/ohm')
   await page.click('#gh-save')
   await expect(page.locator('#gh-status')).toContainText('guardado')
@@ -361,7 +364,8 @@ test('Mis proyectos · abrir una carpeta, guardar cambios y crear una copia inde
   await expect(page.locator('#current-project')).toHaveText(
     'Examen motores eléctricos',
   )
-  await page.click('#github')
+  await page.click('#menu > summary')
+  await page.click('#github-menu')
   await expect(page.locator('#gh-folder')).toHaveValue(
     'clase/examen-motores-electricos',
   )
@@ -414,7 +418,8 @@ test('GitHub · recordar por defecto, alternar tras conectar y olvidar al descon
 }) => {
   await github(page)
   await start(page)
-  await page.click('#github')
+  await page.click('#menu > summary')
+  await page.click('#github-menu')
   await expect(page.locator('#gh-remember')).toBeChecked()
   await page.fill('#gh-token', token)
   await page.click('#gh-login button')
@@ -429,8 +434,9 @@ test('GitHub · recordar por defecto, alternar tras conectar y olvidar al descon
   await page.check('#gh-remember')
   page.once('dialog', (d) => d.accept())
   await page.reload()
-  await expect(page.locator('#github')).toHaveClass(/connected/)
-  await page.click('#github')
+  await expect(page.locator('#github-menu')).toHaveClass(/connected/)
+  await page.click('#menu > summary')
+  await page.click('#github-menu')
   await expect(page.locator('#gh-user')).toHaveText('@account')
   await expect(page.locator('#gh-remember')).toBeChecked()
   await page.click('#gh-disconnect')
@@ -450,5 +456,28 @@ test('versión visible en la barra inferior y en opciones', async ({ page }) => 
   for (const width of [1280, 768, 390, 320]) {
     await page.setViewportSize({ width, height: 800 })
     await expect(release).toBeInViewport({ ratio: 1 })
+  }
+})
+
+test('Alt y F10 abren Archivo y Esc devuelve el foco al editor', async ({
+  page,
+}) => {
+  await start(page)
+  await expect(page.locator('header > #github')).toHaveCount(0)
+  await expect(page.locator('#release')).toHaveCSS(
+    'background-color',
+    'rgba(0, 0, 0, 0)',
+  )
+  await page.locator('.view-lines').first().click()
+  for (const key of ['Alt', 'F10']) {
+    await page.keyboard.press(key)
+    await expect(page.locator('#menu > summary')).toBeFocused()
+    await expect(page.locator('#github-menu')).toBeVisible()
+    await page.keyboard.press('ArrowRight')
+    await expect(
+      page.locator('#menus > details:nth-child(2) > summary'),
+    ).toBeFocused()
+    await page.keyboard.press('Escape')
+    await expect(page.locator('#editor :focus')).toHaveCount(1)
   }
 })

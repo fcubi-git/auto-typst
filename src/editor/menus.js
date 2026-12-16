@@ -18,12 +18,73 @@ export function menus(ui) {
       ui.editor.trigger('menu', find)
     }
   })
+  let alt = false,
+    previous
+  function leave() {
+    close()
+    if (previous?.isConnected) previous.focus()
+    else ui.editor.focus()
+    previous = null
+  }
+  function toggle() {
+    if (!bar.offsetWidth || document.querySelector('dialog[open]')) return
+    if (bar.contains(document.activeElement)) return leave()
+    previous = document.activeElement
+    close()
+    groups[0].open = true
+    groups[0].firstElementChild.focus()
+  }
+  window.addEventListener('blur', () => {
+    alt = false
+  })
+  window.addEventListener(
+    'pointerdown',
+    () => {
+      alt = false
+    },
+    true,
+  )
+  window.addEventListener(
+    'keydown',
+    (event) => {
+      alt =
+        event.key === 'Alt' &&
+        !event.ctrlKey &&
+        !event.metaKey &&
+        !event.shiftKey
+      if (document.querySelector('dialog[open]') || !bar.offsetWidth) return
+      if (alt) event.preventDefault()
+      if (
+        event.key === 'F10' &&
+        !event.shiftKey &&
+        !event.ctrlKey &&
+        !event.metaKey &&
+        !event.altKey
+      ) {
+        event.preventDefault()
+        event.stopPropagation()
+        if (!event.repeat) toggle()
+      }
+    },
+    true,
+  )
+  window.addEventListener(
+    'keyup',
+    (event) => {
+      if (alt && event.key === 'Alt') {
+        event.preventDefault()
+        toggle()
+      }
+      alt = false
+    },
+    true,
+  )
   document.addEventListener('keydown', (event) => {
     const open = groups.find((group) => group.open)
     if (!open) return
     if (event.key === 'Escape') {
-      close()
-      open.firstElementChild.focus()
+      event.preventDefault()
+      leave()
     }
     if (!bar.contains(event.target) || !event.key.startsWith('Arrow')) return
     event.preventDefault()
@@ -45,6 +106,9 @@ export function menus(ui) {
     }
   })
   bar.addEventListener('focusout', (event) => {
-    if (event.relatedTarget && !bar.contains(event.relatedTarget)) close()
+    if (event.relatedTarget && !bar.contains(event.relatedTarget)) {
+      close()
+      previous = null
+    }
   })
 }

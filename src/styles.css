@@ -978,16 +978,11 @@ dialog button + button {
   font-weight: 600;
   max-width: 95px;
 }
-#github,
 #github-dialog a {
   color: var(--green);
   font-weight: 600;
 }
-#github {
-  border: 1px solid var(--line);
-  font-size: 13px;
-}
-#github.connected,
+#github-menu.connected,
 #session.connected {
   background: #07593c;
   color: white;
@@ -1037,12 +1032,6 @@ dialog button + button {
 #github-dialog small,
 #settings small {
   margin: 6px 0 12px;
-}
-@media (max-width: 1050px) {
-  #github {
-    font-size: 0;
-    gap: 0;
-  }
 }
 .chart-data {
   display: grid;
@@ -1329,7 +1318,7 @@ dialog button + button {
 .dark .brand b,
 .dark button.primary,
 .dark #download,
-.dark #github.connected,
+.dark #github-menu.connected,
 .dark #session.connected {
   background: #087450;
   color: white;
@@ -1736,24 +1725,14 @@ dialog #table-styles input[type='radio'] {
 .dark #model-status.error {
   color: #ffb1a3;
 }
+#menus summary:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: -2px;
+}
 #release {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  color: var(--green);
-  font-weight: 600;
   white-space: nowrap;
   flex-shrink: 0;
-}
-#release b {
-  padding: 1px 6px;
-  border-radius: 5px;
-  background: var(--green);
-  color: white;
   font-variant-numeric: tabular-nums;
-}
-.dark #release b {
-  color: #13251c;
 }
 #credits {
   gap: 10px;
@@ -1909,8 +1888,7 @@ dialog #table-styles input[type='radio'] {
   header {
     gap: 0;
   }
-  #syntax,
-  #github {
+  #syntax {
     padding: 4px;
   }
 }
@@ -1925,7 +1903,6 @@ body.concentrate {
     #menus,
     .ribbon,
     #syntax,
-    #github,
     #tabs,
     #diagnostics,
     #issues

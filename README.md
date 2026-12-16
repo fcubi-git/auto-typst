@@ -6,6 +6,8 @@ Editor de Typst en el navegador con Monaco, compilador WASM local, vista SVG, PD
 
 Usa Node 22.12+ o 24. Ejecuta `npm ci` y `npm run dev`. Para probar la versión estática ejecuta `npm run build` y `npm run preview`.
 
+Pulsa **Alt** o **F10** para abrir Archivo. Usa las flechas para recorrer los menús y **Esc** para volver al editor. Algunos navegadores reservan estos atajos.
+
 - **Archivo** permite crear un proyecto, un archivo o una carpeta con su primer archivo Typst. **Subir archivos** añade recursos a la raíz del proyecto sin sobrescribir los existentes. Para colocar una imagen en el texto usa **Insertar → Imagen**.
 - **Edición** incluye deshacer, rehacer, buscar y reemplazar en el archivo activo.
 - **Insertar** ofrece ecuaciones, tablas, imágenes, gráficos, bloques de código, índices y saltos de página. **Ecuación** convierte la selección en una fórmula Typst o inserta un ejemplo editable.
@@ -109,7 +111,7 @@ DeepSeek recibe solicitudes directas desde el navegador. Si se interrumpe la con
 
 ## Guardar en GitHub
 
-1. Abre **GitHub** en la barra superior o **Archivo → Guardar en GitHub**. Usa un repositorio existente de GitHub.com con al menos un commit. Puedes inicializarlo con un README.
+1. Abre **Archivo → Guardar en GitHub**. Usa un repositorio existente de GitHub.com con al menos un commit. Puedes inicializarlo con un README.
 2. Pulsa **Crear token en GitHub**. Elige el propietario y **Only select repositories** para limitarlo al repositorio de destino. Comprueba el permiso **Contents → Read and write** y la caducidad sugerida de 30 días. Una organización puede exigir aprobación.
 3. Pega el token únicamente en el campo **Token personal** de Auto Typst y pulsa **Comprobar conexión**. Verifica el usuario. La escritura depende también de los permisos y las reglas de la rama.
 4. Selecciona o escribe `propietario/repositorio`, pulsa **Cargar ramas** y comprueba la visibilidad. Elige una rama existente y una carpeta nueva. En un repositorio público cualquier persona podrá ver los archivos.

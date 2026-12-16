@@ -70,7 +70,7 @@ export function setupGithub(project, accept) {
   }
   function account() {
     const user = credential('github')
-    $('github').classList.toggle('connected', !!user)
+    $('github-menu').classList.toggle('connected', !!user)
     field('login').hidden = !!user
     field('account').hidden = field('destination').hidden = !user
     field('user').textContent = user ? '@' + user.login : ''
@@ -325,5 +325,5 @@ export function setupGithub(project, accept) {
     if (credential('github')) run(verified ? prepare : connect)
   }
   $('github-open').onclick = () => show(true)
-  $('github-menu').onclick = $('github').onclick = () => show(false)
+  $('github-menu').onclick = () => show(false)
 }
