@@ -1,6 +1,6 @@
 # Cómo retomar Auto Typst
 
-Actualizado el 16 de diciembre de 2026. La [app pública](https://auto-typst.perkycaramel32.chatgpt.site/) corresponde al código de aplicación del commit `39dba4d`. La entrega se divide entre la rama `codex/vite-typst-smoke` (fases 0 y 1) y `codex/studio` (fases 2 a 4). Comprueba el estado de los PR antes de partir de `main`. El segundo cambio se construyó sobre el primero.
+Actualizado el 16 de diciembre de 2026. La [app pública](https://auto-typst.perkycaramel32.chatgpt.site/) corresponde al código de aplicación del commit `a145326`. La entrega se divide entre la rama `codex/vite-typst-smoke` (fases 0 y 1) y `codex/studio` (fases 2 a 4). Comprueba el estado de los PR antes de partir de `main`. El segundo cambio se construyó sobre el primero.
 
 ## Primeros diez minutos
 
@@ -75,6 +75,13 @@ Actualizado el 16 de diciembre de 2026. La [app pública](https://auto-typst.per
 La aplicación pública es un despliegue estático de Sites, proyecto `appgprj_6b1ef5ed3df8819189ffc1d83ea1e31f`. GitHub contiene el código de desarrollo. Un push al repositorio de GitHub no actualiza la web automáticamente.
 
 Tras verificar los tests, publica la carpeta dist completa en el mismo sitio con su manifiesto de alojamiento y conserva el dominio para que los usuarios mantengan acceso a OPFS. No incluyas node_modules, claves ni datos de navegador. Comprueba el estado final del despliegue, el acceso público y la URL. Anota arriba el commit publicado. En el entorno de esta entrega faltaban los scripts auxiliares de Sites y se usó el repositorio de publicación con un archivo tar del build.
+
+## Versión 26 · Silencio atronador 🤫⚡
+
+- `stage` en Monaco monta modelos provisionales y conserva la pila de deshacer de los originales. `applyDraft` en main muestra el SVG compilado en la vista habitual. Al cancelar, cerrar sesión o aceptar se restauran los modelos. Solo la aceptación escribe en OPFS. Probar también capítulos vacíos, varios archivos, cambio de pestaña y Ctrl+Z.
+- `src/ai/advanced.js` mantiene en memoria la última petición de chat o prueba de modelo. No incluir cabeceras, claves ni respuestas de error sin filtrar. El prompt puede contener información personal y se copia aparte. La comprobación de adjuntos usa su propio estado. El reconocimiento de voz depende del navegador. Las pruebas simulan el micrófono y las respuestas de los proveedores.
+- Gemini usa un alias inicial y el catálogo de Google. Se respeta la selección guardada. Un fallo de cuota, restricción del origen o modelo inexistente requiere revisar el diagnóstico antes de cambiar la clave.
+- `src/spellcheck/diccionario.txt` tiene tres secciones. Se carga como texto en el worker, sin envío remoto. Los términos iniciales se comprobaron con los diccionarios instalados.
 
 ## Versión 25 · Hielo ardiente 🧊🔥
 
