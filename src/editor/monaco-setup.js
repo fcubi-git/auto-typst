@@ -7,11 +7,10 @@ import EditorWorker from 'monaco-editor/editor/editor.worker.js?worker'
 import { decode } from '../fs/opfs-manager.js'
 import { isImage } from './insert.js'
 import { icon } from './icons.js'
-import { words } from '../spellcheck/tokenize.js'
 
 self.MonacoEnvironment = { getWorker: () => new EditorWorker() }
 const $ = (s) => document.querySelector(s)
-export function setup(project, change, report, include) {
+export function setup(project, change, report, include, compile) {
   const dark = $('#dark')
   dark.checked = document.documentElement.classList.contains('dark')
   const theme = () => (dark.checked ? 'studio-dark' : 'studio')
@@ -55,12 +54,7 @@ export function setup(project, change, report, include) {
   let active,
     request = 0,
     timeout
-  let wordCount = 0,
-    countTimer
-  function countWords() {
-    wordCount = words(editor.getValue()).length
-    position()
-  }
+  let wordCount = 0
   function position() {
     const pos = editor.getPosition()
     if (pos)
@@ -147,11 +141,18 @@ export function setup(project, change, report, include) {
     clearTimeout(timeout)
     const id = ++request
     const lang = $('#lang').value
-    if (lang === 'Off') return
-    timeout = setTimeout(
-      () => worker.postMessage({ id, lang, source: editor.getValue() }),
-      300,
-    )
+    timeout = setTimeout(async () => {
+      try {
+        const files = new Map([[active, editor.getValue()]])
+        const tokens = await compile(files, 'words', active)
+        if (id !== request) return
+        wordCount = tokens.length
+        position()
+        if (lang !== 'Off') worker.postMessage({ id, lang, tokens })
+      } catch (error) {
+        if (id === request) report(error)
+      }
+    }, 300)
   }
   $('#lang').value = localStorage.getItem('auto-typst.dictionary') || 'Off'
   $('#lang').onchange = () => {
@@ -202,7 +203,8 @@ export function setup(project, change, report, include) {
     tabs.get(path).scrollIntoView({ block: 'nearest', inline: 'nearest' })
     editor.setModel(models.get(path))
     if (states.has(path)) editor.restoreViewState(states.get(path))
-    countWords()
+    wordCount = 0
+    position()
     spell()
   }
   function tree() {
@@ -256,11 +258,7 @@ export function setup(project, change, report, include) {
         models.set(path, model)
         model.onDidChangeContent(() => {
           change(path, model.getValue())
-          if (path === active) {
-            clearTimeout(countTimer)
-            countTimer = setTimeout(countWords, 180)
-            spell()
-          }
+          if (path === active) spell()
         })
       }
       item.onclick = () => open(path)

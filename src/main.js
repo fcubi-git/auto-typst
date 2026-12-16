@@ -362,7 +362,7 @@ async function start() {
     showExample().catch(report)
   }
   const { setup } = await editorModule
-  ui = setup(project, change, report, include)
+  ui = setup(project, change, report, include, compile)
   const tree = ui.tree
   ui.tree = () => {
     tree()

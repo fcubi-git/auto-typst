@@ -1,3 +1,4 @@
+import { words } from '../spellcheck/tokenize.js'
 import { packageRegistry } from './packages.js'
 import {
   createTypstCompiler,
@@ -30,6 +31,7 @@ export async function createEngine({
   ])
 
   return async function compile(files, mode = 'svg', entry = 'main.typ') {
+    if (mode === 'words') return words(compiler, files.get(entry))
     let output
     do {
       output = await pass(files, mode, entry)

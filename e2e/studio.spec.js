@@ -1149,3 +1149,29 @@ test('menú Archivo crea carpeta y añade documentos al ZIP', async ({
   expect(await zip.file('datos.csv').async('string')).toBe('x,y')
   expect(zip.file('material/lista.typ')).toBeTruthy()
 })
+
+test('ortografía distingue los argumentos de Typst de la prosa anidada', async ({
+  page,
+}) => {
+  await page.locator('.view-lines').first().click()
+  await page.keyboard.press('Control+a')
+  await page.keyboard.insertText(
+    [
+      '#let accent = blue',
+      '#align(center)[#text(fill: accent)[Hola]]',
+      '#figure(image("archivo.png", width: 40%), caption: [Mi figura])',
+      '#caja-inventada(anchura: narrow, stroke: thick + accent, witdh: 2pt)',
+      '#table(columns: 2, [Texto], [Holazzzxyz])',
+    ].join('\n'),
+  )
+  await page.selectOption('#lang', 'ES-ES')
+  const notices = page.locator('#issues .info')
+  await expect(notices).toHaveCount(1)
+  await expect(notices).toContainText('main.typ:5:30  Revisar «Holazzzxyz»')
+  await expect(page.locator('#position')).toContainText('5 palabras')
+  await page.locator('.view-lines').first().click()
+  await page.keyboard.press('Control+a')
+  await page.keyboard.insertText('#align(center)[Hola]')
+  await expect(notices).toHaveCount(0)
+  await expect(page.locator('#issues .error')).toHaveCount(0)
+})

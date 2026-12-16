@@ -1,5 +1,4 @@
 import nspell from 'nspell'
-import { words } from './tokenize.js'
 
 const urls = import.meta.glob(
   '../../node_modules/dictionary-*/index.{aff,dic}',
@@ -25,11 +24,11 @@ async function load(lang) {
   return lang === 'CA-ES' ? catalan(...data) : nspell(...data)
 }
 
-self.onmessage = async ({ data: { id, lang, source } }) => {
+self.onmessage = async ({ data: { id, lang, tokens } }) => {
   try {
     if (!cache.has(lang)) cache.set(lang, load(lang))
     const dictionary = await cache.get(lang)
-    const errors = words(source).filter(({ word }) => !dictionary.correct(word))
+    const errors = tokens.filter(({ word }) => !dictionary.correct(word))
     postMessage({ id, errors })
   } catch (e) {
     cache.delete(lang)

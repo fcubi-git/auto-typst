@@ -27,14 +27,56 @@ test('compilación multiarchivo y error en el capítulo', async () => {
   assert.match((await compile(seed())).svg, /^<svg/)
 })
 
-import { words } from './src/spellcheck/tokenize.js'
-test('solo revisa el texto de marcado', () => {
+test('solo revisa el texto de marcado', async () => {
+  const compile = await createLocalEngine()
+  const words = (source) => compile(new Map([['main.typ', source]]), 'words')
   const text =
     'Hola // mal\n#set page()\n#let var = 1\n#import "abc"\n#include "def"\n/* comentario */ $ x $ <tag> @tag adiós'
   assert.deepEqual(
-    words(text).map((t) => t.word),
+    (await words(text)).map((t) => t.word),
     ['Hola', 'adiós'],
   )
+  const sample = [
+    '#set page(header: context if counter(page).get().first() == 1 [Inicio])',
+    '😀 #align(center)[Ágil #text(fill: accent)[*acción*]]',
+    '#figure(image("archivo.png", width: 40%), caption: [Mi figura])',
+    '#caja-inventada(anchura: narrow, stroke: thick + accent, witdh: 2pt)',
+    '#table(columns: 2, [Texto], [Palabrazza])',
+    "`image` y l'escola",
+    '```typ',
+    'ignorar este código',
+    '```',
+    'https://typst.app/fin #context here()',
+    'En prosa image',
+  ].join('\r\n')
+  const result = await words(sample)
+  assert.deepEqual(
+    result.map((t) => t.word),
+    [
+      'Inicio',
+      'Ágil',
+      'acción',
+      'Mi',
+      'figura',
+      'Texto',
+      'Palabrazza',
+      'y',
+      "l'escola",
+      'En',
+      'prosa',
+      'image',
+    ],
+  )
+  for (const { word, offset } of result)
+    assert.equal(sample.slice(offset, offset + word.length), word)
+  assert.deepEqual(await words(''), [])
+  assert.deepEqual(await words('Cambio'), [{ word: 'Cambio', offset: 0 }])
+  const bad = await compile(
+    new Map([['main.typ', '#rect(witdh: 2cm)']]),
+    'check',
+  )
+  assert.match(bad.diagnostics[0].message, /witdh/)
+  assert.match((await compile(seed())).svg, /^<svg/)
 })
 
 import { propose } from './src/ai/byok-agent.js'
