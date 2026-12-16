@@ -6,9 +6,10 @@ Editor de Typst en el navegador con Monaco, compilador WASM local, vista SVG, PD
 
 Usa Node 22.12+ o 24. Ejecuta `npm ci` y `npm run dev`. Para probar la versión estática ejecuta `npm run build` y `npm run preview`.
 
-Pulsa **Alt** o **F10** para abrir Archivo. Usa las flechas para recorrer los menús y **Esc** para volver al editor. Algunos navegadores reservan estos atajos.
+Pulsa **Alt** o **F10** para abrir Proyecto. Usa las flechas para recorrer los menús y **Esc** para volver al editor. Algunos navegadores reservan estos atajos.
 
-- **Archivo** permite crear un proyecto, un archivo o una carpeta con su primer archivo Typst. **Subir archivos** añade recursos a la raíz del proyecto sin sobrescribir los existentes. Para colocar una imagen en el texto usa **Insertar → Imagen**.
+- **Proyecto** permite crear, abrir y guardar proyectos y copias, importar o exportar ZIP y descargar PDF.
+- **Edición** permite crear un archivo o una carpeta con su primer archivo Typst. **Subir archivos** añade recursos a la raíz del proyecto sin sobrescribir los existentes. Para colocar una imagen en el texto usa **Insertar → Imagen**.
 - **Edición** incluye deshacer, rehacer, buscar y reemplazar en el archivo activo.
 - **Insertar** ofrece ecuaciones, tablas, imágenes, gráficos, bloques de código, índices y saltos de página. **Ecuación** convierte la selección en una fórmula Typst o inserta un ejemplo editable.
 - **Ver** organiza el editor, la vista previa y el chat. En pantallas estrechas se muestra un panel cada vez. **Modo concentración** oculta las barras auxiliares. Pulsa Esc o el botón de salida para recuperar la disposición anterior.
@@ -17,17 +18,17 @@ La cinta modifica la sintaxis Typst del texto seleccionado o de las líneas acti
 
 El corrector y el recuento de palabras usan el análisis de Typst del archivo activo. En `#align(center)[Hola]` solo se revisa «Hola». También se revisan celdas, títulos y pies escritos entre corchetes. Quedan fuera los identificadores, argumentos de código, cadenas entre comillas en código, comentarios, ecuaciones y bloques de código literal. Si escribes `#rect(witdh: 2cm)`, el compilador indicará el parámetro incorrecto. Se escribe `width`.
 
-El selector inferior permite elegir español, inglés o valenciano. Es independiente del diccionario. Cambiar de idioma recarga la aplicación y conserva los archivos. **Archivo → Nuevo proyecto** permite crear un **Proyecto en blanco** con numeración de páginas y una guía de fuentes o elegir **Plantilla**. Hay siete plantillas integradas en el idioma de la interfaz.
+El selector inferior permite elegir español, inglés o valenciano. Es independiente del diccionario. Cambiar de idioma recarga la aplicación y conserva los archivos. **Proyecto → Nuevo** permite crear un **Proyecto en blanco** con numeración de páginas y una guía de fuentes o elegir **Plantilla**. Hay siete plantillas integradas en el idioma de la interfaz.
 
 ### Galería de plantillas
 
 **Compartidas** lee la [rama pública de plantillas](https://github.com/fcubi-git/auto-typst/tree/plantillas) al abrir la galería. Pulsar una tarjeta crea una copia independiente. Tus compañeros no necesitan una cuenta de GitHub. Si falla GitHub se muestran las últimas copias guardadas en el navegador o las **Integradas**. Los proyectos ya creados se mantienen intactos.
 
-**Mis plantillas** contiene las copias privadas del perfil y dispositivo actuales. Para añadir una, elige **Archivo → Guardar como plantilla…**. Exporta también un ZIP antes de borrar los datos del navegador.
+**Mis plantillas** contiene las copias privadas del perfil y dispositivo actuales. Para añadir una, elige **Edición → Guardar como plantilla…**. Exporta también un ZIP antes de borrar los datos del navegador.
 
-Para actualizar el examen compartido, conecta GitHub como propietario con permiso de escritura sobre el repositorio configurado. Abre **Archivo → Nuevo proyecto → Plantilla → Compartidas**. Pulsa **Editar plantilla base** bajo Examen y confirma la creación del borrador. Edita el proyecto y pulsa **Guardar plantilla base → Confirmar publicación**. El guardado local y la aceptación de propuestas de IA nunca publican cambios por sí solos. Si el token era temporal tendrás que volver a conectar tras abrir el borrador. El diálogo de publicación también permite eliminar la base previa confirmación. El borrador local se conserva.
+Para actualizar el examen compartido, conecta GitHub como propietario con permiso de escritura sobre el repositorio configurado. Abre **Proyecto → Nuevo → Plantilla → Compartidas**. Pulsa **Editar plantilla base** bajo Examen y confirma la creación del borrador. Edita el proyecto y pulsa **Guardar plantilla base → Confirmar publicación**. El guardado local y la aceptación de propuestas de IA nunca publican cambios por sí solos. Si el token era temporal tendrás que volver a conectar tras abrir el borrador. El diálogo de publicación también permite eliminar la base previa confirmación. El borrador local se conserva.
 
-Para crear una base nueva usa **Archivo → Guardar como plantilla…** y marca **Publicar en la colección compartida**. Todos los archivos se harán públicos. Revisa antes las imágenes, los datos personales y cualquier material de evaluación. Cada idioma tiene su propia carpeta. Los cambios en español no se traducen automáticamente.
+Para crear una base nueva usa **Edición → Guardar como plantilla…** y marca **Publicar en la colección compartida**. Todos los archivos se harán públicos. Revisa antes las imágenes, los datos personales y cualquier material de evaluación. Cada idioma tiene su propia carpeta. Los cambios en español no se traducen automáticamente.
 
 Un fork puede configurar `templatesRepository` y `templatesBranch` en `public/config.json`. Copia la rama de plantillas al repositorio público que controles. Usa una carpeta por idioma y plantilla, por ejemplo `es/examen/main.typ`. La interfaz de administración requiere que la cuenta de GitHub sea propietaria del repositorio personal y tenga escritura. GitHub decide los permisos efectivos. Evita conceder escritura a terceros en ese repositorio si deben tener solo lectura.
 
@@ -70,15 +71,18 @@ Para **Datos CSV**, elige datos de ejemplo, un archivo del proyecto o **Subir CS
 
 La primera compilación de Pintorita puede tardar varios segundos. Los paquetes se conservan en memoria durante la sesión. En Monaco, coloca el cursor junto a cualquiera de los signos `()`, `[]` o `{}` para identificar su pareja en amarillo. El resaltado distingue fórmulas, comandos, referencias, cadenas, comentarios y bloques de código.
 
-**PDF** en la vista previa y **Archivo → Exportar PDF** generan el documento. Si el navegador bloquea la descarga automática, usa **Descargar PDF** o **Abrir PDF** en el aviso. Si hay un error de compilación, puedes descargar la última versión válida de la sesión cuando esté disponible.
+**PDF** en la vista previa y **Proyecto → Descargar PDF** generan el documento. Si el navegador bloquea la descarga automática, usa **Descargar PDF** o **Abrir PDF** en el aviso. Si hay un error de compilación, puedes descargar la última versión válida de la sesión cuando esté disponible.
 
 Espera a que aparezca **Guardado local** antes de cerrar. Al volver con la misma dirección, dispositivo y perfil, el navegador abre el último proyecto. Pulsa ese indicador para descargar una copia ZIP. Los datos pueden perderse si borras el almacenamiento del navegador o cierras una sesión privada.
 
 ## Mis proyectos
 
-Abre **Archivo → Mis proyectos** o pulsa el nombre encima del árbol de archivos. Puedes cambiar de proyecto y renombrarlo. Se muestran la fecha de modificación, el destino y el estado de cada copia. **Guardado en GitHub** indica que los archivos locales coinciden con la última copia conocida. La lista funciona sin consultar la red.
+- **Ctrl+O** abre el explorador. Busca por nombre o destino, recupera el proyecto anterior o abre una carpeta de GitHub.
+- **Ctrl+S** guarda en GitHub. Si ya hay sesión y el proyecto está vinculado a una carpeta de un repositorio privado, actualiza esa carpeta directamente. El primer envío y los destinos públicos requieren confirmar el destino. El autoguardado local sigue funcionando sin conexión.
 
-**Archivo → Guardar como…** duplica todos los archivos, sin vincular la copia a GitHub. Cada plantilla, proyecto en blanco e importación ZIP crea un proyecto independiente con un nombre único. El ZIP requiere `main.typ` en la raíz. **Recuperar proyecto anterior** permite volver al último proyecto. Exporta un ZIP antes de cambiar de dominio, perfil o dispositivo.
+Abre **Proyecto → Abrir…** o pulsa el nombre encima del árbol de archivos. Puedes cambiar de proyecto y renombrarlo. Se muestran la fecha de modificación, el destino y el estado de cada copia. **Guardado en GitHub** indica que los archivos locales coinciden con la última copia conocida. La lista funciona sin consultar la red.
+
+**Proyecto → Guardar copia como…** (Ctrl+Mayús+S) crea un proyecto independiente con todos los archivos y lo activa. Elige **Guardar solo aquí** o **Guardar en GitHub** y confirma una carpeta nueva. Cada plantilla, proyecto en blanco e importación ZIP crea un proyecto independiente con un nombre único. El ZIP requiere `main.typ` en la raíz. **Recuperar proyecto anterior** permite volver al último proyecto. Exporta un ZIP antes de cambiar de dominio, perfil o dispositivo.
 
 En **Opciones → Configuración de IA → Gemini**, introduce la clave o reutiliza la que ya está activa. Pulsa **Actualizar modelos**, elige un modelo y guarda. La lista inicial incluye [Gemini 4 Hydrogen](https://ai.google.dev/gemini-api/docs/models/gemini-4-hydrogen). La actualización consulta a Google sin enviar archivos ni mensajes. La lista indica compatibilidad con generación de contenido. Los permisos, el precio y la cuota dependen del proyecto de Google. Si tu selección no aparece, se conserva en **Otro modelo…**.
 
@@ -111,7 +115,7 @@ DeepSeek recibe solicitudes directas desde el navegador. Si se interrumpe la con
 
 ## Guardar en GitHub
 
-1. Abre **Archivo → Guardar en GitHub**. Usa un repositorio existente de GitHub.com con al menos un commit. Puedes inicializarlo con un README.
+1. Abre **Proyecto → Guardar**. Usa un repositorio existente de GitHub.com con al menos un commit. Puedes inicializarlo con un README.
 2. Pulsa **Crear token en GitHub**. Elige el propietario y **Only select repositories** para limitarlo al repositorio de destino. Comprueba el permiso **Contents → Read and write** y la caducidad sugerida de 30 días. Una organización puede exigir aprobación.
 3. Pega el token únicamente en el campo **Token personal** de Auto Typst y pulsa **Comprobar conexión**. Verifica el usuario. La escritura depende también de los permisos y las reglas de la rama.
 4. Selecciona o escribe `propietario/repositorio`, pulsa **Cargar ramas** y comprueba la visibilidad. Elige una rama existente y una carpeta nueva. En un repositorio público cualquier persona podrá ver los archivos.
@@ -119,7 +123,7 @@ DeepSeek recibe solicitudes directas desde el navegador. Si se interrumpe la con
 
 En **Opciones → GitHub** puedes guardar repositorio, rama y carpeta raíz. Por ejemplo, con la raíz `examenes`, un proyecto nuevo llamado «Motores eléctricos» propone `examenes/motores-electricos`. Los proyectos vinculados conservan su propio destino aunque cambies el nombre local. Para documentos personales, usa un repositorio privado separado del código de la aplicación.
 
-**Archivo → Abrir desde GitHub** permite elegir un repositorio y una rama. Pulsa **Explorar proyectos** y elige una carpeta con `main.typ`. Se crea una copia local vinculada sin sustituir otros proyectos. La búsqueda recorre toda la rama y admite una carpeta independiente por proyecto, hasta 50 MiB. Si ya hay una copia local y quieres seguir editándola, ábrela desde **Mis proyectos**.
+**Proyecto → Abrir… → Abrir desde GitHub** permite elegir un repositorio y una rama. Pulsa **Explorar proyectos** y elige una carpeta con `main.typ`. Se crea una copia local vinculada sin sustituir otros proyectos. La búsqueda recorre toda la rama y admite una carpeta independiente por proyecto, hasta 50 MiB. Si ya hay una copia local y quieres seguir editándola, ábrela desde **Mis proyectos**.
 
 El guardado es manual. Si otra persona cambia la misma carpeta, revisa los cambios en GitHub antes de continuar. Puedes abrir otra copia o guardar en una carpeta nueva. Los cambios en proyectos vecinos de la misma rama permiten continuar si se comprueba que la carpeta vinculada sigue intacta. La app no fusiona ni borra archivos remotos.
 

@@ -1,6 +1,6 @@
 # Cómo retomar Auto Typst
 
-Actualizado el 16 de diciembre de 2026. La [app pública](https://auto-typst.perkycaramel32.chatgpt.site/) corresponde al código de aplicación del commit `1045e9c`. La entrega se divide entre la rama `codex/vite-typst-smoke` (fases 0 y 1) y `codex/studio` (fases 2 a 4). Comprueba el estado de los PR antes de partir de `main`. El segundo cambio se construyó sobre el primero.
+Actualizado el 16 de diciembre de 2026. La [app pública](https://auto-typst.perkycaramel32.chatgpt.site/) corresponde al código de aplicación del commit `da9b8c1`. La entrega se divide entre la rama `codex/vite-typst-smoke` (fases 0 y 1) y `codex/studio` (fases 2 a 4). Comprueba el estado de los PR antes de partir de `main`. El segundo cambio se construyó sobre el primero.
 
 ## Primeros diez minutos
 
@@ -75,6 +75,13 @@ Actualizado el 16 de diciembre de 2026. La [app pública](https://auto-typst.per
 La aplicación pública es un despliegue estático de Sites, proyecto `appgprj_6b1ef5ed3df8819189ffc1d83ea1e31f`. GitHub contiene el código de desarrollo. Un push al repositorio de GitHub no actualiza la web automáticamente.
 
 Tras verificar los tests, publica la carpeta dist completa en el mismo sitio con su manifiesto de alojamiento y conserva el dominio para que los usuarios mantengan acceso a OPFS. No incluyas node_modules, claves ni datos de navegador. Comprueba el estado final del despliegue, el acceso público y la URL. Anota arriba el commit publicado. En el entorno de esta entrega faltaban los scripts auxiliares de Sites y se usó el repositorio de publicación con un archivo tar del build.
+
+## Versión 24 · Tortuga veloz 🐢💨
+
+- Proyecto agrupa Nuevo, Abrir, Guardar, Guardar copia como, ZIP y PDF. Los comandos de archivo y plantilla están en Edición. Abrir reúne el catálogo local, la recuperación anterior y el acceso al explorador remoto.
+- Los atajos O, S y Mayús+S con Ctrl o Cmd se capturan antes de Monaco. No ejecutan comandos detrás de un diálogo. Guardar usa el destino vinculado únicamente si la cuenta, repositorio privado, rama, carpeta y referencia previa coinciden.
+- Guardar copia como ofrece una copia local o remota. La segunda crea un commit sin reutilizar el historial del proyecto de origen y luego activa un proyecto local distinto. No existe una transacción conjunta entre GitHub y OPFS. Si falla el almacenamiento local después del commit, revisa la carpeta remota antes de repetir.
+- Para una futura sincronización de preferencias, separar el diccionario personal de los documentos y las credenciales. Considerar configuracion/diccionario.txt en UTF-8 con una palabra por línea. No enviar secretos en claro a GitHub. La sincronización de preferencias sigue pendiente.
 
 ## Versión 23 · Trueno silencioso ⚡🤫
 
