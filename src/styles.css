@@ -1983,3 +1983,14 @@ body.concentrate {
 #publish-base {
   min-width: max-content;
 }
+
+#attached:not([hidden]) {display:grid;gap:5px;margin-bottom:5px}
+#attached div {display:flex;align-items:center;background:var(--tint);color:var(--green);border-radius:8px;padding-left:8px}
+#attachment-name {flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
+#attached select {min-width:0;width:100%;font-size:13px;border:1px solid var(--line)}
+#detach {font-size:19px}
+#attach {color:var(--green)}
+#attached:not([hidden]) ~ #selection-badge {display:none}
+.composer-actions button {padding:7px 8px;font-size:12px}
+
+#attach:disabled {opacity:.45;cursor:not-allowed}

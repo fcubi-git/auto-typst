@@ -74,7 +74,9 @@ test('DeepSeek · solución en un archivo aparte, diferencias plegables y PDF', 
   await page.route('https://api.deepseek.com/**', (r) => {
     const body = r.request().postDataJSON()
     expect(body.stream).toBe(true)
-    expect(body.messages[0].content).toContain('Ley de Coulomb')
+    expect(body.messages[0].role).toBe('system')
+    expect(body.messages[0].content).toContain('Typst nativo')
+    expect(body.messages.at(-1).content).toContain('Ley de Coulomb')
     const text = JSON.stringify({
       create: { name: 'soluciones.typ', solutions: answers },
     })
@@ -130,7 +132,7 @@ test('DeepSeek · probar modelo, error de red y reenvío sin perder la pregunta'
 }) => {
   let calls = 0
   await page.route('https://api.deepseek.com/**', (r) => {
-    const prompt = r.request().postDataJSON().messages[0].content
+    const prompt = r.request().postDataJSON().messages.at(-1).content
     calls++
     if (calls === 1) expect(prompt).not.toContain('Circuitos eléctricos')
     if (calls === 2) return r.abort('failed')
@@ -157,4 +159,187 @@ test('DeepSeek · probar modelo, error de red y reenvío sin perder la pregunta'
   await page.click('#send')
   await expect(page.locator('#history .answer')).toHaveText('OK')
   expect(calls).toBe(4)
+})
+
+async function readCode(base64) {
+  const pdf = await import('pdfjs-dist/legacy/build/pdf.mjs')
+  const data = new Uint8Array(Buffer.from(base64, 'base64'))
+  const doc = await pdf.getDocument({ data }).promise
+  const text = await (await doc.getPage(1)).getTextContent()
+  const answer = text.items
+    .map((i) => i.str)
+    .join('')
+    .trim()
+  expect(answer).toMatch(/^\d{6}$/)
+
+  await doc.destroy()
+  return answer
+}
+
+test('adjuntos · conversión aislada, extracción y destino explícito', async ({
+  page,
+}) => {
+  const pdf = await readFile(await (await download(page, 'download')).path())
+  await page.click('#pdf-close')
+  await page.click('[data-panel=chat]')
+  await page.click('#chat .settings')
+  await page.selectOption('#provider', 'openai')
+  await page.fill('#key', 'mock')
+  const requests = []
+  await page.route('https://api.openai.com/**', async (r) => {
+    const content = r.request().postDataJSON().messages.at(-1).content
+    if (Array.isArray(content)) {
+      const answer = await readCode(content[0].file.file_data.split(',')[1])
+      return r.fulfill({
+        json: {
+          choices: [{ message: { content: JSON.stringify({ answer }) } }],
+        },
+      })
+    }
+    requests.push(content)
+    return r.fulfill({
+      json: {
+        choices: [
+          {
+            message: {
+              content: JSON.stringify({ source: 'Documento convertido' }),
+            },
+          },
+        ],
+      },
+    })
+  })
+  await page.click('#settings-form .primary')
+  await expect(page.locator('#attach')).toBeEnabled()
+  const { utils, write } = await import('@e965/xlsx')
+  const book = utils.book_new()
+  utils.book_append_sheet(book, utils.aoa_to_sheet([['Valor123', 17]]), 'Datos')
+  const files = [
+    ['notas.md', Buffer.from('# Valor123')],
+    ['texto.tex', Buffer.from('Valor123')],
+    ['sinextension', Buffer.from('Valor123')],
+    ['original.pdf', pdf],
+  ]
+  for (const bookType of ['xls', 'xlsx'])
+    files.push(['tabla.' + bookType, write(book, { bookType, type: 'buffer' })])
+  for (const [name, path] of [
+    ['carta.docx', 'word/document.xml'],
+    ['texto.odt', 'content.xml'],
+  ]) {
+    const zip = new JSZip()
+    zip.file(path, '<w:p xmlns:w="urn:test"><w:t>Valor123</w:t></w:p>')
+    files.push([name, await zip.generateAsync({ type: 'nodebuffer' })])
+  }
+  for (const [name, buffer] of files) {
+    await page.setInputFiles('#attachment', {
+      name,
+      mimeType: 'application/octet-stream',
+      buffer,
+    })
+    await expect(page.locator('#destination')).toHaveValue('new')
+    await expect(page.locator('#ai-mode')).toBeHidden()
+    await page.selectOption('#delivery', 'text')
+    await send(page, 'Convierte este archivo a Typst')
+    await expect(page.locator('#accept')).toBeVisible()
+    const prompt = requests.at(-1)
+    if (name.endsWith('.pdf')) expect(prompt).toContain('Circuitos')
+    else {
+      expect(prompt).toContain('Valor123')
+      expect(prompt).not.toContain('Circuitos')
+    }
+    await page.click('#reject')
+  }
+  await page.setInputFiles('#attachment', {
+    name: 'main.md',
+    mimeType: 'text/plain',
+    buffer: Buffer.from('Valor123'),
+  })
+  await send(page, 'Convierte este archivo a Typst')
+  await expect(page.locator('#diff')).toContainText('main-2.typ')
+  await page.click('#accept')
+  await expect(page.locator('#entrypoint')).toHaveValue('main-2.typ')
+  await page.setInputFiles('#attachment', {
+    name: 'abc',
+    mimeType: 'text/plain',
+    buffer: Buffer.from('Valor123'),
+  })
+  await page.selectOption('#destination', 'cursor')
+  await send(page, 'Inserta el fragmento')
+  await expect(page.locator('#accept')).toHaveText('Aceptar')
+  await page.click('#accept')
+  const result = await JSZip.loadAsync(
+    await readFile(await (await download(page, 'export')).path()),
+  )
+  expect(await result.file('main-2.typ').async('string')).toBe(
+    'Documento convertidoDocumento convertido',
+  )
+  expect(await result.file('main.typ').async('string')).toContain('Circuitos')
+})
+
+test('adjuntos · prueba PDF con código y rechazo del original sin reenvío', async ({
+  page,
+}) => {
+  await page.click('[data-panel=chat]')
+  await page.click('#chat .settings')
+  await page.selectOption('#provider', 'gemini')
+  await page.fill('#key', 'mock')
+  let calls = 0
+  await page.route(
+    'https://generativelanguage.googleapis.com/**',
+    async (r) => {
+      const parts = r.request().postDataJSON().contents[0].parts
+      calls++
+      expect(parts[0].inlineData.mimeType).toBe('application/pdf')
+      if (calls > 1) return r.fulfill({ status: 415 })
+      const answer = await readCode(parts[0].inlineData.data)
+      expect(parts[1].text).not.toContain(answer)
+      return r.fulfill({
+        json: {
+          candidates: [
+            { content: { parts: [{ text: JSON.stringify({ answer }) }] } },
+          ],
+        },
+      })
+    },
+  )
+  await page.click('#settings-form .primary')
+  await expect(page.locator('#attach')).toBeEnabled()
+  await page.setInputFiles('#attachment', {
+    name: 'prueba.pdf',
+    mimeType: 'application/pdf',
+    buffer: Buffer.from('%PDF-'),
+  })
+  await expect(page.locator('#delivery')).toHaveValue('original')
+  await send(page, 'Convierte esto')
+  await expect(page.locator('#reply')).toContainText('415')
+  expect(calls).toBe(2)
+  await expect(page.locator('#prompt')).toHaveValue('Convierte esto')
+  await page.click('#detach')
+  await expect(page.locator('#ai-mode')).toBeVisible()
+})
+
+test('adjuntos · una prueba fallida desactiva el clip y conserva el chat', async ({
+  page,
+}) => {
+  await page.route('https://generativelanguage.googleapis.com/**', (r) => {
+    const parts = r.request().postDataJSON().contents[0].parts
+    if (parts[0].inlineData) return r.fulfill({ status: 415 })
+    return r.fulfill({
+      json: {
+        candidates: [{ content: { parts: [{ text: '{"answer":"Hola"}' }] } }],
+      },
+    })
+  })
+  await page.click('[data-panel=chat]')
+  await expect(page.locator('#attach')).toBeDisabled()
+  await page.click('#chat .settings')
+  await page.selectOption('#provider', 'gemini')
+  await page.fill('#key', 'mock')
+  const answer = page.waitForResponse((r) => r.status() === 415)
+  await page.click('#settings-form .primary')
+  await answer
+  await expect(page.locator('#attach')).toBeDisabled()
+  await expect(page.locator('#reply')).toBeEmpty()
+  await send(page, 'Saludos')
+  await expect(page.locator('#history .answer')).toContainText('Hola')
 })

@@ -147,6 +147,7 @@ test('IA de proyecto · revisión conjunta, rechazo, aceptación y deshacer', as
   await page.goto('/')
   await page.route('https://generativelanguage.googleapis.com/**', (r) => {
     const prompt = r.request().postData()
+    if (prompt.includes('Lee el número de seis cifras')) return r.abort()
     expect(prompt).toContain('Circuitos eléctricos')
     expect(prompt).toContain('Impedancia inductiva')
     const text = JSON.stringify({

@@ -366,6 +366,19 @@
             ><strong role="status" id="ai-stage"></strong
             ><button type="button" id="ai-stop">Detener</button>
           </div>
+          <input type="file" id="attachment" hidden />
+          <div id="attached" hidden>
+            <div><strong id="attachment-name"></strong>
+              <button type="button" id="detach" title="Quitar adjunto">×</button></div>
+            <select id="delivery" aria-label="Enviar como">
+              <option value="text">Extraer texto en el navegador</option>
+              <option value="original">Enviar archivo original</option>
+            </select>
+            <select id="destination" aria-label="Destino del adjunto">
+              <option value="new">Nuevo archivo .typ</option>
+              <option value="cursor">Insertar en el cursor</option>
+            </select>
+          </div>
           <select id="ai-mode" aria-label="Destino de la propuesta"></select>
           <div id="selection-badge" hidden></div>
           <small id="scope"></small>
@@ -379,6 +392,7 @@
               aria-label="Mensaje"
             ></textarea>
             <div class="composer-actions">
+              <button type="button" data-icon="Paperclip" id="attach" disabled title="Adjuntar archivo">Adjuntar</button>
               <button
                 id="ideas"
                 type="button"
@@ -423,7 +437,7 @@
       >
       <output>Cargando Typst…</output>
       <span id="release" title="Versión de Auto Typst"
-        ><b>v21</b> · Elefante diminuto 🐘🔬</span
+        ><b>v22</b> · Caracol supersónico 🐌🚀</span
       >
       <span id="version"></span>
       <span id="position"></span>
@@ -1039,16 +1053,14 @@
                 required
                 autocomplete="off"
             /></label>
+            <small>Al conectar se comprueba la lectura de un PDF de prueba sin tus archivos. Puede consumir cuota.</small>
             <small id="key-state" hidden></small>
             <div id="gemini-catalog" hidden>
               <button type="button" id="refresh-models">
                 Actualizar modelos
               </button>
               <button type="button" id="test-gemini">Probar modelo</button>
-              <small
-                >La prueba envía un saludo sin el documento y puede consumir
-                cuota.</small
-              >
+              <small>La prueba envía un saludo sin el documento y puede consumir cuota.</small>
               <small id="model-status" role="status"></small>
             </div>
             <label>Modelo<select id="models"></select></label>

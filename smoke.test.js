@@ -617,3 +617,41 @@ test('DeepSeek · UTF-8 entre paquetes, latidos y corte de transmisión', async 
     /larga/,
   )
 })
+
+import { typstExamples, foreignMarkup } from './src/ai/typst-instructions.js'
+test('IA · ejemplos Typst válidos y corrección de Markdown y LaTeX', async () => {
+  const compile = await createLocalEngine()
+  const example = typstExamples.join('\n\n')
+  assert.deepEqual(
+    (await compile(new Map([['main.typ', example]]), 'check')).diagnostics,
+    [],
+  )
+  assert.equal(foreignMarkup({ source: example }), false)
+  assert.equal(foreignMarkup({ replacement: 'Ejemplo: `**literal**`' }), false)
+  assert.ok(
+    foreignMarkup({ files: [{ changes: [{ replace: '\\section{Título}' }] }] }),
+  )
+  assert.ok(foreignMarkup({ create: { solutions: ['**Error**'] } }))
+  let attempts = 0
+  const result = await propose({
+    files: seed(),
+    selection: {
+      path: 'main.typ',
+      action: 'create',
+      before: '',
+      after: '',
+      selected: '',
+      eol: '\n',
+    },
+    attachment: { name: 'tema.md', text: '# Tema' },
+    instruction: 'Convierte',
+    current: () => true,
+    compile,
+    ask: async (prompt) => {
+      if (attempts++) assert.match(prompt, /Convierte el marcado/)
+      return { source: ['# Tema', '\\section{Tema}', '= Tema'][attempts - 1] }
+    },
+  })
+  assert.equal(attempts, 3)
+  assert.equal(result.created.get('tema.typ'), '= Tema')
+})

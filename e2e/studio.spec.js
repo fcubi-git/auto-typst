@@ -83,6 +83,8 @@ test('BYOK simulado, selección, deshacer y reintento en el capítulo activo', a
   ).toEqual([])
   const calls = []
   await page.route('https://**/*', async (route) => {
+    if (route.request().postData()?.includes('Lee el número de seis cifras'))
+      return route.abort()
     const req = route.request()
     calls.push(req.postDataJSON())
     const text = JSON.stringify({ replacement: 'Reemplazo' })
@@ -417,6 +419,8 @@ test('los paneles abiertos tienen iconos blancos y una barra lateral incluso al 
 test('perfiles de IA y URL genérica', async ({ page }) => {
   const calls = []
   await page.route('https://**/*', async (route) => {
+    if (route.request().postData()?.includes('Lee el número de seis cifras'))
+      return route.abort()
     const req = route.request()
     calls.push(req)
     const text = JSON.stringify({ replacement: 'Documento ' })
@@ -463,6 +467,8 @@ test('la IA respeta los dos lados de una selección, el cursor y el final del ca
   await page.route(
     'https://generativelanguage.googleapis.com/**',
     async (route) => {
+      if (route.request().postData()?.includes('Lee el número de seis cifras'))
+        return route.abort()
       const prompt = route.request().postDataJSON().contents[0].parts[0].text
       contexts.push(JSON.parse(prompt.split('\nDocumento: ')[1]))
       const text = JSON.stringify({ replacement: replies.shift() })
@@ -518,6 +524,8 @@ test('chat con memoria, Intro y Mayús + Intro sin modificar el documento', asyn
   await page.route(
     'https://generativelanguage.googleapis.com/**',
     async (route) => {
+      if (route.request().postData()?.includes('Lee el número de seis cifras'))
+        return route.abort()
       prompts.push(route.request().postDataJSON().contents[0].parts[0].text)
       const text = JSON.stringify({ answer: 'Respuesta ' + prompts.length })
       await route.fulfill({
@@ -712,6 +720,8 @@ test('galería de partitura y sugerencia editable de atajos con validación', as
   await page.route(
     'https://generativelanguage.googleapis.com/**',
     async (route) => {
+      if (route.request().postData()?.includes('Lee el número de seis cifras'))
+        return route.abort()
       prompts.push(route.request().postDataJSON().contents[0].parts[0].text)
       const text = JSON.stringify({ replacement: '\n\n' + examples.keyle })
       await route.fulfill({
@@ -916,6 +926,8 @@ test('Gemini · catálogo paginado con clave temporal, filtros y conservación d
   await page.route(
     'https://generativelanguage.googleapis.com/**',
     async (route) => {
+      if (route.request().postData()?.includes('Lee el número de seis cifras'))
+        return route.abort()
       const req = route.request()
       const url = new URL(req.url())
       calls.push(url)
@@ -980,6 +992,9 @@ test('Gemini · catálogo paginado con clave temporal, filtros y conservación d
 test('IA · claves independientes, recarga, prueba de Gemini y olvido selectivo', async ({
   page,
 }) => {
+  await page.route('https://generativelanguage.googleapis.com/**', (r) =>
+    r.abort(),
+  )
   const gem = 'gemini-ficticia',
     deep = 'deepseek-ficticia'
   await page.evaluate(
@@ -1019,6 +1034,8 @@ test('IA · claves independientes, recarga, prueba de Gemini y olvido selectivo'
   await page.route(
     'https://generativelanguage.googleapis.com/**',
     async (route) => {
+      if (route.request().postData()?.includes('Lee el número de seis cifras'))
+        return route.abort()
       const req = route.request()
       expect(req.headers()['x-goog-api-key']).toBe(gem)
       expect(req.postData()).not.toContain('Circuitos')
@@ -1061,6 +1078,8 @@ test('IA · espera visible, cancelación y diagnóstico sin mostrar la clave', a
   await page.route(
     'https://generativelanguage.googleapis.com/**',
     async (route) => {
+      if (route.request().postData()?.includes('Lee el número de seis cifras'))
+        return route.abort()
       if (++count === 1) await gate
       await route
         .fulfill({

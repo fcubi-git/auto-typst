@@ -1,3 +1,4 @@
+import { direct, prepare } from './attachment.js'
 import { listGeminiModels } from './gemini-models.js'
 import { showSvg } from '../editor/svg-image.js'
 import { setupIdeas } from './ideas.js'
@@ -77,7 +78,29 @@ export function chat(
     event.preventDefault()
     if (!event.repeat) $('ask').requestSubmit()
   }
+  let file
+  function setFile(next) {
+    file = next
+    $('attachment').value = ''
+    $('attachment-name').textContent = file?.name || ''
+    $('destination').value = 'new'
+    $('delivery').value =
+      file &&
+      direct(config?.provider, file) &&
+      (file.type === 'application/pdf' || file.type.startsWith('image/'))
+        ? 'original'
+        : 'text'
+    update()
+  }
+  $('attach').onclick = () => $('attachment').click()
+  $('attachment').onchange = () => {
+    if ($('attachment').disabled || !$('attachment').files.length) return
+    setFile($('attachment').files[0])
+    $('prompt').focus()
+  }
+  $('detach').onclick = () => setFile()
   $('clear-chat').onclick = () => {
+    setFile()
     turns.clear()
     $('history').replaceChildren()
     status.textContent = ''
@@ -87,6 +110,19 @@ export function chat(
     pending,
     busy = false
   function update() {
+    $('attached').hidden = !file
+    $('ai-mode').hidden = !!file
+    $('ideas').hidden = !!file
+    for (const id of ['attach', 'detach', 'destination', 'delivery'])
+      $(id).disabled = busy
+    $('attach').disabled = $('attachment').disabled =
+      busy || !!pending || !config?.pdfVerified
+    const original = $('delivery').options[1]
+    original.disabled = !file || !direct(config?.provider, file)
+    if (original.disabled) $('delivery').value = 'text'
+    $('prompt').placeholder = file
+      ? t('Convierte este archivo a Typst…')
+      : t('Pregunta o pide un cambio…')
     $('ai-progress').hidden = !busy
     $('send').hidden = busy
     $('byok').textContent = config
@@ -109,15 +145,19 @@ export function chat(
         new URL(endpoint(config)).host
       : t('Usa el engranaje para conectar tu proveedor de IA.')
     $('scope').textContent =
-      config && $('ai-mode').value === 'project'
+      file && config
         ? t(
-            'Se envían todos los archivos .typ del proyecto y su conversación. Hasta 3 reintentos con coste.',
+            'Se envía el adjunto al proveedor, sin el proyecto ni el historial. Hasta 3 reintentos con coste.',
           )
-        : config
+        : config && $('ai-mode').value === 'project'
           ? t(
-              'Se envían el archivo activo y su conversación reciente. Hasta 3 reintentos de edición con coste.',
+              'Se envían todos los archivos .typ del proyecto y su conversación. Hasta 3 reintentos con coste.',
             )
-          : t('Sin clave, los archivos permanecen en este dispositivo.')
+          : config
+            ? t(
+                'Se envían el archivo activo y su conversación reciente. Hasta 3 reintentos de edición con coste.',
+              )
+            : t('Sin clave, los archivos permanecen en este dispositivo.')
   }
   $('ai-mode').addEventListener('change', update)
   let lookup, catalog, draftCatalog
@@ -263,6 +303,48 @@ export function chat(
     stopLookup()
     $('key').value = ''
   }
+  let probe
+  async function checkAttachments(profile) {
+    probe?.abort()
+    if (!profile || profile.pdfVerified || profile.provider === 'deepseek')
+      return
+    probe = new AbortController()
+    const { signal } = probe
+    try {
+      const code = String(
+        100000 + (crypto.getRandomValues(new Uint32Array(1))[0] % 900000),
+      )
+      const { pdf } = await compile(
+        new Map([['main.typ', '#set text(size: 30pt)\n' + code]]),
+        'pdf',
+      )
+      if (signal.aborted || !pdf) return
+      const sample = await prepare(
+        new File([pdf], 'test.pdf', { type: 'application/pdf' }),
+        true,
+      )
+      const result = await request(
+        profile,
+        'Lee el número de seis cifras del PDF y responde solo en JSON {"answer":"número"}',
+        signal,
+        undefined,
+        sample,
+      )
+      if (
+        signal.aborted ||
+        config !== profile ||
+        String(result.answer).trim() !== code
+      )
+        return
+      const kind = 'ai.' + profile.provider
+      const persist = remembered(kind)
+      config = { ...profile, pdfVerified: true }
+      setCredential(kind, config, persist)
+      update()
+    } catch {
+      // An inconclusive probe must not block ordinary text chat.
+    }
+  }
   $('settings-form').onsubmit = (event) => {
     event.preventDefault()
     try {
@@ -271,10 +353,20 @@ export function chat(
       next.key = inputKey()
       if (!next.key) throw Error(t('Introduce la clave'))
       endpoint(next)
+      const saved = credential('ai.' + next.provider)
+      if (
+        saved?.pdfVerified &&
+        saved.key === next.key &&
+        saved.model === next.model &&
+        saved.url === next.url
+      )
+        next.pdfVerified = true
       setCredential('ai', next, $('ai-remember').checked)
       turns.clear()
       if (next.provider === 'gemini') catalog = draftCatalog
       config = next
+      setFile()
+      checkAttachments(config)
       $('settings').close()
       update()
     } catch (error) {
@@ -287,7 +379,9 @@ export function chat(
     stopLookup()
     turns.clear()
     catalog = draftCatalog = null
+    probe?.abort()
     config = pending = null
+    setFile()
     $('key').value = $('prompt').value = ''
     $('history').replaceChildren()
     $('diff').replaceChildren()
@@ -312,6 +406,25 @@ export function chat(
     const instruction = $('prompt').value.trim()
     if (!instruction || busy || !config || pending) return
     const selection = capture()
+    if (file) {
+      selection.action = $('destination').value === 'new' ? 'create' : 'cursor'
+      selection.label =
+        file.name + ' · ' + $('destination').selectedOptions[0].text
+      if (selection.action === 'cursor') {
+        const model = ui.editor.getModel()
+        const pos = ui.editor.getPosition()
+        const offset = model.getOffsetAt(pos)
+        selection.range = model
+          .getFullModelRange()
+          .setStartPosition(pos.lineNumber, pos.column)
+          .collapseToStart()
+        selection.before = model.getValue().slice(0, offset)
+        selection.selected = ''
+        selection.after = model.getValue().slice(offset)
+        selection.label +=
+          ' · ' + ui.active + ' ' + pos.lineNumber + ':' + pos.column
+      }
+    }
     const version = revision()
     controller = new AbortController()
     const { signal } = controller
@@ -320,11 +433,19 @@ export function chat(
     log(instruction, 'question', selection.label)
     $('prompt').value = ''
     status.classList.remove('error')
-    const thread = selection.action === 'project' ? 'project' : selection.path
+    const thread = file
+      ? Symbol()
+      : selection.action === 'project'
+        ? 'project'
+        : selection.path
     const history = turns.get(thread) ?? []
     status.textContent = ''
     $('ai-stage').textContent = t('Pensando…')
     try {
+      const attachment = file
+        ? await prepare(file, $('delivery').value === 'original')
+        : undefined
+      if (signal.aborted) return
       const {
         answer,
         updated,
@@ -335,6 +456,7 @@ export function chat(
         entry,
         local,
       } = await propose({
+        attachment,
         history,
         entrypoint: entrypoint(),
         language: { es: 'español', en: 'English', va: 'valencià' }[locale],
@@ -347,19 +469,27 @@ export function chat(
         },
         ask: (prompt) => {
           $('ai-stage').textContent = t('Esperando respuesta…')
-          return request(config, prompt, signal, (size) => {
-            if (!signal.aborted)
-              $('ai-stage').textContent = t('Recibiendo…') + ' ' + size
-          })
+          return request(
+            config,
+            prompt,
+            signal,
+            (size) => {
+              if (!signal.aborted)
+                $('ai-stage').textContent = t('Recibiendo…') + ' ' + size
+            },
+            attachment,
+            true,
+          )
         },
         current: () => !signal.aborted && revision() === version,
       })
       if (signal.aborted) return
       if (answer) {
-        turns.set(
-          thread,
-          [...history, { user: instruction, assistant: answer }].slice(-8),
-        )
+        if (!attachment)
+          turns.set(
+            thread,
+            [...history, { user: instruction, assistant: answer }].slice(-8),
+          )
         log(answer, 'answer')
         status.textContent = ''
         $('prompt').value = ''
@@ -369,7 +499,7 @@ export function chat(
       if (created) {
         for (const [path, text] of created) {
           const before =
-            text && created.size === 1
+            !attachment && text && created.size === 1
               ? ui.models.get(selection.path).getValue()
               : ''
           await compare('+ ' + path, before, text)
@@ -430,14 +560,16 @@ export function chat(
   }
   function finish(message) {
     const path = pending.thread
-    turns.set(
-      path,
-      [
-        ...(turns.get(path) ?? []),
-        { user: pending.instruction, assistant: message },
-      ].slice(-8),
-    )
+    if (typeof path === 'string')
+      turns.set(
+        path,
+        [
+          ...(turns.get(path) ?? []),
+          { user: pending.instruction, assistant: message },
+        ].slice(-8),
+      )
     pending = null
+    if (file) setFile()
     const archive = document.createElement('div')
     archive.className = 'archived-diff'
     for (const detail of [...$('diff').children]) {
@@ -510,6 +642,7 @@ export function chat(
     try {
       config = credential('ai')
       if (config) endpoint(config)
+      checkAttachments(config)
     } catch (e) {
       config = null
       status.textContent = String(e)
