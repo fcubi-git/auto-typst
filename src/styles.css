@@ -21,12 +21,11 @@ body {
   margin: 0;
   display: grid;
   grid-template:
-    'head head' 54px 'rail body' minmax(0, 1fr)
+    'head head' 82px 'rail body' minmax(0, 1fr)
     'foot foot' 32px / 50px minmax(0, 1fr);
   height: 100dvh;
   background: white;
 }
-header,
 footer,
 .brand,
 .ribbon,
@@ -91,9 +90,13 @@ button.primary:not(:disabled):hover {
   color: white;
 }
 header {
+  align-items: center;
   grid-area: head;
   border-bottom: 1px solid var(--line);
-  gap: 10px;
+  display: grid;
+  grid-template-columns: auto 1fr auto auto;
+  grid-template-rows: 42px 39px;
+  gap: 0 12px;
   padding: 0 16px 0 11px;
 }
 .brand {
@@ -115,7 +118,7 @@ header {
 .brand strong {
   font-weight: 650;
 }
-#menu {
+#menus {
   position: relative;
   padding-left: 9px;
   border-left: 1px solid var(--line);
@@ -127,27 +130,27 @@ summary {
 summary::-webkit-details-marker {
   display: none;
 }
-#menu summary {
+#menus summary {
   font-weight: 500;
   gap: 4px;
 }
-#menu svg,
+#menus svg,
 #syntax svg:last-child {
   width: 15px;
 }
-#menu div {
+#menus div {
   position: absolute;
   background: white;
-  top: 40px;
+  top: 35px;
   border: 1px solid var(--line);
-  z-index: 20;
+  z-index: 50;
   box-shadow: 0 6px 25px #13291c20;
   padding: 5px;
   border-radius: 8px;
   left: 0;
-  min-width: 195px;
+  min-width: 215px;
 }
-#menu button {
+#menus button {
   display: flex;
   justify-content: start;
   padding: 9px;
@@ -162,9 +165,9 @@ hr {
   gap: 2px;
   overflow-x: auto;
   scrollbar-width: thin;
-  padding: 2px;
-  border-left: 1px solid var(--line);
-  padding-left: 10px;
+  grid-area: 2/1/3/-1;
+  border-top: 1px solid var(--line);
+  padding: 3px 0;
 }
 .ribbon button {
   height: 31px;
@@ -641,18 +644,9 @@ dialog button + button {
     border-width: 3px;
   }
   header {
-    display: grid;
-    grid-template-columns: auto auto 1fr;
     grid-template-rows: 46px 41px;
     padding: 0 6px;
-    gap: 0;
-  }
-  .ribbon {
-    grid-row: 2;
-    grid-column: 1/-1;
-    border: 0;
-    border-top: 1px solid var(--line);
-    padding: 3px 0;
+    gap: 0 3px;
   }
   .ribbon button {
     min-width: 28px;
@@ -661,10 +655,7 @@ dialog button + button {
   em {
     margin: 0 3px;
   }
-  #menu div {
-    top: 33px;
-    left: -42px;
-  }
+
   footer {
     padding: 0 5px;
     gap: 6px;
@@ -927,17 +918,6 @@ dialog button + button {
     gap: 0;
   }
 }
-@media (max-width: 750px) {
-  header {
-    grid-template-columns: auto auto 1fr auto;
-  }
-}
-@media (max-width: 370px) {
-  .brand strong {
-    display: none;
-  }
-}
-
 .chart-data {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -1103,7 +1083,7 @@ dialog button + button {
 #new-project button {
   padding-left: 27px;
 }
-#menu > div {
+#menus > details > div {
   max-height: calc(100dvh - 65px);
   overflow: auto;
 }
@@ -1183,7 +1163,7 @@ dialog button + button {
   --surface: #192320;
 }
 .dark body,
-.dark #menu div,
+.dark #menus div,
 .dark dialog,
 .dark #tabs .active,
 .dark #pdf-notice,
@@ -1743,4 +1723,101 @@ dialog #table-styles input[type='radio'] {
   #locale {
     max-width: 27vw;
   }
+}
+#menus {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+#menus > details {
+  position: relative;
+}
+#menus > details > summary {
+  padding: 6px 10px;
+}
+#menus > details[open] > summary,
+#menus button[aria-pressed='true'] {
+  background: var(--green);
+  color: white;
+}
+
+#menus hr {
+  margin: 4px;
+}
+#menus button {
+  padding: 8px 10px;
+}
+#menus svg {
+  flex: none;
+}
+@media (max-width: 750px) {
+  #menus {
+    padding: 0;
+    margin: 0;
+    border: none;
+    gap: 0;
+    justify-content: center;
+  }
+  #menus > details {
+    position: static;
+  }
+  #menus div {
+    position: fixed;
+    top: 42px;
+    left: 8px;
+  }
+  #insert-menu > div,
+  #view-menu > div {
+    left: auto;
+    right: 8px;
+  }
+  #menus > details > summary {
+    padding: 7px 5px;
+  }
+  .brand strong {
+    display: none;
+  }
+}
+@media (max-width: 390px) {
+  #menus {
+    font-size: 13px;
+  }
+  #menus > details > summary {
+    padding: 7px 4px;
+  }
+  header {
+    gap: 0;
+  }
+  #syntax,
+  #github {
+    padding: 4px;
+  }
+}
+body.concentrate {
+  grid-template-rows: 42px minmax(0, 1fr) 0;
+  grid-template-columns: 0 1fr;
+}
+.concentrate
+  :is(
+    aside,
+    footer,
+    #menus,
+    .ribbon,
+    #syntax,
+    #github,
+    #tabs,
+    #diagnostics,
+    #issues
+  ) {
+  display: none;
+}
+.concentrate header {
+  display: flex;
+  justify-content: space-between;
+}
+.concentrate #workspace {
+  grid-template-rows: 0 minmax(0, 1fr) 0 0;
+}
+.concentrate #editor {
+  grid-row: 2;
 }

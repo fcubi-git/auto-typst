@@ -139,7 +139,7 @@ ${pick('Ofrece apoyos visuales y tiempos flexibles.', 'Provide visual aids and f
 #text(size: 19pt, fill: accent, weight: "bold")[${exam} · ${pick('Electrotecnia', 'Electrical engineering', 'Electrotècnia')}]
 #v(4mm)
 #table(
-  columns: (1fr, 32mm, 40mm), stroke: 0.6pt + rgb("#879f97"),
+  columns: (1fr, 32mm, 40mm), stroke: none,
   inset: 3mm, align: top, rows: 18mm,
   [*${pick('Nombre y apellidos', 'Full name', 'Nom i cognoms')}*], [*${group}*], [*${date}*],
 )
@@ -153,17 +153,11 @@ ${pick('Ofrece apoyos visuales y tiempos flexibles.', 'Provide visual aids and f
 // ${pick('Cada llamada abre una página salvo la primera. El pie cuenta las páginas automáticamente.', 'Each call after the first starts a new page. Pages are counted automatically.', 'Cada crida obri una pàgina llevat de la primera. El peu compta les pàgines automàticament.')}
 #let question(n, points, body) = [
   #if n > 1 { pagebreak() }
-  #line(length: 100%, stroke: 1pt + accent)
   #grid(columns: (auto, 1fr, auto), column-gutter: 3mm,
     text(fill: accent, weight: "bold")[#n.],
     body,
     text(fill: accent, weight: "bold")[#points ${pick('puntos', 'marks', 'punts')}],
   )
-  #v(8mm)
-  #for i in range(12) {
-    line(length: 100%, stroke: 0.35pt + rgb("#c5d2ce"))
-    v(6mm)
-  }
 ]
 
 #question(1, 3)[
@@ -185,6 +179,70 @@ ${pick('Ofrece apoyos visuales y tiempos flexibles.', 'Provide visual aids and f
 ]
 `,
       { ['imagenes/' + examHeader]: headerBytes },
+    ),
+    item(
+      pick('Rúbrica de práctica', 'Lab rubric', 'Rúbrica de pràctica'),
+      `
+#set page(margin: (x: 18mm, y: 20mm), numbering: "1/1")
+#set par(leading: 0.55em)
+#let title = [${pick('Montaje y comprobación de un circuito RLC', 'Building and testing an RLC circuit', 'Muntatge i comprovació d’un circuit RLC')}]
+#let context-line = [*${group}* #h(50mm) *${date}*]
+#let head(..cells) = table.header(..cells.pos().map(cell => table.cell(fill: accent, text(fill: white, weight: "bold", cell))))
+#set table(stroke: 0.45pt + rgb("#99b7ad"), inset: 3mm, fill: (_, y) => if calc.odd(y) { rgb("#eff7f4") })
+#text(fill: accent, weight: "bold")[01   /   ${pick('Rúbrica de práctica', 'Lab rubric', 'Rúbrica de pràctica')}]
+= #title
+#context-line
+#v(6mm)
+
+${pick('Monta un circuito RLC en serie con un generador de baja tensión. Varía la frecuencia y localiza el máximo de corriente.', 'Build a series RLC circuit with a low-voltage signal generator. Vary the frequency to locate the current peak.', 'Munta un circuit RLC en sèrie amb un generador de baixa tensió. Varia la freqüència i localitza el màxim de corrent.')}
+
+#v(4mm)
+#table(
+  columns: (0.85fr, 1fr, 1fr, 1fr),
+  head([${pick('Dimensión', 'Criterion', 'Dimensió')}], [0 · ${pick('Inicial', 'Beginning', 'Inicial')}], [1 · ${pick('En proceso', 'Developing', 'En procés')}], [2 · ${pick('Logrado', 'Achieved', 'Assolit')}]),
+  [*A · ${pick('Esquema', 'Diagram', 'Esquema')}*],
+  [${pick('Falta el esquema o la conexión en serie es incorrecta.', 'The diagram is missing or the series connection is incorrect.', 'Falta l’esquema o la connexió en sèrie és incorrecta.')}],
+  [${pick('Dibuja el circuito, pero omite valores o unidades.', 'Draws the circuit but omits values or units.', 'Dibuixa el circuit, però omet valors o unitats.')}],
+  [${pick('Representa la fuente, R, L y C con valores y unidades.', 'Shows the source, R, L and C with values and units.', 'Representa la font, R, L i C amb valors i unitats.')}],
+  [*B · ${pick('Montaje', 'Assembly', 'Muntatge')}*],
+  [${pick('El circuito queda abierto o en cortocircuito.', 'Leaves an open or short circuit.', 'El circuit queda obert o en curtcircuit.')}],
+  [${pick('Corrige el cableado con ayuda.', 'Corrects the wiring with help.', 'Corregeix el cablejat amb ajuda.')}],
+  [${pick('Monta en serie y verifica las conexiones antes de alimentar.', 'Wires in series and checks connections before powering up.', 'Munta en sèrie i verifica les connexions abans d’alimentar.')}],
+  [*C · ${pick('Medidas', 'Readings', 'Mesures')}*],
+  [${pick('No obtiene medidas válidas.', 'Obtains no valid readings.', 'No obté mesures vàlides.')}],
+  [${pick('Registra la corriente a una o dos frecuencias.', 'Records current at one or two frequencies.', 'Registra el corrent a una o dues freqüències.')}],
+  [${pick('Mide la corriente por debajo, cerca y por encima de la resonancia.', 'Measures current below, near and above resonance.', 'Mesura el corrent per davall, prop i per damunt de la ressonància.')}],
+  [*D · ${pick('Cálculo', 'Calculation', 'Càlcul')}*],
+  [${pick('No calcula la frecuencia de resonancia.', 'Does not calculate the resonant frequency.', 'No calcula la freqüència de ressonància.')}],
+  [${pick('Aplica la fórmula con errores de conversión.', 'Uses the formula with unit conversion errors.', 'Aplica la fórmula amb errors de conversió.')}],
+  [${pick('Convierte L y C al SI y obtiene el resultado en Hz.', 'Converts L and C to SI and gives the result in Hz.', 'Converteix L i C al SI i obté el resultat en Hz.')}],
+  [*E · ${pick('Análisis', 'Analysis', 'Anàlisi')}*],
+  [${pick('No identifica el máximo de corriente.', 'Does not identify the current peak.', 'No identifica el màxim de corrent.')}],
+  [${pick('Localiza el máximo sin contrastarlo con el cálculo.', 'Locates the peak without comparing it to theory.', 'Localitza el màxim sense contrastar-lo amb el càlcul.')}],
+  [${pick('Compara ambas frecuencias y explica una posible desviación.', 'Compares both frequencies and explains a possible difference.', 'Compara les dues freqüències i explica una possible desviació.')}],
+)
+#v(4mm)
+*${pick('Nota', 'Mark', 'Nota')}* = A + B + C + D + E #h(1fr) $f_0 = 1 / (2 pi sqrt(L C))$
+
+#pagebreak()
+#text(fill: accent, weight: "bold")[02   /   ${pick('Registro de calificaciones', 'Grade sheet', 'Registre de qualificacions')}]
+= #title
+#context-line
+#v(6mm)
+
+${pick('Anota 0, 1 o 2 en cada dimensión y suma los cinco valores.', 'Enter 0, 1 or 2 for each criterion and add the five scores.', 'Anota 0, 1 o 2 en cada dimensió i suma els cinc valors.')}
+
+#v(3mm)
+#let students = 20
+#table(
+  columns: (10mm, 1fr, 13mm, 13mm, 13mm, 13mm, 13mm, 21mm),
+  align: (x, _) => if x == 1 { left } else { center },
+  rows: 9mm, inset: 2mm,
+  head([Nº], [${pick('Nombre y apellidos', 'Full name', 'Nom i cognoms')}], [A], [B], [C], [D], [E], [/10]),
+  ..range(1, students + 1).map(n => ([#n], [], [], [], [], [], [], [])).flatten(),
+)
+#text(size: 10pt)[${pick('A · Esquema   /   B · Montaje   /   C · Medidas   /   D · Cálculo   /   E · Análisis', 'A · Diagram   /   B · Assembly   /   C · Readings   /   D · Calculation   /   E · Analysis', 'A · Esquema   /   B · Muntatge   /   C · Mesures   /   D · Càlcul   /   E · Anàlisi')}]
+`,
     ),
     item(
       pick('Piano a dos manos', 'Piano for two hands', 'Piano a dos mans'),

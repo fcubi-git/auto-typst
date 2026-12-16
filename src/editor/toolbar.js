@@ -104,6 +104,11 @@ export function toolbar(ui, project, compile) {
         )
       }),
   )
+  $('equation').onclick = () => {
+    const range = editor.getSelection()
+    const value = editor.getModel().getValueInRange(range) || 'x^2 + y^2 = z^2'
+    edit(range, '$ ' + value + ' $', [2, value.length + 2])
+  }
   $('bold').onclick = () => wrap('*')
   $('italic').onclick = () => wrap('_')
   $('break').onclick = () =>
@@ -123,6 +128,9 @@ export function toolbar(ui, project, compile) {
     $('heading').value = String(/^={1,6}(?=\s)/.exec(line)?.[0].length ?? 0)
     $('undo').disabled = !model.canUndo()
     $('redo').disabled = !model.canRedo()
+    for (const action of ['undo', 'redo'])
+      document.querySelector('[data-command="' + action + '"]').disabled =
+        $(action).disabled
   }
   editor.onDidChangeCursorPosition(sync)
   editor.onDidChangeModelContent(() => queueMicrotask(sync))

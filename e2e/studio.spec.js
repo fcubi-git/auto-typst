@@ -564,7 +564,7 @@ test('idiomas, copia ZIP y recuperación del proyecto anterior', async ({
   await page.click('#menu summary')
   await page.click('#new-project summary')
   await page.click('#templates')
-  await expect(page.locator('#cards button')).toHaveCount(6)
+  await expect(page.locator('#cards button')).toHaveCount(7)
   await page.waitForFunction(
     () =>
       [...document.querySelectorAll('#cards img')].every(
@@ -1092,4 +1092,60 @@ test('IA · espera visible, cancelación y diagnóstico sin mostrar la clave', a
   await expect(page.locator('#reply')).toContainText('no válida')
   await expect(page.locator('#reply')).not.toContainText('private-data')
   await expect(page.locator('#ai-progress')).toBeHidden()
+})
+
+test('menús de edición, inserción y disposición', async ({ page }) => {
+  async function choose(menu, selector) {
+    await page.click('#' + menu + '-menu summary')
+    await page.click(selector, { timeout: 5000 })
+  }
+  await endOfFile(page)
+  await choose('insert', '#equation')
+  await expect(page.locator('.view-lines').first()).toContainText('x^2')
+  await choose('edit', '[data-command=undo]')
+  await expect(page.locator('.view-lines').first()).not.toContainText('x^2')
+  await choose('edit', '[data-command=redo]')
+  await choose('edit', '[data-find^="editor"]')
+  await expect(page.locator('.find-widget .replace-part')).toBeVisible({
+    timeout: 4000,
+  })
+  await page.locator('.find-widget .find-part textarea').fill('x^2')
+  await page.locator('.find-widget .replace-part textarea').fill('a^2')
+  await page.locator('.find-widget .replace-part textarea').press('Enter')
+  await expect(page.locator('.view-lines').first()).toContainText('a^2', {
+    timeout: 3000,
+  })
+  await page.keyboard.press('Escape')
+  await choose('view', '[data-view="workspace right chat"]')
+  await expect(page.locator('#chat')).toBeVisible()
+  await choose('view', '#focus-mode')
+  await expect(page.locator('#editor')).toBeVisible()
+  await expect(page.locator('#chat')).toBeHidden()
+  await page.keyboard.press('Escape')
+  await expect(page.locator('#chat')).toBeVisible()
+  await choose('view', '[data-view="right"]')
+  await expect(page.locator('#workspace')).toBeHidden()
+  await choose('edit', '[data-find="actions.find"]')
+  await expect(page.locator('.find-widget')).toBeVisible()
+})
+test('menú Archivo crea carpeta y añade documentos al ZIP', async ({
+  page,
+}) => {
+  await page.click('#menu > summary')
+  await page.click('#folder')
+  await page.fill('#folder-name', 'material')
+  await page.fill('#path', 'lista')
+  await page.click('#create-form .primary')
+  await expect(
+    page.locator('#files [data-path="material/lista.typ"]'),
+  ).toBeVisible()
+  await page.setInputFiles('#uploads', {
+    name: 'datos.csv',
+    mimeType: 'text/csv',
+    buffer: Buffer.from('x,y'),
+  })
+  await expect(page.locator('#files [data-path="datos.csv"]')).toBeVisible()
+  const zip = await JSZip.loadAsync(await download(page, 'export'))
+  expect(await zip.file('datos.csv').async('string')).toBe('x,y')
+  expect(zip.file('material/lista.typ')).toBeTruthy()
 })

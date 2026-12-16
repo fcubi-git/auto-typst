@@ -121,16 +121,34 @@ function include(path) {
 }
 
 async function files() {
-  const menu = $('#menu')
-  menu.ontoggle = () => {
-    if (!menu.open) $('#new-project').open = false
-  }
-  document.addEventListener('click', (e) => {
-    if (!menu.contains(e.target) || e.target.closest('#menu button'))
-      menu.open = false
-  })
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') menu.open = false
+  $('#upload').onclick = () => $('#uploads').click()
+  $('#uploads').onchange = run(async (event) => {
+    const uploads = [...event.target.files]
+    event.target.value = ''
+    if (!uploads.length) return
+    const paths = new Set(project.files.keys())
+    for (const file of uploads) {
+      validatePath(file.name)
+      if (
+        paths.has(file.name) ||
+        [...paths].some((path) => path.startsWith(file.name + '/'))
+      )
+        throw Error(t('Ruta inválida o duplicada') + ' · ' + file.name)
+      paths.add(file.name)
+    }
+    try {
+      for (const file of uploads) {
+        await project.create(
+          file.name,
+          new Uint8Array(await file.arrayBuffer()),
+        )
+        revision++
+      }
+    } finally {
+      ui.tree()
+      if ($('#tree').hidden) $('[data-panel=tree]').click()
+      await render()
+    }
   })
   $('#export').onclick = run(async () =>
     download('proyecto.zip', await pack(project.files)),
@@ -265,18 +283,33 @@ async function files() {
   })
   $('#new').onclick = () =>
     replace(new Map([['main.typ', encode(blankProject(locale))]]))
-  $('#new-file').onclick = $('#add').onclick = () => {
+  $('#folder').onclick = () => create(true)
+  $('#new-file').onclick = $('#add').onclick = () => create(false)
+  function create(folder) {
     $('#create-form').reset()
+    $('#create-title').textContent = t(
+      folder ? 'Nueva carpeta' : 'Nuevo archivo',
+    )
+    $('#folder-field').hidden = !folder
+    $('#folder-name').required = folder
+    if (folder) $('#path').value = 'tema.typ'
     $('#path-error').textContent = ''
     $('#create').showModal()
+    if (folder) $('#folder-name').focus()
   }
   $('#create-form').onsubmit = async (e) => {
     e.preventDefault()
     try {
       let path = $('#path').value.trim()
       if (!path.endsWith('.typ')) path += '.typ'
+      if (!$('#folder-field').hidden)
+        path = $('#folder-name').value.trim() + '/' + path
       validatePath(path)
-      if (path === '.typ' || project.files.has(path) || /[\r\n"]/.test(path))
+      if (
+        path.split('/').pop() === '.typ' ||
+        project.files.has(path) ||
+        /[\r\n"]/.test(path)
+      )
         throw Error(t('Ruta inválida o duplicada'))
       if (
         [...project.files.keys()].some(
@@ -341,7 +374,7 @@ async function start() {
   const { setup } = await editorModule
   ui = setup(project, change, report, include)
   toolbar(ui, project, compile)
-  layout(() => render().catch(report))
+  layout(() => render().catch(report), ui)
   setupSession()
   await files()
   chat(ui, project, compile, () => revision)

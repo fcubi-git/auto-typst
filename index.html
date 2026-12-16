@@ -10,36 +10,108 @@
   <body>
     <header inert data-start>
       <div class="brand"><b>T</b><strong>Auto Typst</strong></div>
-      <details id="menu">
-        <summary>Archivo <i data-icon="ChevronDown"></i></summary>
-        <div>
-          <details id="new-project">
-            <summary>
-              <i data-icon="FilePlus2"></i>Nuevo proyecto<i
-                data-icon="ChevronDown"
-              ></i>
-            </summary>
-            <button id="new" data-icon="FileText">Proyecto en blanco</button>
-            <button id="templates" data-icon="BookOpen">Plantilla</button>
-          </details>
-          <button id="projects" data-icon="Files">Mis proyectos</button>
-          <button id="github-open" data-icon="Download">
-            Abrir desde GitHub
-          </button>
-          <button id="github-menu" data-icon="CloudUpload">
-            Guardar en GitHub
-          </button>
-          <button id="save-as" data-icon="FilePlus2">Guardar como…</button>
-          <button id="restore" data-icon="Undo2" hidden>
-            Recuperar proyecto anterior
-          </button>
-          <button id="new-file" data-icon="FileText">Nuevo archivo</button>
-          <hr />
-          <button id="load" data-icon="FolderUp">Importar ZIP</button>
-          <button id="export" data-icon="Archive">Exportar ZIP</button>
-          <button id="pdf" data-icon="FileDown">Exportar PDF</button>
-        </div>
-      </details>
+      <nav id="menus">
+        <details id="menu">
+          <summary>Archivo</summary>
+          <div>
+            <details id="new-project">
+              <summary>
+                <i data-icon="FilePlus2"></i>Nuevo proyecto<i
+                  data-icon="ChevronDown"
+                ></i>
+              </summary>
+              <button id="new" data-icon="FileText">Proyecto en blanco</button>
+              <button id="templates" data-icon="BookOpen">Plantilla</button>
+            </details>
+            <button id="projects" data-icon="Files">Mis proyectos</button>
+            <button id="github-open" data-icon="Download">
+              Abrir desde GitHub
+            </button>
+            <button id="github-menu" data-icon="CloudUpload">
+              Guardar en GitHub
+            </button>
+            <button id="save-as" data-icon="FilePlus2">Guardar como…</button>
+            <button id="restore" data-icon="Undo2" hidden>
+              Recuperar proyecto anterior
+            </button>
+            <hr />
+            <button id="new-file" data-icon="FileText">Nuevo archivo</button>
+            <button id="folder" data-icon="FolderPlus">Nueva carpeta</button>
+            <button id="upload" data-icon="Upload">Subir archivos…</button>
+            <hr />
+            <button id="load" data-icon="FolderUp">Importar ZIP</button>
+            <button id="export" data-icon="Archive">Exportar ZIP</button>
+            <button id="pdf" data-icon="FileDown">Exportar PDF</button>
+          </div>
+        </details>
+        <details id="edit-menu">
+          <summary>Edición</summary>
+          <div>
+            <button data-command="undo" data-icon="Undo2">Deshacer</button>
+            <button data-command="redo" data-icon="Redo2">Rehacer</button>
+            <hr />
+            <button data-find="actions.find" data-icon="Search">Buscar</button>
+            <button
+              data-find="editor.action.startFindReplaceAction"
+              data-icon="Replace"
+            >
+              Reemplazar
+            </button>
+          </div>
+        </details>
+        <details id="insert-menu">
+          <summary>Insertar</summary>
+          <div>
+            <button id="equation" data-icon="Sigma">Ecuación</button>
+            <button data-command="insert-table" data-icon="Table2">
+              Tabla
+            </button>
+            <button data-command="insert-image" data-icon="ImagePlus">
+              Imagen
+            </button>
+            <button data-command="insert-chart" data-icon="ChartSpline">
+              Gráfico
+            </button>
+            <hr />
+            <button data-command="code-block" data-icon="SquareCode">
+              Bloque de código
+            </button>
+            <button data-command="insert-outlines" data-icon="ListTree">
+              Índices
+            </button>
+            <button data-command="break" data-icon="SeparatorHorizontal">
+              Salto de página
+            </button>
+          </div>
+        </details>
+        <details id="view-menu">
+          <summary>Ver</summary>
+          <div>
+            <button data-view="workspace right" data-icon="Columns2">
+              Editor y vista previa
+            </button>
+            <button data-view="workspace chat" data-icon="Bot">
+              Editor e IA
+            </button>
+            <button data-view="workspace right chat" data-icon="PanelsTopLeft">
+              Editor, vista previa e IA
+            </button>
+            <hr />
+            <button data-view="workspace" data-icon="SquarePen">
+              Solo editor
+            </button>
+            <button data-view="right" data-icon="Eye">Solo vista previa</button>
+            <hr />
+            <button id="focus-mode" data-icon="Focus">
+              Modo concentración
+            </button>
+          </div>
+        </details>
+      </nav>
+      <button id="exit-focus" hidden data-icon="X">
+        Salir del modo concentración
+      </button>
+      <input id="uploads" type="file" multiple hidden />
       <input id="zip" type="file" accept=".zip" hidden />
       <div class="ribbon" role="group" aria-label="Edición">
         <button id="undo" data-icon="Undo2" title="Deshacer"></button>
@@ -330,7 +402,7 @@
       >
       <output>Cargando Typst…</output>
       <span id="release" title="Versión de Auto Typst"
-        ><b>v17</b> · Caracol supersónico</span
+        ><b>v18</b> · Tortuga fugaz 🐢💫</span
       >
       <span id="version"></span>
       <span id="position"></span>
@@ -824,13 +896,17 @@
     <dialog id="create">
       <form id="create-form">
         <h2>
-          Nuevo archivo<button
+          <span id="create-title">Nuevo archivo</span
+          ><button
             data-close
             type="button"
             title="Cerrar"
             data-icon="X"
           ></button>
         </h2>
+        <label id="folder-field" hidden
+          >Carpeta<input id="folder-name" placeholder="capitulos"
+        /></label>
         <label
           >Ruta del archivo<input
             id="path"

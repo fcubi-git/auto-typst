@@ -1,3 +1,5 @@
+import 'monaco-editor/features/codicon/register.js'
+import 'monaco-editor/editor/contrib/find/browser/findController.js'
 import './typst-language.js'
 import { t } from '../i18n.js'
 import * as monaco from 'monaco-editor/editor/editor.api.js'

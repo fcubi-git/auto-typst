@@ -101,7 +101,7 @@
   "Importar ZIP": ["Import ZIP", "Importa un ZIP"],
   "Exportar ZIP": ["Export ZIP", "Exporta un ZIP"],
   "Exportar PDF": ["Export PDF", "Exporta un PDF"],
-  "Edición": ["Editing", "Edició"],
+  "Edición": ["Edit", "Edició"],
   "Deshacer": ["Undo", "Desfés"],
   "Rehacer": ["Redo", "Refés"],
   "Nivel de título": ["Heading level", "Nivell del títol"],
@@ -791,5 +791,26 @@
   "El token se olvidará al recargar o cerrar.": [
     "The token will be forgotten on reload or close.",
     "El token s’oblidarà en recarregar o tancar."
+  ],
+  "Nueva carpeta": ["New folder", "Carpeta nova"],
+  "Carpeta": ["Folder", "Carpeta"],
+  "Subir archivos…": ["Upload files…", "Puja fitxers…"],
+  "Buscar": ["Find", "Busca"],
+  "Reemplazar": ["Replace", "Substitueix"],
+  "Ecuación": ["Equation", "Equació"],
+  "Imagen": ["Image", "Imatge"],
+  "Ver": ["View", "Visualitza"],
+  "Editor y vista previa": ["Editor and preview", "Editor i vista prèvia"],
+  "Editor e IA": ["Editor and AI", "Editor i IA"],
+  "Editor, vista previa e IA": [
+    "Editor, preview and AI",
+    "Editor, vista prèvia i IA"
+  ],
+  "Solo editor": ["Editor only", "Només editor"],
+  "Solo vista previa": ["Preview only", "Només vista prèvia"],
+  "Modo concentración": ["Focus mode", "Mode de concentració"],
+  "Salir del modo concentración": [
+    "Exit focus mode",
+    "Ix del mode de concentració"
   ]
 }
