@@ -13,7 +13,19 @@ Usa Node 22.12+ o 24. Ejecuta `npm ci` y `npm run dev`. Para probar la versión 
 
 La cinta modifica la sintaxis Typst del texto seleccionado o de las líneas activas. Incluye deshacer, rehacer, títulos, listas, alineación, código en línea y en bloque, imágenes, tablas y saltos de página. Usa la barra izquierda para alternar archivos, editor, vista continua y asistente. Los botones verdes con una marca lateral indican qué paneles están abiertos. El engranaje de la barra izquierda abre **Opciones**. Puedes activar el modo oscuro sin configurar la IA. La hoja y el PDF conservan los colores del documento. El robot abre el asistente. El desplegable del diccionario está en la barra inferior.
 
-El selector inferior permite elegir español, inglés o valenciano. Es independiente del diccionario. Cambiar de idioma recarga la aplicación y conserva los archivos. **Archivo → Nuevo proyecto** permite crear un **Proyecto en blanco** con numeración de páginas y una guía de fuentes o elegir **Plantilla**. Hay siete opciones en el idioma de la interfaz.
+El selector inferior permite elegir español, inglés o valenciano. Es independiente del diccionario. Cambiar de idioma recarga la aplicación y conserva los archivos. **Archivo → Nuevo proyecto** permite crear un **Proyecto en blanco** con numeración de páginas y una guía de fuentes o elegir **Plantilla**. Hay siete plantillas integradas en el idioma de la interfaz.
+
+### Galería de plantillas
+
+**Compartidas** lee la [rama pública de plantillas](https://github.com/fcubi-git/auto-typst/tree/plantillas) al abrir la galería. Pulsar una tarjeta crea una copia independiente. Tus compañeros no necesitan una cuenta de GitHub. Si falla GitHub se muestran las últimas copias guardadas en el navegador o las **Integradas**. Los proyectos ya creados se mantienen intactos.
+
+**Mis plantillas** contiene las copias privadas del perfil y dispositivo actuales. Para añadir una, elige **Archivo → Guardar como plantilla…**. Exporta también un ZIP antes de borrar los datos del navegador.
+
+Para actualizar el examen compartido, conecta GitHub como propietario con permiso de escritura sobre el repositorio configurado. Abre **Archivo → Nuevo proyecto → Plantilla → Compartidas**. Pulsa **Editar plantilla base** bajo Examen y confirma la creación del borrador. Edita el proyecto y pulsa **Guardar plantilla base → Confirmar publicación**. El guardado local y la aceptación de propuestas de IA nunca publican cambios por sí solos. Si el token era temporal tendrás que volver a conectar tras abrir el borrador. El diálogo de publicación también permite eliminar la base previa confirmación. El borrador local se conserva.
+
+Para crear una base nueva usa **Archivo → Guardar como plantilla…** y marca **Publicar en la colección compartida**. Todos los archivos se harán públicos. Revisa antes las imágenes, los datos personales y cualquier material de evaluación. Cada idioma tiene su propia carpeta. Los cambios en español no se traducen automáticamente.
+
+Un fork puede configurar `templatesRepository` y `templatesBranch` en `public/config.json`. Copia la rama de plantillas al repositorio público que controles. Usa una carpeta por idioma y plantilla, por ejemplo `es/examen/main.typ`. La interfaz de administración requiere que la cuenta de GitHub sea propietaria del repositorio personal y tenga escritura. GitHub decide los permisos efectivos. Evita conceder escritura a terceros en ese repositorio si deben tener solo lectura.
 
 La plantilla **Examen** muestra la cabecera original del IES El Vinalopó únicamente en la primera página. El proyecto conserva la imagen en `imagenes/`. El espacio de respuesta queda en blanco. Las cuatro preguntas suman diez puntos y la numeración se ajusta al número de hojas. Para añadir un ejercicio utiliza `#question(5, 2)[Enunciado]` y ajusta la puntuación.
 
@@ -70,7 +82,9 @@ En **Opciones → Configuración de IA → Gemini**, introduce la clave o reutil
 
 El indicador de espera distingue la respuesta de la IA de la compilación local. **Detener** cancela la espera y conserva la pregunta. Una solicitud que haya llegado al proveedor puede consumir cuota igualmente.
 
-La IA es opcional. Pulsa **Intro** para enviar y **Mayús + Intro** para escribir otra línea. Puedes preguntar sin editar. El proveedor recibe la instrucción, el archivo activo completo y hasta ocho intercambios recientes de ese archivo. El botón **+** del chat borra la conversación. El chat y el historial de deshacer se pierden al recargar. Puedes insertar en el cursor, añadir al final o editar el archivo mediante cambios puntuales. Con texto seleccionado, elige **Editar selección** para sustituirlo o **Completar selección** para conservarlo y continuar justo después. El resto del proyecto se usa localmente para comprobar la compilación. La propuesta se compila y se muestra para aceptar o rechazar antes de escribir en el editor. Usa solo endpoints de confianza.
+La IA es opcional. Pulsa **Intro** para enviar y **Mayús + Intro** para escribir otra línea. Puedes preguntar sin editar. Por defecto el proveedor recibe la instrucción, el archivo activo completo y hasta ocho intercambios recientes de ese archivo. El botón **+** del chat borra la conversación. El chat y el historial de deshacer se pierden al recargar. Puedes insertar en el cursor, añadir al final o editar el archivo mediante cambios puntuales. Con texto seleccionado, elige **Editar selección** para sustituirlo o **Completar selección** para conservarlo y continuar justo después. El resto del proyecto se usa localmente para comprobar la compilación. La propuesta se compila y se muestra para aceptar o rechazar antes de escribir en el editor. Usa solo endpoints de confianza.
+
+Elige **Editar proyecto completo** en el chat para trabajar con varios archivos. Cada envío en ese modo comparte con el proveedor todos los archivos `.typ` existentes, incluidos los que no estén abiertos, y hasta ocho intercambios del modo de proyecto. Evita enviar documentos con datos sensibles. La IA propone cambios en archivos de texto existentes. Las imágenes y demás recursos binarios se usan localmente en la compilación. Revisa las diferencias por archivo y acepta o rechaza el conjunto. Puedes deshacer los cambios en cada archivo por separado.
 
 ## Guardar en GitHub
 
