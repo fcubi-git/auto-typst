@@ -1971,3 +1971,10 @@ body.concentrate {
 .composer-actions button {padding:7px 8px;font-size:12px}
 
 #attach:disabled {opacity:.45;cursor:not-allowed}
+
+#menu > div {width:min(315px,96vw)}
+#menu kbd {margin-left:auto;font:inherit;font-size:12px;color:inherit;opacity:.8}
+#library .actions {flex-wrap:wrap;margin:12px 0}
+#library .actions button {color:var(--green);border:1px solid var(--line)}
+#filter-projects {width:100%;margin-bottom:10px}
+#protect .actions {flex-wrap:wrap}

@@ -18,6 +18,32 @@ export function menus(ui) {
       ui.editor.trigger('menu', find)
     }
   })
+  window.addEventListener(
+    'keydown',
+    (event) => {
+      if (
+        !(event.ctrlKey || event.metaKey) ||
+        event.altKey ||
+        event.isComposing
+      )
+        return
+      const key = event.key.toLowerCase()
+      const command =
+        key === 'o' && !event.shiftKey
+          ? 'projects'
+          : key === 's'
+            ? event.shiftKey
+              ? 'save-as'
+              : 'github-menu'
+            : null
+      if (!command) return
+      event.preventDefault()
+      event.stopPropagation()
+      if (!event.repeat && !document.querySelector('dialog[open]'))
+        document.getElementById(command).click()
+    },
+    true,
+  )
   let alt = false,
     previous
   function leave() {

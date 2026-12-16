@@ -28,6 +28,12 @@ export function setupLibrary(project, reload) {
       error.textContent = e.message
     }
   }
+  const filter = $('#filter-projects')
+  filter.oninput = () => {
+    const needle = filter.value.trim().toLowerCase()
+    for (const row of container.children)
+      row.hidden = !row.firstChild.textContent.toLowerCase().includes(needle)
+  }
   async function refresh() {
     container.replaceChildren()
     await project.flush()
@@ -96,7 +102,10 @@ export function setupLibrary(project, reload) {
     )
   }
   $('#projects').onclick = $('#current-project').onclick = run(async () => {
+    filter.value = ''
     dialog.showModal()
+    filter.focus()
     await refresh()
+    filter.oninput()
   })
 }

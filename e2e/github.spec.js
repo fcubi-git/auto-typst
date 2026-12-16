@@ -172,7 +172,6 @@ test('GitHub · alta, edición incremental, reanudación, colisión y permisos',
   await page.click('#menu > summary')
   await page.click('#github-menu')
   await expect(page.locator('#gh-folder')).toHaveValue('apuntes')
-  await page.click('#gh-save')
   await expect(status).toContainText('guardado')
   expect(state.commits[1].fileChanges.additions.map((f) => f.path)).toEqual([
     'apuntes/sub/a.typ',
@@ -325,12 +324,11 @@ test('Mis proyectos · abrir una carpeta, guardar cambios y crear una copia inde
   await page.fill('#github-defaults [name=root]', 'clase')
   await page.click('#github-defaults button')
   await page.keyboard.press('Escape')
-  await page.click('#menu > summary')
+  await page.keyboard.press('Control+o')
   await page.click('#github-open')
   await page.fill('#gh-token', token)
   await page.check('#gh-remember')
   await page.click('#gh-login button')
-  await page.click('#gh-browse .primary')
   await expect(page.locator('#gh-results button')).toHaveCount(2)
   await page.click('#gh-results button:text("examenes/ohm")')
   await expect(page.locator('#project-name')).toHaveValue('ohm')
@@ -351,14 +349,12 @@ test('Mis proyectos · abrir una carpeta, guardar cambios y crear una copia inde
   await page.click('#menu > summary')
   await page.click('#github-menu')
   await expect(page.locator('#gh-folder')).toHaveValue('examenes/ohm')
-  await page.click('#gh-save')
   await expect(page.locator('#gh-status')).toContainText('guardado')
   expect(state.commits[0].fileChanges.additions.map((x) => x.path)).toEqual([
     'examenes/ohm/main.typ',
   ])
   await page.keyboard.press('Escape')
-  await page.click('#menu > summary')
-  await page.click('#save-as')
+  await page.keyboard.press('Control+Shift+s')
   await page.fill('#project-name', 'Examen motores eléctricos')
   await page.click('#proceed')
   await expect(page.locator('#current-project')).toHaveText(
@@ -459,7 +455,7 @@ test('versión visible en la barra inferior y en opciones', async ({ page }) => 
   }
 })
 
-test('Alt y F10 abren Archivo y Esc devuelve el foco al editor', async ({
+test('Alt y F10 abren Proyecto y Esc devuelve el foco al editor', async ({
   page,
 }) => {
   await start(page)
@@ -480,4 +476,46 @@ test('Alt y F10 abren Archivo y Esc devuelve el foco al editor', async ({
     await page.keyboard.press('Escape')
     await expect(page.locator('#editor :focus')).toHaveCount(1)
   }
+})
+
+test('Proyecto · atajos y copia activa con vínculo independiente', async ({
+  page,
+}) => {
+  const state = await github(page)
+  await start(page)
+  await page.locator('.view-lines').first().click()
+  await page.keyboard.press('Control+s')
+  await page.fill('#gh-token', token)
+  await page.check('#gh-remember')
+  await page.click('#gh-login button')
+  await page.click('#gh-load')
+  await page.fill('#gh-folder', 'clase/original')
+  await page.click('#gh-save')
+  await expect(page.locator('#gh-status')).toContainText('guardado')
+  await page.keyboard.press('Escape')
+  await page.keyboard.press('Control+Shift+s')
+  await page.fill('#project-name', 'Copia')
+  await page.click('#cloud-copy')
+  await expect(page.locator('#gh-folder')).toHaveValue('clase/copia')
+  await page.fill('#gh-folder', 'clase/original')
+  await page.click('#gh-save')
+  await expect(page.locator('#gh-status')).toContainText('otra carpeta')
+  state.taken = false
+  await page.fill('#gh-folder', 'clase/copia')
+  await page.click('#gh-save')
+  await expect(page.locator('#current-project')).toHaveText('Copia')
+  await expect(page.locator('output')).toContainText('ms')
+  await page.keyboard.press('Control+o')
+  await expect(page.locator('#project-list .saved')).toHaveCount(2)
+  await page.fill('#filter-projects', 'original')
+  await expect(page.locator('#project-list article:visible')).toHaveCount(1)
+  await page.click('#library [data-close]')
+  await page.locator('.view-lines').first().click()
+  await page.keyboard.press('Control+End')
+  await page.keyboard.insertText(' cambio')
+  await page.keyboard.press('Control+s')
+  await expect(page.locator('#gh-status')).toContainText('guardado')
+  expect(state.commits.at(-1).fileChanges.additions[0].path).toBe(
+    'clase/copia/main.typ',
+  )
 })

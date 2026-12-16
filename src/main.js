@@ -200,12 +200,28 @@ async function files() {
   )
 
   const protect = $('#protect')
-  setupGithub(project, replace)
-  $('#save-as').onclick = () =>
+  const copyToCloud = setupGithub(project, replace, reload)
+  $('#cloud-copy').onclick = () => {
+    const title = nameInput.value.trim()
+    if (!title || names.has(title.toLowerCase())) {
+      $('#backup-error').textContent = t(
+        'Elige un nombre único para el proyecto.',
+      )
+      return
+    }
+    protect.close()
+    copyToCloud(title)
+  }
+  $('#save-as').onclick = () => {
     replace(new Map(project.files), project.title + ' — ' + t('Copia'))
+    $('#cloud-copy').hidden = false
+    $('#proceed').textContent = t('Guardar solo aquí')
+  }
   function replace(next, title = t('Proyecto en blanco'), link) {
     if (next && !next.has('main.typ'))
       throw Error(t('Falta main.typ en la raíz'))
+    $('#cloud-copy').hidden = true
+    $('#proceed').textContent = t('Continuar')
     incoming = next
     associate = link
     $('#project-label').hidden = !next
@@ -249,7 +265,10 @@ async function files() {
     }
   }
   $('#restore').hidden = !project.hasPrevious
-  $('#restore').onclick = () => replace(null)
+  $('#restore').onclick = () => {
+    $('#library').close()
+    replace(null)
+  }
   $('#locale').disabled = false
   $('#locale').onchange = run(async () => {
     document.body.inert = true

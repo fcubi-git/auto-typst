@@ -12,39 +12,42 @@
       <div class="brand"><b>T</b><strong>Auto Typst</strong></div>
       <nav id="menus">
         <details id="menu">
-          <summary>Archivo</summary>
+          <summary>Proyecto</summary>
           <div>
             <details id="new-project">
               <summary>
-                <i data-icon="FilePlus2"></i>Nuevo proyecto<i
+                <i data-icon="FilePlus2"></i>Nuevo<i
                   data-icon="ChevronDown"
                 ></i>
               </summary>
               <button id="new" data-icon="FileText">Proyecto en blanco</button>
               <button id="templates" data-icon="BookOpen">Plantilla</button>
             </details>
-            <button id="projects" data-icon="Files">Mis proyectos</button>
-            <button id="github-open" data-icon="Download">
-              Abrir desde GitHub
+            <button
+              id="projects"
+              data-icon="Files"
+              aria-keyshortcuts="Control+O"
+            >
+              Abrir…<kbd>Ctrl+O</kbd>
             </button>
-            <button id="github-menu" data-icon="CloudUpload">
-              Guardar en GitHub
+            <button
+              id="github-menu"
+              data-icon="CloudUpload"
+              aria-keyshortcuts="Control+S"
+            >
+              Guardar<kbd>Ctrl+S</kbd>
             </button>
-            <button id="save-as" data-icon="FilePlus2">Guardar como…</button>
-            <button id="save-template" data-icon="BookOpen">
-              Guardar como plantilla…
+            <button
+              id="save-as"
+              data-icon="FilePlus2"
+              aria-keyshortcuts="Control+Shift+S"
+            >
+              Guardar copia como…<kbd>Ctrl+Mayús+S</kbd>
             </button>
-            <button id="restore" data-icon="Undo2" hidden>
-              Recuperar proyecto anterior
-            </button>
-            <hr />
-            <button id="new-file" data-icon="FileText">Nuevo archivo</button>
-            <button id="folder" data-icon="FolderPlus">Nueva carpeta</button>
-            <button id="upload" data-icon="Upload">Subir archivos…</button>
             <hr />
             <button id="load" data-icon="FolderUp">Importar ZIP</button>
             <button id="export" data-icon="Archive">Exportar ZIP</button>
-            <button id="pdf" data-icon="FileDown">Exportar PDF</button>
+            <button id="pdf" data-icon="FileDown">Descargar PDF</button>
           </div>
         </details>
         <details id="edit-menu">
@@ -59,6 +62,14 @@
               data-icon="Replace"
             >
               Reemplazar
+            </button>
+            <hr />
+            <button id="new-file" data-icon="FileText">Nuevo archivo</button>
+            <button id="folder" data-icon="FolderPlus">Nueva carpeta</button>
+            <button id="upload" data-icon="Upload">Subir archivos…</button>
+            <hr />
+            <button id="save-template" data-icon="BookOpen">
+              Guardar como plantilla…
             </button>
           </div>
         </details>
@@ -360,8 +371,12 @@
           </div>
           <input type="file" id="attachment" hidden />
           <div id="attached" hidden>
-            <div><strong id="attachment-name"></strong>
-              <button type="button" id="detach" title="Quitar adjunto">×</button></div>
+            <div>
+              <strong id="attachment-name"></strong>
+              <button type="button" id="detach" title="Quitar adjunto">
+                ×
+              </button>
+            </div>
             <select id="delivery" aria-label="Enviar como">
               <option value="text">Extraer texto en el navegador</option>
               <option value="original">Enviar archivo original</option>
@@ -384,7 +399,15 @@
               aria-label="Mensaje"
             ></textarea>
             <div class="composer-actions">
-              <button type="button" data-icon="Paperclip" id="attach" disabled title="Adjuntar archivo">Adjuntar</button>
+              <button
+                type="button"
+                data-icon="Paperclip"
+                id="attach"
+                disabled
+                title="Adjuntar archivo"
+              >
+                Adjuntar
+              </button>
               <button
                 id="ideas"
                 type="button"
@@ -429,7 +452,7 @@
       >
       <output>Cargando Typst…</output>
       <span id="release" title="Versión de Auto Typst"
-        >v23 · Trueno silencioso ⚡🤫</span
+        >v24 · Tortuga veloz 🐢💨</span
       >
       <span id="version"></span>
       <span id="position"></span>
@@ -491,6 +514,20 @@
         >En este navegador · El estado compara los archivos locales con la
         última copia de GitHub conocida.</small
       >
+      <div class="actions">
+        <button id="github-open" data-icon="Download">
+          Abrir desde GitHub
+        </button>
+        <button id="restore" data-icon="Undo2" hidden>
+          Recuperar proyecto anterior
+        </button>
+      </div>
+      <input
+        id="filter-projects"
+        type="search"
+        placeholder="Buscar proyecto…"
+        aria-label="Buscar proyecto…"
+      />
       <div id="project-list"></div>
       <p class="error" role="alert"></p>
     </dialog>
@@ -523,6 +560,7 @@
       <p id="backup-error" role="alert" class="error"></p>
       <div class="actions">
         <button data-close autofocus>Cancelar</button
+        ><button id="cloud-copy" hidden>Guardar en GitHub</button
         ><button id="proceed">Continuar</button>
       </div>
     </dialog>
@@ -1045,14 +1083,20 @@
                 required
                 autocomplete="off"
             /></label>
-            <small>Al conectar se comprueba la lectura de un PDF de prueba sin tus archivos. Puede consumir cuota.</small>
+            <small
+              >Al conectar se comprueba la lectura de un PDF de prueba sin tus
+              archivos. Puede consumir cuota.</small
+            >
             <small id="key-state" hidden></small>
             <div id="gemini-catalog" hidden>
               <button type="button" id="refresh-models">
                 Actualizar modelos
               </button>
               <button type="button" id="test-gemini">Probar modelo</button>
-              <small>La prueba envía un saludo sin el documento y puede consumir cuota.</small>
+              <small
+                >La prueba envía un saludo sin el documento y puede consumir
+                cuota.</small
+              >
               <small id="model-status" role="status"></small>
             </div>
             <label>Modelo<select id="models"></select></label>

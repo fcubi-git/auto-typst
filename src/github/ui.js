@@ -20,10 +20,12 @@ import {
 const $ = (id) => document.getElementById(id)
 const field = (name) => $('gh-' + name)
 
-export function setupGithub(project, accept) {
+export function setupGithub(project, accept, reload) {
   setupDefaults()
   const dialog = $('github-dialog')
-  let opening = false
+  let opening = false,
+    copyTitle,
+    quick
   const results = field('results')
   const repoInput = field('repo')
   const branch = field('branch')
@@ -154,9 +156,25 @@ export function setupGithub(project, accept) {
       (field('repos').options.length === 1
         ? field('repos').options[0].value
         : '')
-    folder.value = target?.folder || suggestion(project.title, prefs.root)
+    folder.value = copyTitle
+      ? suggestion(
+          copyTitle,
+          target?.folder.split('/').slice(0, -1).join('/') ?? prefs.root,
+        )
+      : target?.folder || suggestion(project.title, prefs.root)
     if (target || prefs.repo) await load(signal, target?.branch || prefs.branch)
     else status()
+    if (
+      quick &&
+      target &&
+      repo?.isPrivate &&
+      repo.id === target.repoId &&
+      branch.value === target.branch &&
+      folder.value === target.folder &&
+      baseline(project.id, target)
+    )
+      await save(signal)
+    if (opening && repo) await explore(signal)
   }
   async function explore(signal) {
     results.replaceChildren()
@@ -257,62 +275,92 @@ export function setupGithub(project, accept) {
     e.preventDefault()
     if (!repo) return run((s) => load(s))
     if (opening) return run(explore)
-    run(async (signal) => {
-      const { key: token, login } = credential('github')
-      const target = {
-        login,
-        repoId: repo.id,
-        repo: repo.nameWithOwner,
-        branch: branch.value.trim(),
-        folder: folder.value.trim(),
-      }
-      const previous = baseline(project.id, target)
-      const result = await saveProject({
-        ...target,
-        repo,
-        token,
-        signal,
-        message: field('message').value.trim(),
-        files: new Map(project.files),
-        previous,
-      })
-      signal.throwIfAborted()
-      if (!result) associate(project.id, target, previous)
-      if (result) {
-        try {
-          associate(project.id, target, result)
-        } catch {
-          throw Error(
-            t(
-              'Commit creado. No se pudo guardar la referencia local. Comprueba GitHub.',
-            ),
-          )
-        }
-        field('message').value = ''
-      }
-      status(
-        result
-          ? t('Proyecto guardado en GitHub.')
-          : t('No hay cambios pendientes.'),
-      )
-      field('link').href =
-        'https://github.com/' +
-        repo.nameWithOwner +
-        '/commit/' +
-        (result ?? previous).oid
-      field('link').hidden = false
+    run(save)
+  }
+  async function save(signal) {
+    const { key: token, login } = credential('github')
+    const target = {
+      login,
+      repoId: repo.id,
+      repo: repo.nameWithOwner,
+      branch: branch.value.trim(),
+      folder: folder.value.trim(),
+    }
+    const last = linked(project.id)
+    if (
+      copyTitle &&
+      last?.repoId === target.repoId &&
+      last.branch === target.branch &&
+      (target.folder === last.folder ||
+        target.folder.startsWith(last.folder + '/'))
+    )
+      throw Error(t('La copia necesita otra carpeta.'))
+    const previous = copyTitle ? null : baseline(project.id, target)
+    const files = new Map(project.files)
+    const result = await saveProject({
+      ...target,
+      repo,
+      token,
+      signal,
+      message: field('message').value.trim(),
+      files,
+      previous,
     })
+    signal.throwIfAborted()
+    if (copyTitle && result) {
+      const id = await project.replace(files, copyTitle)
+      try {
+        associate(id, target, result)
+      } catch {
+        alert(
+          t('Copia local creada. No se pudo guardar el vínculo con GitHub.'),
+        )
+      }
+      reload()
+      return
+    }
+    if (!result) associate(project.id, target, previous)
+    if (result) {
+      try {
+        associate(project.id, target, result)
+      } catch {
+        throw Error(
+          t(
+            'Commit creado. No se pudo guardar la referencia local. Comprueba GitHub.',
+          ),
+        )
+      }
+      field('message').value = ''
+    }
+    status(
+      result
+        ? t('Proyecto guardado en GitHub.')
+        : t('No hay cambios pendientes.'),
+    )
+    field('link').href =
+      'https://github.com/' +
+      repo.nameWithOwner +
+      '/commit/' +
+      (result ?? previous).oid
+    field('link').hidden = false
   }
   dialog.onclose = () => {
     controller?.abort()
     field('login').reset()
   }
-  function show(open) {
+  function show(open, title) {
+    copyTitle = title
+    quick = !open && !title && !!credential('github')
+    $('library').close()
     opening = open
     repo = null
     results.replaceChildren()
     field('heading').textContent = t(
-      open ? 'Abrir desde GitHub' : 'Guardar en GitHub',
+      open
+        ? 'Abrir desde GitHub'
+        : title
+          ? 'Guardar copia como…'
+          : 'Guardar en GitHub',
     )
     field('fields').disabled = field('fields').hidden = true
     field('write').hidden = field('write').disabled = open
@@ -326,4 +374,5 @@ export function setupGithub(project, accept) {
   }
   $('github-open').onclick = () => show(true)
   $('github-menu').onclick = () => show(false)
+  return (title) => show(false, title)
 }

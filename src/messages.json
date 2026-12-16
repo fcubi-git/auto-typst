@@ -1,4 +1,12 @@
 {
+  "Proyecto": ["Project", "Projecte"],
+  "Nuevo": ["New", "Nou"],
+  "Abrir…": ["Open…", "Obri…"],
+  "Guardar copia como…": ["Save a copy as…", "Guarda una còpia com a…"],
+  "Ctrl+Mayús+S": ["Ctrl+Shift+S", "Ctrl+Maj+S"],
+  "Buscar proyecto…": ["Search projects…", "Busca un projecte…"],
+  "Guardar solo aquí": ["Save locally only", "Guarda només ací"],
+  "La copia necesita otra carpeta.": ["Choose another folder for the copy.", "La còpia necessita una altra carpeta."],
   "La propuesta contiene LaTeX o Markdown. No se aplicaron cambios.": ["The proposal contains LaTeX or Markdown. No changes were made.", "La proposta conté LaTeX o Markdown. No s’han aplicat canvis."],
   "Adjuntar archivo": ["Attach file", "Adjunta un fitxer"],
   "Adjuntar": ["Attach", "Adjunta"],

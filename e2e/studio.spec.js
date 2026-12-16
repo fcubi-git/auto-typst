@@ -597,6 +597,7 @@ test('idiomas, copia ZIP y recuperación del proyecto anterior', async ({
   await page.click('#proceed')
   await expect(page.locator('.sheet')).toHaveCount(2)
   await page.click('#menu summary')
+  await page.click('#projects')
   await page.click('#restore')
   await page.click('#proceed')
   await expect(page.locator('output')).toContainText('ms')
@@ -1147,10 +1148,10 @@ test('menús de edición, inserción y disposición', async ({ page }) => {
   await choose('edit', '[data-find="actions.find"]')
   await expect(page.locator('.find-widget')).toBeVisible()
 })
-test('menú Archivo crea carpeta y añade documentos al ZIP', async ({
+test('menú Edición crea carpeta y añade documentos al ZIP', async ({
   page,
 }) => {
-  await page.click('#menu > summary')
+  await page.click('#edit-menu > summary')
   await page.click('#folder')
   await page.fill('#folder-name', 'material')
   await page.fill('#path', 'lista')
