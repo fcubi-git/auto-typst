@@ -6,11 +6,18 @@ Editor de Typst en el navegador con Monaco, compilador WASM local, vista SVG, PD
 
 Usa Node 22.12+ o 24. Ejecuta `npm ci` y `npm run dev`. Para probar la versión estática ejecuta `npm run build` y `npm run preview`.
 
+- **Archivo** permite crear un proyecto, un archivo o una carpeta con su primer archivo Typst. **Subir archivos** añade recursos a la raíz del proyecto sin sobrescribir los existentes. Para colocar una imagen en el texto usa **Insertar → Imagen**.
+- **Edición** incluye deshacer, rehacer, buscar y reemplazar en el archivo activo.
+- **Insertar** ofrece ecuaciones, tablas, imágenes, gráficos, bloques de código, índices y saltos de página. **Ecuación** convierte la selección en una fórmula Typst o inserta un ejemplo editable.
+- **Ver** organiza el editor, la vista previa y el chat. En pantallas estrechas se muestra un panel cada vez. **Modo concentración** oculta las barras auxiliares. Pulsa Esc o el botón de salida para recuperar la disposición anterior.
+
 La cinta modifica la sintaxis Typst del texto seleccionado o de las líneas activas. Incluye deshacer, rehacer, títulos, listas, alineación, código en línea y en bloque, imágenes, tablas y saltos de página. Usa la barra izquierda para alternar archivos, editor, vista continua y asistente. Los botones verdes con una marca lateral indican qué paneles están abiertos. El engranaje de la barra izquierda abre **Opciones**. Puedes activar el modo oscuro sin configurar la IA. La hoja y el PDF conservan los colores del documento. El robot abre el asistente. El desplegable del diccionario está en la barra inferior.
 
-El selector inferior permite elegir español, inglés o valenciano. Es independiente del diccionario. Cambiar de idioma recarga la aplicación y conserva los archivos. **Archivo → Nuevo proyecto** permite crear un **Proyecto en blanco** con numeración de páginas y una guía de fuentes o elegir **Plantilla**. Hay seis opciones en el idioma de la interfaz.
+El selector inferior permite elegir español, inglés o valenciano. Es independiente del diccionario. Cambiar de idioma recarga la aplicación y conserva los archivos. **Archivo → Nuevo proyecto** permite crear un **Proyecto en blanco** con numeración de páginas y una guía de fuentes o elegir **Plantilla**. Hay siete opciones en el idioma de la interfaz.
 
-La plantilla **Examen** muestra la cabecera original del IES El Vinalopó únicamente en la primera página. El proyecto conserva la imagen en `imagenes/`. Las cuatro preguntas suman diez puntos y la numeración se ajusta al número de hojas. Para añadir un ejercicio utiliza `#question(5, 2)[Enunciado]` y ajusta la puntuación.
+La plantilla **Examen** muestra la cabecera original del IES El Vinalopó únicamente en la primera página. El proyecto conserva la imagen en `imagenes/`. El espacio de respuesta queda en blanco. Las cuatro preguntas suman diez puntos y la numeración se ajusta al número de hojas. Para añadir un ejercicio utiliza `#question(5, 2)[Enunciado]` y ajusta la puntuación.
+
+**Rúbrica de práctica** incluye una matriz de evaluación del montaje y la comprobación de un circuito RLC y una segunda hoja para anotar las calificaciones de 20 estudiantes. Escribe entre 0 y 2 puntos por dimensión y suma los cinco valores a mano. Puedes cambiar el número de filas en `#let students = 20`.
 
 En **Piano a dos manos**, el fragmento del *Himno a la alegría* está en A4 horizontal. En `main.typ`, edita la melodía en `right` y los acordes en `left`. El archivo `piano.typ` genera los pentagramas en clave de sol y de fa en cuarta línea. Scoryst convierte la notación MEI en una partitura vectorial.
 
@@ -79,7 +86,7 @@ En **Opciones → GitHub** puedes guardar repositorio, rama y carpeta raíz. Por
 
 El guardado es manual. Si otra persona cambia la misma carpeta, revisa los cambios en GitHub antes de continuar. Puedes abrir otra copia o guardar en una carpeta nueva. Los cambios en proyectos vecinos de la misma rama permiten continuar si se comprueba que la carpeta vinculada sigue intacta. La app no fusiona ni borra archivos remotos.
 
-La barra inferior y el pie de Opciones identifican la versión publicada con un número y un apodo.
+La barra inferior y el pie de Opciones identifican la versión publicada con un número, un apodo y dos emojis.
 
 ## Credenciales
 

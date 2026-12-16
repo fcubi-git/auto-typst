@@ -1,13 +1,13 @@
 # Cómo retomar Auto Typst
 
-Actualizado el 15 de diciembre de 2026. La [app pública](https://auto-typst.perkycaramel32.chatgpt.site/) corresponde al código de aplicación del commit `b92554a`. La entrega se divide entre la rama `codex/vite-typst-smoke` (fases 0 y 1) y `codex/studio` (fases 2 a 4). Comprueba el estado de los PR antes de partir de `main`. El segundo cambio se construyó sobre el primero.
+Actualizado el 15 de diciembre de 2026. La [app pública](https://auto-typst.perkycaramel32.chatgpt.site/) corresponde al código de aplicación del commit `c114fc8`. La entrega se divide entre la rama `codex/vite-typst-smoke` (fases 0 y 1) y `codex/studio` (fases 2 a 4). Comprueba el estado de los PR antes de partir de `main`. El segundo cambio se construyó sobre el primero.
 
 ## Primeros diez minutos
 
 1. Lee [AGENTS.md](AGENTS.md). Conserva Vite, Vanilla JS ESM y el procesamiento local. Evita introducir un backend, Git dentro de la aplicación o proxies CORS.
 2. Usa Node 24, ejecuta `npm ci` y luego `npm run dev`. Abre la dirección que imprime Vite. OPFS requiere HTTPS o localhost.
 3. Ejecuta `npm test` y `npm run build`. En esta entrega pasaron 19 pruebas de Node. Vite avisa del tamaño del módulo de Monaco, que se carga por separado. El aviso no impide generar `dist/`.
-4. Instala Chromium con `npx playwright install chromium` y ejecuta `npm run test:e2e` después del build. Si ya hay Chromium del sistema, usa `CHROMIUM_PATH=/usr/bin/chromium npm run test:e2e`. La versión 17 pasó las 9 pruebas de Chromium de `e2e/github.spec.js`. La versión 14 pasó las 31 pruebas que tenía entonces. Los proveedores de IA y GitHub se simulan en estas pruebas.
+4. Instala Chromium con `npx playwright install chromium` y ejecuta `npm run test:e2e` después del build. Si ya hay Chromium del sistema, usa `CHROMIUM_PATH=/usr/bin/chromium npm run test:e2e`. La versión 18 pasó 8 pruebas de Chromium de interfaz, proyectos y plantillas. La versión 14 pasó las 31 pruebas que tenía entonces. Los proveedores de IA y GitHub se simulan en estas pruebas.
 5. Para revisar el build manualmente usa `npm run preview`. No lo abras desde file://. Si Playwright espera al servidor sin arrancar, comprueba el puerto 4197 y el host. Vite llegó a escuchar en ::1 mientras la prueba consultaba 127.0.0.1. La configuración actual fija IPv4.
 
 ## Dónde intervenir
@@ -56,7 +56,7 @@ Actualizado el 15 de diciembre de 2026. La [app pública](https://auto-typst.per
 - El cambio de proyecto se encola tras las escrituras y se bloquea si quedan rutas sin guardar. Recuperar el proyecto anterior intercambia los identificadores activo y anterior sin borrar los demás. El ZIP de seguridad se crea a partir de los datos en memoria, también si ha fallado el almacenamiento local.
 - Se comprobó el guardado cerrando Chromium y abriéndolo de nuevo con un perfil persistente. El navegador decide si muestra el aviso de cierre con escrituras pendientes. La navegación privada y la limpieza del almacenamiento pueden borrar todos los proyectos locales. Evita abrir varias pestañas de edición simultáneas.
 - La interfaz se traduce en src/i18n.js antes de cargar los documentos. En messages.json cada entrada española contiene las versiones inglesa y valenciana, en ese orden. El cambio de idioma espera a que se guarden los archivos y recarga la página. Los mensajes externos de Typst y del navegador pueden tener otro idioma.
-- src/templates.js genera seis plantillas y el proyecto en blanco en tres idiomas. Cada plantilla contiene un Map de archivos. El libro debe conservar sus tres capítulos tanto en la miniatura como al abrirlo, guardar y exportar el ZIP. La miniatura de piano se generó a partir de su PDF en public/examples/piano.webp para evitar cargar Scoryst al abrir la galería. Las demás usan el compilador local. El SVG de Typst contiene marcas HTML que hay que serializar como XML para mostrarlo mediante img. Prueba los dieciocho documentos al actualizar el compilador.
+- src/templates.js genera siete plantillas y el proyecto en blanco en tres idiomas. Cada plantilla contiene un Map de archivos. El libro debe conservar sus tres capítulos tanto en la miniatura como al abrirlo, guardar y exportar el ZIP. La miniatura de piano se generó a partir de su PDF en public/examples/piano.webp para evitar cargar Scoryst al abrir la galería. Las demás usan el compilador local. El SVG de Typst contiene marcas HTML que hay que serializar como XML para mostrarlo mediante img. Prueba los dieciocho documentos al actualizar el compilador.
 - La cabecera del ZIP original está en public/templates/cabecera-docum-vinalopo-26-27.png. Typst evalúa el contador dentro de header para mostrar la imagen solo en la primera página. Solo el proyecto de examen lleva ese PNG en el Map como Uint8Array. Codifica con TextEncoder solo las cadenas. Para ver números como 1/4 utiliza `numbering: "1/1"`. El numerador y el denominador se actualizan automáticamente.
 - Piano usa MEI. El lector ABC de esta versión dibujó dos líneas en clave de sol al probar dos voces. En MEI se definen explícitamente G en segunda línea y F en cuarta. Las pruebas comprueban los glifos de ambas claves y los nueve acordes de los ocho compases.
 - El modo oscuro se conserva en auto-typst.theme. El control de apariencia queda fuera del formulario de la IA para poder usarlo sin proveedor. La hoja permanece blanca. Al añadir nuevas fuentes locales actualiza tanto seed-engine.js como src/compiler/client.js y revisa la licencia.
@@ -75,6 +75,13 @@ Actualizado el 15 de diciembre de 2026. La [app pública](https://auto-typst.per
 La aplicación pública es un despliegue estático de Sites, proyecto `appgprj_6b1ef5ed3df8819189ffc1d83ea1e31f`. GitHub contiene el código de desarrollo. Un push al repositorio de GitHub no actualiza la web automáticamente.
 
 Tras verificar los tests, publica la carpeta dist completa en el mismo sitio con su manifiesto de alojamiento y conserva el dominio para que los usuarios mantengan acceso a OPFS. No incluyas node_modules, claves ni datos de navegador. Comprueba el estado final del despliegue, el acceso público y la URL. Anota arriba el commit publicado. En el entorno de esta entrega faltaban los scripts auxiliares de Sites y se usó el repositorio de publicación con un archivo tar del build.
+
+## Versión 18 · Tortuga fugaz 🐢💫
+
+- `src/editor/menus.js` reutiliza las acciones de la cinta. Mantén los imports de `findController` y `features/codicon/register.js` en la configuración de Monaco. Sin el segundo el buscador muestra cuadrados vacíos. Los textos internos de ese control vienen en inglés.
+- `src/editor/layout.js` restaura los paneles al salir del modo concentración. A 750 px o menos ofrece vistas individuales. La opción de carpeta crea un primer archivo porque el proyecto conserva rutas de archivos y GitHub omite carpetas vacías.
+- El PDF del examen tiene cuatro hojas sin rayado. La rúbrica RLC ocupa dos hojas con 20 alumnos. Si aumentas el valor de `students`, revisa la paginación. Comprueba los tres idiomas con `npm test`.
+- En cada publicación cambia también los dos emojis de `#release`.
 
 ## GitHub y versión 17 · Caracol supersónico
 
