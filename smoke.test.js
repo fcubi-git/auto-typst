@@ -407,3 +407,43 @@ test('índices por categoría y tabla de contenido con profundidad limitada', as
     assert.equal(svg.split(word).length - 1, 2, word)
   assert.equal(svg.split('Sección').length - 1, 1)
 })
+
+test('IA de proyecto · edición conjunta, aislamiento y validación de rutas', async () => {
+  const files = seed()
+  files.set('imagen.png', new TextEncoder().encode('privado'))
+  const edits = [
+    {
+      path: 'main.typ',
+      changes: [{ find: 'Circuitos eléctricos', replace: 'Lección' }],
+    },
+    {
+      path: 'capitulos/tema1.typ',
+      changes: [{ find: 'Impedancia inductiva', replace: 'Ejercicio' }],
+    },
+  ]
+  const options = {
+    files,
+    selection: { path: 'main.typ', action: 'project', selected: '' },
+    instruction: 'Edita los títulos',
+    current: () => true,
+    compile: await createLocalEngine(),
+    ask: async (prompt) => {
+      assert.match(prompt, /Impedancia inductiva/)
+      assert.doesNotMatch(prompt, /privado/)
+      return { files: edits }
+    },
+  }
+  const { changes, svg } = await propose(options)
+  assert.equal(changes.size, 2)
+  assert.match(svg, /Ejercicio/)
+  assert.match(files.get('main.typ'), /Circuitos eléctricos/)
+  for (const path of ['imagen.png', '../main.typ', 'otro.typ', 'main.typ']) {
+    await assert.rejects(
+      propose({
+        ...options,
+        ask: async () => ({ files: [edits[0], { ...edits[1], path }] }),
+      }),
+      /Ruta/,
+    )
+  }
+})

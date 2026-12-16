@@ -812,5 +812,60 @@
   "Salir del modo concentración": [
     "Exit focus mode",
     "Ix del mode de concentració"
+  ],
+  "Proyecto completo": ["Entire project", "Projecte complet"],
+  "Editar proyecto completo": [
+    "Edit entire project",
+    "Edita el projecte complet"
+  ],
+  "Se envían todos los archivos .typ del proyecto y su conversación. Hasta 3 reintentos con coste.": [
+    "All project .typ files and this conversation are sent. Up to 3 paid retries.",
+    "S’envien tots els fitxers .typ del projecte i la conversa. Fins a 3 reintents amb cost."
+  ],
+  "Cambios aceptados. Puedes deshacerlos en cada archivo.": [
+    "Changes accepted. Undo in each file.",
+    "Canvis acceptats. Pots desfer-los en cada fitxer."
+  ],
+  "Guardar como plantilla…": ["Save as template…", "Guarda com a plantilla…"],
+  "Guardar plantilla base": ["Save base template", "Guarda la plantilla base"],
+  "Colección": ["Collection", "Col·lecció"],
+  "Compartidas": ["Shared", "Compartides"],
+  "Integradas": ["Built-in", "Integrades"],
+  "Mis plantillas": ["My templates", "Les meues plantilles"],
+  "Nombre de la plantilla": ["Template name", "Nom de la plantilla"],
+  "Publicar en la colección compartida": [
+    "Publish to the shared collection",
+    "Publica en la col·lecció compartida"
+  ],
+  "No hay plantillas.": ["No templates.", "No hi ha plantilles."],
+  "Usar plantilla": ["Use template", "Usa la plantilla"],
+  "Editar plantilla base": ["Edit base template", "Edita la plantilla base"],
+  "Eliminar": ["Delete", "Elimina"],
+  "Cargando…": ["Loading…", "Carregant…"],
+  "Sin conexión con GitHub. Copias locales.": [
+    "GitHub unavailable. Showing cached copies.",
+    "Sense connexió amb GitHub. Còpies locals."
+  ],
+  "GitHub no disponible. Se muestran las integradas.": [
+    "GitHub unavailable. Showing built-in templates.",
+    "GitHub no disponible. Es mostren les integrades."
+  ],
+  "Público · Se publicarán todos los archivos del proyecto.": [
+    "Public · All project files will be published.",
+    "Públic · Es publicaran tots els fitxers del projecte."
+  ],
+  "Copia privada en este navegador.": [
+    "Private copy in this browser.",
+    "Còpia privada en este navegador."
+  ],
+  "Confirmar publicación": ["Confirm publication", "Confirma la publicació"],
+  "Plantilla guardada.": ["Template saved.", "Plantilla guardada."],
+  "Eliminar plantilla base": [
+    "Delete base template",
+    "Elimina la plantilla base"
+  ],
+  "¿Eliminar esta plantilla compartida de GitHub? Se conserva el borrador local.": [
+    "Delete this shared template from GitHub? Your local draft will be kept.",
+    "Vols eliminar esta plantilla compartida de GitHub? Es conserva l’esborrany local."
   ]
 }

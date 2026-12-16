@@ -1,7 +1,7 @@
 import { geminiBase, geminiError } from './gemini-models.js'
 import { libraryHint } from './library.js'
 import { t } from '../i18n.js'
-import { encode } from '../fs/opfs-manager.js'
+import { encode, decode } from '../fs/opfs-manager.js'
 
 export const providers = {
   gemini: {
@@ -104,6 +104,8 @@ export async function request(config, prompt, signal) {
 }
 
 const instructions = {
+  project:
+    'Puedes editar varios archivos .typ existentes. Devuelve {"files":[{"path":"main.typ","changes":[{"find":"texto original único","replace":"texto nuevo"}]}]}. Agrupa por ruta exacta. Cada coincidencia debe ser literal, única y sin solapamientos. Incluye solo los archivos modificados. Mantén coherentes las referencias.',
   cursor:
     'Inserta exactamente entre before y after, incluso a mitad de palabra. Devuelve únicamente el texto que falta.',
   end: 'Añade al final del archivo. Incluye los saltos de línea necesarios al principio de tu texto.',
@@ -158,10 +160,18 @@ export async function propose({
   language = 'es',
 }) {
   const { path, action, before, selected, after, eol } = selection
+  const multi = action === 'project'
+  const sources = new Map()
+  if (multi)
+    for (const [name, bytes] of files)
+      if (name.endsWith('.typ'))
+        sources.set(name, typeof bytes === 'string' ? bytes : decode(bytes))
   const whole = action === 'file'
-  const context = whole
-    ? { path, source: selected }
-    : { path, before, selected, after }
+  const context = multi
+    ? { active: path, files: Object.fromEntries(sources) }
+    : whole
+      ? { path, source: selected }
+      : { path, before, selected, after }
   const prompt = [
     'Eres un asistente conversacional de Typst. Responde en ' +
       language +
@@ -170,7 +180,7 @@ export async function propose({
     'Historial de esta conversación: ' + JSON.stringify(history),
     instructions[action],
     libraryHint(instruction, selected, history),
-    whole
+    whole || multi
       ? ''
       : 'Formato {"replacement":"texto nuevo"}. before y after son de solo lectura y contiguos al fragmento. Respeta los espacios y la puntuación. No repitas el contexto.',
     'Petición: ' + instruction,
@@ -187,29 +197,57 @@ export async function propose({
     check()
     if (typeof result?.answer === 'string' && result.answer.trim())
       return { answer: result.answer }
-    const text = whole
-      ? applyChanges(selected, result.changes)
-      : result.replacement
-    if (typeof text !== 'string')
-      throw Error(t('Falta el fragmento de sustitución.'))
-    const replacement = text.replace(/\r\n?|\n/g, eol)
-    const updated =
-      before + (action === 'complete' ? selected : '') + replacement + after
-    if (updated === before + selected + after)
-      throw Error(t('La propuesta no contiene cambios.'))
     const candidate = new Map(files)
-    candidate.set(path, encode(updated))
+    const changes = new Map()
+    let proposal
+    if (multi) {
+      if (!Array.isArray(result?.files))
+        throw Error(t('Faltan los cambios del archivo.'))
+      const seen = new Set()
+      for (const entry of result.files) {
+        const name = entry?.path
+        if (!sources.has(name) || seen.has(name))
+          throw Error(t('Ruta inválida o duplicada'))
+        seen.add(name)
+        const source = sources.get(name)
+        const updated = applyChanges(source, entry.changes).replace(
+          /\r\n?|\n/g,
+          source.includes('\r\n') ? '\r\n' : '\n',
+        )
+        if (updated !== source) changes.set(name, updated)
+      }
+      if (!changes.size) throw Error(t('La propuesta no contiene cambios.'))
+      proposal = { changes }
+    } else {
+      const text = whole
+        ? applyChanges(selected, result.changes)
+        : result.replacement
+      if (typeof text !== 'string')
+        throw Error(t('Falta el fragmento de sustitución.'))
+      const replacement = text.replace(/\r\n?|\n/g, eol)
+      const updated =
+        before + (action === 'complete' ? selected : '') + replacement + after
+      if (updated === before + selected + after)
+        throw Error(t('La propuesta no contiene cambios.'))
+
+      changes.set(path, updated)
+      proposal = { updated, replacement }
+    }
+    for (const [name, text] of changes) candidate.set(name, encode(text))
     const { ok, diagnostics, svg } = await compile(
       candidate,
-      updated.includes('@preview/') ? 'svg' : 'check',
+      multi || proposal.updated.includes('@preview/') ? 'svg' : 'check',
     )
     check()
     const errors = diagnostics.filter((d) => d.severity === 'error')
     if (ok === false && !errors.length)
       throw Error(t('Compilación sin resultado'))
-    if (!errors.length) return { updated, replacement, svg }
-    // Never relay compiler output from other files to the provider.
-    if (attempt === 3 || errors.some((d) => d.file !== path))
+    if (!errors.length) return { ...proposal, svg }
+    // Only send diagnostics for sources in the chosen scope.
+    if (
+      attempt === 3 ||
+      errors.some((d) => (multi ? !sources.has(d.file) : d.file !== path))
+    )
       throw Error(
         t('No se aplicaron cambios. ') +
           errors.map((d) => d.file + ':' + d.line + ' ' + d.message).join('\n'),
@@ -219,7 +257,12 @@ export async function propose({
       JSON.stringify(result) +
       '\nErrores: ' +
       JSON.stringify(
-        errors.map(({ line, column, message }) => ({ line, column, message })),
+        errors.map(({ file, line, column, message }) => ({
+          file,
+          line,
+          column,
+          message,
+        })),
       )
   }
 }

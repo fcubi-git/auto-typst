@@ -1,9 +1,9 @@
 import { setupLibrary } from './fs/library.js'
-import { showSvg } from './editor/svg-image.js'
+import { setupGallery } from './gallery.js'
 import { setupSession, warnOnExit } from './session.js'
 import { setupGithub } from './github/ui.js'
 import { locale, t, translatePage } from './i18n.js'
-import { templates, blankProject, examHeader } from './templates.js'
+import { blankProject } from './templates.js'
 import './styles.css'
 import { mountIcons } from './editor/icons.js'
 import { mountFigureControls } from './editor/figures.js'
@@ -232,50 +232,7 @@ async function files() {
       $('#backup-error').textContent = e.message
     }
   })
-  $('#templates').onclick = async () => {
-    $('#gallery').showModal()
-    if ($('#cards').children.length) return
-    const error = $('#gallery-error')
-    error.textContent = ''
-    try {
-      const response = await fetch('templates/' + examHeader)
-      if (!response.ok) throw Error(examHeader + ' HTTP ' + response.status)
-      const bytes = new Uint8Array(await response.arrayBuffer())
-      if ($('#cards').children.length) return
-      for (const { name, files } of templates(locale, bytes)) {
-        const button = document.createElement('button')
-        const img = document.createElement('img')
-        img.alt = ''
-        button.append(img, name)
-        $('#cards').append(button)
-        const next = new Map(
-          [...files].map(([path, value]) => [
-            path,
-            typeof value === 'string' ? encode(value) : value,
-          ]),
-        )
-        button.onclick = () => {
-          $('#gallery').close()
-          replace(next, name)
-        }
-        if (files.has('piano.typ')) {
-          img.className = 'landscape'
-          img.src = 'examples/piano.webp'
-          continue
-        }
-        compile(next, 'svg')
-          .then(({ svg, diagnostics }) => {
-            if (!svg) throw Error(diagnostics.map((d) => d.message).join(' · '))
-            showSvg(img, svg)
-          })
-          .catch((e) => {
-            error.textContent = e.message
-          })
-      }
-    } catch (e) {
-      error.textContent = e.message
-    }
-  }
+  setupGallery(project, replace, compile)
   $('#zip').onchange = run(async (event) => {
     const file = event.target.files[0]
     event.target.value = ''

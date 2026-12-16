@@ -794,7 +794,7 @@ dialog button + button {
 }
 #cards {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
   gap: 12px;
 }
 #cards button {
@@ -1820,4 +1820,45 @@ body.concentrate {
 }
 .concentrate #editor {
   grid-row: 2;
+}
+#collection {
+  width: auto;
+  margin: 0;
+  border: 1px solid var(--line);
+  font-weight: 600;
+}
+#collection-status {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+#gallery .actions {
+  justify-content: space-between;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+#cards > div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+#cards button {
+  overflow-wrap: anywhere;
+  align-items: center;
+}
+#cards button:first-child {
+  flex: 1;
+}
+#cards button.edit-base {
+  background: var(--green);
+  color: white;
+}
+#template-note {
+  overflow-wrap: anywhere;
+}
+#share-label {
+  margin-top: 12px;
+}
+#publish-base {
+  min-width: max-content;
 }

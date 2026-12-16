@@ -14,7 +14,7 @@ async function api(token, signal, path, body) {
     response = await fetch('https://api.github.com' + path, {
       method: body ? 'POST' : 'GET',
       headers: {
-        Authorization: 'Bearer ' + token,
+        ...(token ? { Authorization: 'Bearer ' + token } : {}),
         Accept: 'application/vnd.github+json',
         ...(body ? { 'Content-Type': 'application/json' } : {}),
       },
@@ -187,6 +187,32 @@ export async function saveProject({
   return { oid, hashes: [...hashes] }
 }
 
+// A deletion is scoped to the exact snapshot opened in the gallery.
+// GitHub rejects the commit if the branch has advanced in the meantime.
+export async function deleteTemplate(token, signal, repo, link) {
+  const { folder, branch, tracking } = link
+  safePath(folder)
+  if (
+    !/^(es|en|va)\/[^/]+$/.test(folder) ||
+    !tracking.hashes.some(([path]) => path === 'main.typ')
+  )
+    throw Error(t('Ruta de GitHub no válida.'))
+  const deletions = tracking.hashes.map(([path]) => ({
+    path: folder + '/' + safePath(path),
+  }))
+  const input = {
+    branch: { repositoryNameWithOwner: repo.nameWithOwner, branchName: branch },
+    expectedHeadOid: tracking.oid,
+    message: { headline: 'Auto Typst · − ' + folder },
+    fileChanges: { deletions },
+  }
+  const result = await api(token, signal, '/graphql', {
+    query: mutation,
+    variables: { input },
+  })
+  if (!result?.createCommitOnBranch?.commit?.oid) throw Error(t(network))
+}
+
 export async function hashBytes(bytes) {
   return base64(new Uint8Array(await crypto.subtle.digest('SHA-256', bytes)))
 }
@@ -243,14 +269,34 @@ export async function browse(token, signal, repo, branch) {
         hashes = []
       for (const item of items) {
         downloadSignal.throwIfAborted()
-        const blob = await api(
-          token,
-          downloadSignal,
-          endpoint + 'blobs/' + item.sha,
-        )
-        if (blob.encoding !== 'base64' || typeof blob.content !== 'string')
-          throw Error(t(network))
-        const data = Uint8Array.from(atob(blob.content), (c) => c.charCodeAt(0))
+        let data
+        if (token) {
+          const blob = await api(
+            token,
+            downloadSignal,
+            endpoint + 'blobs/' + item.sha,
+          )
+          if (blob.encoding !== 'base64' || typeof blob.content !== 'string')
+            throw Error(t(network))
+          data = Uint8Array.from(atob(blob.content), (c) => c.charCodeAt(0))
+        } else {
+          // Read immutable public content without spending one REST call per file.
+          const url =
+            'https://raw.githubusercontent.com/' +
+            repo.nameWithOwner +
+            '/' +
+            oid +
+            '/' +
+            item.path.split('/').map(encodeURIComponent).join('/')
+          const response = await fetch(url, {
+            signal: downloadSignal,
+            credentials: 'omit',
+            redirect: 'error',
+            referrerPolicy: 'no-referrer',
+          })
+          if (!response.ok) throw Error(t(network))
+          data = new Uint8Array(await response.arrayBuffer())
+        }
         if (data.length !== item.size) throw Error(t(network))
         const path = item.path.slice(folder.length + 1)
         files.set(path, data)

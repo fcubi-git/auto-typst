@@ -17,12 +17,14 @@ export function selectionBridge(ui, badge, mode) {
     const end = range.getEndPosition()
     const position = (p) => p.lineNumber + ':' + p.column
     const label =
-      ui.active +
-      (action === 'file'
-        ? ''
-        : ' · ' +
-          position(start) +
-          (range.isEmpty() ? '' : ' – ' + position(end)))
+      action === 'project'
+        ? t('Proyecto completo') + ' · ' + ui.models.size + ' .typ'
+        : ui.active +
+          (action === 'file'
+            ? ''
+            : ' · ' +
+              position(start) +
+              (range.isEmpty() ? '' : ' – ' + position(end)))
     return { path: ui.active, action, range, label }
   }
 
@@ -32,6 +34,7 @@ export function selectionBridge(ui, badge, mode) {
     if (!selection) return
     const selected = !selection.isEmpty()
     if (previousPath !== ui.active || selected !== hadSelection) {
+      const project = mode.value === 'project'
       mode.replaceChildren()
       if (selected) {
         mode.add(new Option(t('Editar selección'), 'edit'))
@@ -41,6 +44,8 @@ export function selectionBridge(ui, badge, mode) {
       }
       mode.add(new Option(t('Insertar al final del archivo'), 'end'))
       mode.add(new Option(t('Editar archivo activo'), 'file'))
+      mode.add(new Option(t('Editar proyecto completo'), 'project'))
+      if (project) mode.value = 'project'
       previousPath = ui.active
       hadSelection = selected
     }

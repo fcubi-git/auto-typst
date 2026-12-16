@@ -17,7 +17,6 @@ function log(message, type = '') {
 
 async function compare(ui, selection, after) {
   const { diffLines } = await import('diff')
-  $('diff').replaceChildren()
   const { path, label } = selection
   const before = ui.models.get(path).getValue()
   const title = document.createElement('strong')
@@ -83,12 +82,18 @@ export function chat(ui, project, compile, revision) {
         t(' en ') +
         new URL(endpoint(config)).host
       : t('Usa el engranaje para conectar tu proveedor de IA.')
-    $('scope').textContent = config
-      ? t(
-          'Se envían el archivo activo y su conversación reciente. Hasta 3 reintentos de edición con coste.',
-        )
-      : t('Sin clave, los archivos permanecen en este dispositivo.')
+    $('scope').textContent =
+      config && $('ai-mode').value === 'project'
+        ? t(
+            'Se envían todos los archivos .typ del proyecto y su conversación. Hasta 3 reintentos con coste.',
+          )
+        : config
+          ? t(
+              'Se envían el archivo activo y su conversación reciente. Hasta 3 reintentos de edición con coste.',
+            )
+          : t('Sin clave, los archivos permanecen en este dispositivo.')
   }
+  $('ai-mode').addEventListener('change', update)
   let lookup, catalog, draftCatalog
   const select = $('models')
   const refresh = $('refresh-models')
@@ -283,11 +288,12 @@ export function chat(ui, project, compile, revision) {
     busy = true
     update()
     log(selection.label + ' · ' + instruction, 'question')
-    const history = turns.get(selection.path) ?? []
+    const thread = selection.action === 'project' ? 'project' : selection.path
+    const history = turns.get(thread) ?? []
     status.textContent = ''
     $('ai-stage').textContent = t('Pensando…')
     try {
-      const { answer, updated, replacement, svg } = await propose({
+      const { answer, updated, replacement, svg, changes } = await propose({
         history,
         language: { es: 'español', en: 'English', va: 'valencià' }[locale],
         files: new Map(project.files),
@@ -306,7 +312,7 @@ export function chat(ui, project, compile, revision) {
       if (signal.aborted) return
       if (answer) {
         turns.set(
-          selection.path,
+          thread,
           [...history, { user: instruction, assistant: answer }].slice(-8),
         )
         log(answer, 'answer')
@@ -314,14 +320,26 @@ export function chat(ui, project, compile, revision) {
         $('prompt').value = ''
         return
       }
-      await compare(ui, selection, updated)
+      $('diff').replaceChildren()
+      if (changes) {
+        for (const [path, text] of changes)
+          await compare(ui, { path, label: path }, text)
+      } else await compare(ui, selection, updated)
       if (signal.aborted) {
         $('diff').replaceChildren()
         return
       }
       if (version !== revision())
         throw Error(t('El documento cambió. Vuelve a solicitar la edición.'))
-      pending = { selection, replacement, version, instruction, svg }
+      pending = {
+        thread,
+        changes,
+        selection,
+        replacement,
+        version,
+        instruction,
+        svg,
+      }
       status.textContent = t('Compilación correcta. Revisa los cambios.')
       $('prompt').value = ''
     } catch (error) {
@@ -342,7 +360,7 @@ export function chat(ui, project, compile, revision) {
     }
   }
   function finish(message) {
-    const path = pending.selection.path
+    const path = pending.thread
     turns.set(
       path,
       [
@@ -363,6 +381,23 @@ export function chat(ui, project, compile, revision) {
     const { selection, replacement, version } = pending
     if (revision() !== version)
       return finish(t('El proyecto cambió. Se descartó la propuesta anterior.'))
+    if (pending.changes) {
+      for (const [path, text] of pending.changes) {
+        const model = ui.models.get(path)
+        model.pushStackElement()
+        model.pushEditOperations(
+          [],
+          [{ range: model.getFullModelRange(), text }],
+          () => null,
+        )
+        model.pushStackElement()
+      }
+      return finish(
+        t('Cambios aceptados. Puedes deshacerlos en cada archivo.') +
+          ' ' +
+          [...pending.changes.keys()].join(', '),
+      )
+    }
     const { path, range } = selection
     ui.open(path)
     ui.editor.pushUndoStop()

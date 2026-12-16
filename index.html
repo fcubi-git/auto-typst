@@ -31,6 +31,9 @@
               Guardar en GitHub
             </button>
             <button id="save-as" data-icon="FilePlus2">Guardar como…</button>
+            <button id="save-template" data-icon="BookOpen">
+              Guardar como plantilla…
+            </button>
             <button id="restore" data-icon="Undo2" hidden>
               Recuperar proyecto anterior
             </button>
@@ -114,6 +117,14 @@
       <input id="uploads" type="file" multiple hidden />
       <input id="zip" type="file" accept=".zip" hidden />
       <div class="ribbon" role="group" aria-label="Edición">
+        <button
+          id="publish-base"
+          class="primary"
+          hidden
+          data-icon="CloudUpload"
+        >
+          Guardar plantilla base
+        </button>
         <button id="undo" data-icon="Undo2" title="Deshacer"></button>
         <button id="redo" data-icon="Redo2" title="Rehacer"></button>
         <em></em>
@@ -198,6 +209,7 @@
           Salto de página
         </button>
       </div>
+
       <a
         id="syntax"
         href="https://typst.app/docs/reference/syntax/"
@@ -402,7 +414,7 @@
       >
       <output>Cargando Typst…</output>
       <span id="release" title="Versión de Auto Typst"
-        ><b>v18</b> · Tortuga fugaz 🐢💫</span
+        ><b>v19</b> · Pingüino tropical 🐧🌴</span
       >
       <span id="version"></span>
       <span id="position"></span>
@@ -421,8 +433,40 @@
       <h2>
         Plantillas<button data-close title="Cerrar" data-icon="X"></button>
       </h2>
+      <div class="actions">
+        <select id="collection" aria-label="Colección">
+          <option value="shared">Compartidas</option>
+          <option value="builtin">Integradas</option>
+          <option value="personal">Mis plantillas</option>
+        </select>
+        <small id="collection-status" role="status"></small>
+      </div>
       <div id="cards"></div>
       <p id="gallery-error" role="alert" class="error"></p>
+    </dialog>
+    <dialog id="template-dialog">
+      <h2>
+        <span id="template-title"></span
+        ><button data-close title="Cerrar" data-icon="X"></button>
+      </h2>
+      <form id="template-form">
+        <label
+          >Nombre de la plantilla<input
+            id="template-name"
+            required
+            maxlength="90"
+        /></label>
+        <label id="share-label" hidden
+          ><input type="checkbox" id="share-template" /> Publicar en la
+          colección compartida</label
+        >
+        <p id="template-note"></p>
+        <p id="template-error" class="error" role="alert"></p>
+        <button id="delete-template" type="button" class="error" hidden>
+          Eliminar plantilla base
+        </button>
+        <button id="template-submit" class="primary">Guardar</button>
+      </form>
     </dialog>
     <dialog id="library">
       <h2>

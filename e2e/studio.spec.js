@@ -564,7 +564,7 @@ test('idiomas, copia ZIP y recuperación del proyecto anterior', async ({
   await page.click('#menu summary')
   await page.click('#new-project summary')
   await page.click('#templates')
-  await expect(page.locator('#cards button')).toHaveCount(7)
+  await expect(page.locator('#cards button:visible')).toHaveCount(7)
   await page.waitForFunction(
     () =>
       [...document.querySelectorAll('#cards img')].every(

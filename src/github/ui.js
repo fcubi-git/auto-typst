@@ -86,6 +86,7 @@ export function setupGithub(project, accept) {
       status()
     }
     showStorage()
+    document.dispatchEvent(new Event('github-account'))
   }
   function reset() {
     controller?.abort()
