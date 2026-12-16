@@ -867,5 +867,87 @@
   "¿Eliminar esta plantilla compartida de GitHub? Se conserva el borrador local.": [
     "Delete this shared template from GitHub? Your local draft will be kept.",
     "Vols eliminar esta plantilla compartida de GitHub? Es conserva l’esborrany local."
+  ],
+  "Crear archivo desde el actual": [
+    "Create file from current document",
+    "Crea un fitxer a partir de l’actual"
+  ],
+  "Crear solucionario del examen": [
+    "Create an exam answer key",
+    "Crea el solucionari de l’examen"
+  ],
+  "Crea una copia del examen en soluciones.typ con cada solución razonada debajo del enunciado correspondiente. Conserva el original.": [
+    "Create a copy of the exam in solutions.typ with a worked solution below each question. Keep the original.",
+    "Crea una còpia de l’examen en solucions.typ amb cada solució raonada davall de l’enunciat corresponent. Conserva l’original."
+  ],
+  "Archivos nuevos. El original se conserva.": [
+    "New files. The original will be kept.",
+    "Fitxers nous. Es conserva l’original."
+  ],
+  "Archivos creados": ["Files created", "Fitxers creats"],
+  "Crear archivos": ["Create files", "Crea els fitxers"],
+  "Archivo vacío": ["Empty file", "Fitxer buit"],
+  "Vista y PDF": ["Preview and PDF", "Vista i PDF"],
+  "Faltan soluciones. Envía una respuesta por pregunta.": [
+    "Missing solutions. Send one answer per question.",
+    "Falten solucions. Envia una resposta per pregunta."
+  ],
+  "Se esperaba una copia independiente. No se modificó el original.": [
+    "Expected a separate copy. The original is unchanged.",
+    "S’esperava una còpia independent. No s’ha modificat l’original."
+  ],
+  "Recibiendo…": ["Receiving…", "Rebent…"],
+  "Probando DeepSeek…": ["Testing DeepSeek…", "Provant DeepSeek…"],
+  "Revisa el modelo y el tamaño de la solicitud.": [
+    "Check the model and request size.",
+    "Revisa el model i la grandària de la sol·licitud."
+  ],
+  "Comprueba la clave de DeepSeek.": [
+    "Check your DeepSeek key.",
+    "Comprova la clau de DeepSeek."
+  ],
+  "Saldo insuficiente en DeepSeek.": [
+    "Insufficient DeepSeek balance.",
+    "Saldo insuficient en DeepSeek."
+  ],
+  "Revisa el acceso a la API de DeepSeek.": [
+    "Check DeepSeek API access.",
+    "Revisa l’accés a l’API de DeepSeek."
+  ],
+  "Comprueba el identificador del modelo.": [
+    "Check the model ID.",
+    "Comprova l’identificador del model."
+  ],
+  "Demasiadas solicitudes. Espera antes de reintentar.": [
+    "Too many requests. Wait before retrying.",
+    "Massa sol·licituds. Espera abans de tornar-ho a provar."
+  ],
+  "El servicio no está disponible. Inténtalo más tarde.": [
+    "Service unavailable. Try again later.",
+    "El servei no està disponible. Torna-ho a provar més tard."
+  ],
+  "Respuesta demasiado larga. Divide la petición en partes.": [
+    "Response too long. Split your request into parts.",
+    "Resposta massa llarga. Dividix la petició en parts."
+  ],
+  "DeepSeek no pudo completar la respuesta.": [
+    "DeepSeek could not complete its response.",
+    "DeepSeek no ha pogut completar la resposta."
+  ],
+  "Se interrumpió la respuesta de DeepSeek. Vuelve a enviar el mensaje.": [
+    "DeepSeek response interrupted. Resend the message.",
+    "S’ha interromput la resposta de DeepSeek. Torna a enviar el missatge."
+  ],
+  "Conexión interrumpida. Comprueba la red y los permisos del navegador. Se conserva tu mensaje.": [
+    "Connection interrupted. Check your network and browser permissions. Your message has been kept.",
+    "Connexió interrompuda. Comprova la xarxa i els permisos del navegador. Es conserva el missatge."
+  ],
+  "La respuesta llegó incompleta. Vuelve a enviar el mensaje.": [
+    "Incomplete response. Resend the message.",
+    "La resposta ha arribat incompleta. Torna a enviar el missatge."
+  ],
+  "Capítulos preparados en este dispositivo sin consumir cuota.": [
+    "Chapters prepared locally without using API quota.",
+    "Capítols preparats en este dispositiu sense consumir quota."
   ]
 }

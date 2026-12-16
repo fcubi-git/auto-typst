@@ -37,11 +37,11 @@ export function startCompiler(report) {
     else task.resolve(result)
   }
   worker.postMessage({ assets })
-  return (files, mode) =>
+  return (files, mode, entry) =>
     new Promise((resolve, reject) => {
       if (failure) return reject(failure)
       const id = ++serial
       pending.set(id, { resolve, reject })
-      worker.postMessage({ files, mode, id })
+      worker.postMessage({ files, mode, entry, id })
     })
 }

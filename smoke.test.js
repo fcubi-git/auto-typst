@@ -447,3 +447,131 @@ test('IA de proyecto · edición conjunta, aislamiento y validación de rutas', 
     )
   }
 })
+
+test('crea capítulos consecutivos vacíos sin tocar el original ni consumir cuota', async () => {
+  const files = new Map([
+    ['docs/examen.typ', encode('Original')],
+    ['docs/capitulo1.typ', encode('Anterior')],
+  ])
+  const options = {
+    files,
+    selection: {
+      action: 'cursor',
+      path: 'docs/examen.typ',
+      before: 'Original',
+      after: '',
+      selected: '',
+      eol: '\n',
+    },
+    instruction:
+      'crea tres capitulos vacios en tres archivos de nombres consecutivos y extensión .typ',
+    current: () => true,
+    ask: () => assert.fail('envío innecesario'),
+    compile: () => assert.fail('archivos vacíos'),
+  }
+  const { created } = await propose(options)
+  assert.deepEqual(
+    [...created],
+    [2, 3, 4].map((n) => ['docs/capitulo' + n + '.typ', '']),
+  )
+  assert.equal(files.size, 2)
+  const result = await propose({
+    ...options,
+    instruction: 'Otros capítulos',
+    ask: async () => ({
+      create: [
+        { name: 'a.typ', source: '' },
+        { name: 'b.typ', source: '' },
+      ],
+    }),
+  })
+  assert.deepEqual([...result.created.keys()], ['docs/a.typ', 'docs/b.typ'])
+  await assert.rejects(
+    propose({
+      ...options,
+      instruction: 'archivo',
+      ask: async () => ({ create: { name: '../test.typ', source: '' } }),
+    }),
+    /Ruta/,
+  )
+})
+
+test('solucionario independiente · cuatro preguntas, recursos relativos y PDF', async () => {
+  const { files } = templates(
+    'es',
+    new Uint8Array(readFileSync('public/templates/' + examHeader)),
+  )[3]
+  const source = files.get('main.typ')
+  files.set('soluciones.typ', 'Previo')
+  const compile = await createLocalEngine()
+  const options = {
+    files,
+    selection: {
+      action: 'cursor',
+      path: 'main.typ',
+      before: '',
+      after: source,
+      selected: '',
+      eol: '\n',
+    },
+    instruction:
+      'toma el archivo actual que esta en edición, que es un examen y haz otro que en los huecos en blanco ponga las soluciones',
+    current: () => true,
+    compile,
+  }
+  const answers = ['ResultadoA', 'ResultadoB', 'ResultadoC', 'ResultadoD']
+  const { created, svg, entry } = await propose({
+    ...options,
+    ask: async () => ({
+      create: { name: 'soluciones.typ', solutions: answers },
+    }),
+  })
+  assert.equal(entry, 'soluciones-2.typ')
+  const pages = svg.split('class="typst-page"').slice(1)
+  assert.equal(pages.length, 4)
+  answers.forEach((value, i) => assert.ok(pages[i].includes(value)))
+  assert.equal(files.get('main.typ'), source)
+  assert.equal(files.get('soluciones.typ'), 'Previo')
+  assert.equal(created.size, 1)
+  const { pdf } = await compile(new Map([...files, ...created]), 'pdf', entry)
+  assert.equal(Buffer.from(pdf.slice(0, 4)).toString(), '%PDF')
+  await assert.rejects(
+    propose({ ...options, ask: async () => ({ replacement: 'texto' }) }),
+    /copia independiente/,
+  )
+  await assert.rejects(
+    propose({
+      ...options,
+      ask: async () => ({ create: { name: 'copia.typ', solutions: ['A'] } }),
+    }),
+    /Faltan soluciones/,
+  )
+})
+
+import { readDeepSeek } from './src/ai/deepseek.js'
+test('DeepSeek · UTF-8 entre paquetes, latidos y corte de transmisión', async () => {
+  const stream = (data) =>
+    new Response(
+      new ReadableStream({
+        start(controller) {
+          for (const byte of encode(data))
+            controller.enqueue(Uint8Array.of(byte))
+          controller.close()
+        },
+      }),
+      { headers: { 'Content-Type': 'text/event-stream; charset=utf-8' } },
+    )
+  const chunk =
+    ': keep-alive\r\n\r\ndata: {"choices":[{"delta":{"reasoning_content":"omitido"}}]}\n\ndata: {"choices":[{"delta":{"content":"Ω · solución"}}]}\r\n\r\n'
+  assert.equal(
+    await readDeepSeek(stream(chunk + 'data: [DONE]\n\n')),
+    'Ω · solución',
+  )
+  await assert.rejects(readDeepSeek(stream(chunk)), /interrumpió/)
+  await assert.rejects(
+    readDeepSeek(
+      stream(chunk + 'data: {"choices":[{"finish_reason":"length"}]}\n\n'),
+    ),
+    /larga/,
+  )
+})

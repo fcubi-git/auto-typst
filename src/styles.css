@@ -413,7 +413,7 @@ h2 button:last-child,
 #right {
   position: relative;
   display: grid;
-  grid-template-rows: 43px minmax(0, 1fr);
+  grid-template-rows: 43px auto minmax(0, 1fr);
 }
 #right h2 {
   font-weight: 400;
@@ -508,50 +508,188 @@ footer label {
   font-size: 13px;
   overflow-wrap: anywhere;
 }
-#chat form,
-#messages {
-  padding: 12px;
+#chat {
+  min-width: 0;
 }
 #messages {
+  background: var(--soft);
   overflow: auto;
+  padding: 14px 12px;
+  min-width: 0;
+  scrollbar-width: thin;
 }
 #chat p {
-  margin: 0 0 14px;
   white-space: pre-wrap;
+  line-height: 1.55;
+  margin: 0 0 12px;
 }
-#chat .question {
-  background: var(--tint);
-  padding: 9px;
-  border-radius: 8px;
-}
-#target,
-small {
+#chat #target {
+  text-align: center;
+  font-size: 11px;
   color: var(--muted);
 }
+#history p,
+#reply:not(:empty) {
+  width: fit-content;
+  max-width: 91%;
+  padding: 10px 13px;
+  border-radius: 16px 16px 16px 4px;
+  background: var(--surface, white);
+  border: 1px solid var(--line);
+  box-shadow: 0 1px 2px #142b2110;
+}
+#history .question {
+  margin-left: auto;
+  background: #086345;
+  color: white;
+  border: 0;
+  border-radius: 16px 16px 4px 16px;
+}
+#history .question small {
+  display: block;
+  color: #cefae6;
+  margin-bottom: 3px;
+  font-size: 11px;
+}
+#reply:empty {
+  display: none;
+}
 #ask {
+  min-width: 0;
+  max-height: 53dvh;
+  overflow: auto;
   border-top: 1px solid var(--line);
+  padding: 10px;
 }
-#ask button {
-  float: right;
-}
-#ai-mode {
-  width: 100%;
-  border: 1px solid #aebfb7;
-  font-weight: 600;
-  color: #06472f;
+#ask small,
+small {
+  color: var(--muted);
 }
 #ask small {
   display: block;
   line-height: 1.35;
-  margin-bottom: 5px;
+  font-size: 11px;
+}
+#ai-mode {
+  max-width: 100%;
+  width: 100%;
+  border: 1px solid var(--line);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--green);
 }
 #selection-badge {
-  margin: 5px 0;
-  overflow-wrap: anywhere;
-  font-variant-numeric: tabular-nums;
+  margin: 5px 0 2px;
+  color: var(--green);
+  font-size: 12px;
+}
+.composer {
+  margin: 9px 0 6px;
+  border: 1px solid #aebfb7;
+  border-radius: 15px;
+  overflow: hidden;
+}
+.composer:focus-within {
+  border-color: var(--green);
+  box-shadow: 0 0 0 1px var(--green);
+}
+#prompt {
+  display: block;
+  border: 0;
+  margin: 0;
+  outline: 0;
+  font-size: 14px;
+  min-height: 54px;
+  max-height: 18dvh;
+  field-sizing: content;
+  resize: none;
+  background: transparent;
+}
+.composer-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 4px;
+  padding: 6px;
+  flex-wrap: wrap;
+}
+.composer-actions button {
+  border-radius: 16px;
+  padding: 7px 12px;
+  font-weight: 600;
+}
+#ideas,
+#solutions-idea {
+  color: var(--green);
+}
+#solutions-idea {
   background: var(--tint);
-  padding: 7px;
-  border-radius: 4px;
+  margin: 0 0 12px;
+  white-space: normal;
+}
+#review,
+.archived-diff {
+  background: var(--surface, white);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 8px;
+  margin-bottom: 10px;
+}
+#review .actions {
+  flex-wrap: wrap;
+  padding: 6px 0 0;
+}
+#view-proposal {
+  color: var(--green);
+  font-weight: 600;
+}
+:is(#diff, .archived-diff) summary {
+  white-space: normal;
+  display: flex;
+  justify-content: flex-start;
+  padding: 8px;
+  font-size: 12px;
+  gap: 6px;
+}
+:is(#diff, .archived-diff) summary::before {
+  content: '›';
+  font-size: 18px;
+  line-height: 1;
+  color: var(--green);
+}
+:is(#diff, .archived-diff) details[open] summary::before {
+  transform: rotate(90deg);
+}
+:is(#diff, .archived-diff) strong {
+  min-width: 0;
+}
+:is(#diff, .archived-diff) pre {
+  max-height: 31dvh;
+  overflow: auto;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+#paper {
+  grid-row: 3;
+}
+#entry-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  padding: 4px 10px;
+  background: var(--soft);
+  border-bottom: 1px solid var(--line);
+}
+#entrypoint {
+  flex: 1;
+  min-width: 0;
+  color: var(--green);
+  font-weight: 600;
+  padding: 3px;
+  border: 1px solid var(--line);
+  background: var(--surface, white);
 }
 dialog {
   border: none;
@@ -594,19 +732,19 @@ dialog small {
 dialog button + button {
   margin-left: 10px;
 }
-#diff pre {
+:is(#diff, .archived-diff) pre {
   white-space: pre-wrap;
   font-size: 12px;
 }
-#diff del,
-#diff ins {
+:is(#diff, .archived-diff) del,
+:is(#diff, .archived-diff) ins {
   display: block;
   background: #ffebeb;
   color: #972534;
   text-decoration: none;
   padding: 4px;
 }
-#diff ins {
+:is(#diff, .archived-diff) ins {
   background: var(--tint);
   color: #076743;
 }
@@ -840,18 +978,6 @@ dialog button + button {
   font-weight: 600;
   max-width: 95px;
 }
-#ask small:last-of-type {
-  font-size: 11px;
-}
-#chat .answer {
-  border-left: 3px solid var(--green);
-  padding-left: 10px;
-  line-height: 1.55;
-}
-#ask {
-  max-height: 53vh;
-  overflow: auto;
-}
 #github,
 #github-dialog a {
   color: var(--green);
@@ -994,11 +1120,6 @@ dialog button + button {
 }
 [data-chart] small {
   font-weight: 400;
-}
-#ask #ideas {
-  float: left;
-  border: 1px solid var(--green);
-  color: var(--green);
 }
 #idea-dialog {
   width: min(710px, 95vw);
@@ -1234,11 +1355,11 @@ dialog button + button {
 .dark .info {
   color: #8ac8ff;
 }
-.dark #diff ins {
+.dark :is(#diff, .archived-diff) ins {
   background: #204937;
   color: #b1ffce;
 }
-.dark #diff del {
+.dark :is(#diff, .archived-diff) del {
   background: #542834;
   color: #ffb6ba;
 }

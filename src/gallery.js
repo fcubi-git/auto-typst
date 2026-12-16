@@ -300,7 +300,9 @@ export function setupGallery(project, replace, compile) {
         ' / ' +
         folder +
         ' · ' +
-        project.files.size
+        project.files.size +
+        ' · ' +
+        [...project.files.keys()].join(', ')
       : t('Copia privada en este navegador.')
     $('template-submit').textContent = t(
       visible ? 'Confirmar publicación' : 'Guardar',

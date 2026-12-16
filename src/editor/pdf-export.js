@@ -3,7 +3,7 @@ const $ = (id) => document.getElementById(id)
 
 // An export always belongs to the revision selected by the user. Never
 // silently substitute an older document when the current one is invalid.
-export function setupPdf(project, compile, ui, revision) {
+export function setupPdf(project, compile, ui, revision, entrypoint) {
   const notice = $('pdf-notice')
   const link = $('pdf-link')
   const open = $('pdf-open')
@@ -25,6 +25,7 @@ export function setupPdf(project, compile, ui, revision) {
   async function generate(saved = false) {
     if (busy) return
     const version = revision()
+    const entry = entrypoint()
     const files = saved ? lastValid : new Map(project.files)
     busy = true
     reset()
@@ -32,8 +33,8 @@ export function setupPdf(project, compile, ui, revision) {
     notice.hidden = false
     $('pdf-message').textContent = t('Preparando el PDF…')
     try {
-      const { pdf, diagnostics } = await compile(files, 'pdf')
-      if (notice.hidden) return
+      const { pdf, diagnostics } = await compile(files, 'pdf', entry)
+      if (notice.hidden || entry !== entrypoint()) return
       const error = diagnostics.find((d) => d.severity === 'error')
       if (error || !pdf?.length) {
         if (!saved && revision() === version) ui.mark(diagnostics)
@@ -46,7 +47,9 @@ export function setupPdf(project, compile, ui, revision) {
       }
       url = URL.createObjectURL(new Blob([pdf], { type: 'application/pdf' }))
       link.href = open.href = url
-      link.download = saved ? 'main-ultima-valida.pdf' : 'main.pdf'
+      link.download =
+        entry.split('/').pop().slice(0, -4) +
+        (saved ? '-ultima-valida.pdf' : '.pdf')
       link.hidden = open.hidden = false
       $('pdf-message').textContent = saved
         ? t('PDF de la última versión válida.')
@@ -64,6 +67,10 @@ export function setupPdf(project, compile, ui, revision) {
   $('download').onclick = $('pdf').onclick = () => generate()
   previous.onclick = () => generate(true)
   return {
+    switchDocument() {
+      lastValid = null
+      reset()
+    },
     remember(files) {
       lastValid = files
     },

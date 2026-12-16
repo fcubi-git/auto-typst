@@ -61,6 +61,39 @@ let project,
   revision = 0,
   renderId = 0
 
+const entrypoint = () => $('#entrypoint').value || 'main.typ'
+function refreshEntries() {
+  const current = entrypoint()
+  const select = $('#entrypoint')
+  select.replaceChildren(
+    ...[...ui.models.keys()].map((path) => new Option(path, path)),
+  )
+  select.value = current
+  $('#entry-label').hidden = select.length < 2
+}
+function switchDocument() {
+  revision++
+  pdfExport.switchDocument()
+  $('#preview').replaceChildren()
+  $('#loading').hidden = false
+  $('#loading').textContent = t('Compilando…')
+  $('#paper').scrollTop = 0
+  render().catch(report)
+}
+async function createFromProposal(created, entry) {
+  await project.createMany(
+    new Map([...created].map(([path, text]) => [path, encode(text)])),
+  )
+  ui.tree()
+  ui.open(entry ?? created.keys().next().value)
+  if (entry) {
+    $('#entrypoint').value = entry
+    switchDocument()
+  } else {
+    revision++
+    render().catch(report)
+  }
+}
 async function render() {
   const id = ++renderId
   const mode = $('#right').hidden ? 'check' : 'svg'
@@ -71,7 +104,7 @@ async function render() {
     if (version === revision && id === renderId)
       $('output').textContent = t('Compilando…')
   }, 900)
-  const { svg, ok, diagnostics } = await compile(snapshot, mode)
+  const { svg, ok, diagnostics } = await compile(snapshot, mode, entrypoint())
     .catch((error) => {
       if (id === renderId) $('output').textContent = t('Error de compilación')
       throw error
@@ -153,7 +186,7 @@ async function files() {
   $('#export').onclick = run(async () =>
     download('proyecto.zip', await pack(project.files)),
   )
-  pdfExport = setupPdf(project, compile, ui, () => revision)
+  pdfExport = setupPdf(project, compile, ui, () => revision, entrypoint)
   $('#load').onclick = () => $('#zip').click()
   function reload() {
     internalReload = true
@@ -330,11 +363,18 @@ async function start() {
   }
   const { setup } = await editorModule
   ui = setup(project, change, report, include)
+  const tree = ui.tree
+  ui.tree = () => {
+    tree()
+    refreshEntries()
+  }
+  refreshEntries()
+  $('#entrypoint').onchange = switchDocument
   toolbar(ui, project, compile)
   layout(() => render().catch(report), ui)
   setupSession()
   await files()
-  chat(ui, project, compile, () => revision)
+  chat(ui, project, compile, () => revision, createFromProposal, entrypoint)
   document.querySelectorAll('[data-start]').forEach((el) => (el.inert = false))
   $('#version').textContent = 'WASM 0.7.0'
   $('#saved').textContent = t('Guardado local')

@@ -10,7 +10,7 @@ export function selectionBridge(ui, badge, mode) {
         ? model.getFullModelRange().collapseToEnd()
         : action === 'cursor'
           ? selection.collapseToEnd()
-          : action === 'file'
+          : action === 'file' || action === 'create'
             ? model.getFullModelRange()
             : selection
     const start = range.getStartPosition()
@@ -20,7 +20,7 @@ export function selectionBridge(ui, badge, mode) {
       action === 'project'
         ? t('Proyecto completo') + ' · ' + ui.models.size + ' .typ'
         : ui.active +
-          (action === 'file'
+          (action === 'file' || action === 'create'
             ? ''
             : ' · ' +
               position(start) +
@@ -44,6 +44,7 @@ export function selectionBridge(ui, badge, mode) {
       }
       mode.add(new Option(t('Insertar al final del archivo'), 'end'))
       mode.add(new Option(t('Editar archivo activo'), 'file'))
+      mode.add(new Option(t('Crear archivo desde el actual'), 'create'))
       mode.add(new Option(t('Editar proyecto completo'), 'project'))
       if (project) mode.value = 'project'
       previousPath = ui.active

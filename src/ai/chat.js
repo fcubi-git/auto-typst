@@ -7,20 +7,26 @@ import { providers, endpoint, request, propose } from './byok-agent.js'
 import { selectionBridge } from '../editor/selection-bridge.js'
 const $ = (id) => document.getElementById(id)
 
-function log(message, type = '') {
+function log(message, type = 'answer', label) {
   const p = document.createElement('p')
   p.className = type
-  p.textContent = message
+  if (label) {
+    const tag = document.createElement('small')
+    tag.textContent = label
+    p.append(tag)
+  }
+  p.append(message)
   $('history').append(p)
   $('messages').scrollTop = $('messages').scrollHeight
 }
 
-async function compare(ui, selection, after) {
+async function compare(label, before, after) {
   const { diffLines } = await import('diff')
-  const { path, label } = selection
-  const before = ui.models.get(path).getValue()
+  const details = document.createElement('details')
+  const summary = document.createElement('summary')
   const title = document.createElement('strong')
   title.textContent = label
+  summary.append(title)
   const pre = document.createElement('pre')
   const parts = diffLines(before, after, { timeout: 300 }) ?? [
     { removed: true, value: before },
@@ -32,10 +38,19 @@ async function compare(ui, selection, after) {
     line.textContent = (part.added ? '+ ' : '− ') + part.value
     pre.append(line)
   }
-  $('diff').append(title, pre)
+  if (!pre.childNodes.length) pre.textContent = after || t('Archivo vacío')
+  details.append(summary, pre)
+  $('diff').append(details)
 }
 
-export function chat(ui, project, compile, revision) {
+export function chat(
+  ui,
+  project,
+  compile,
+  revision,
+  createFromProposal,
+  entrypoint,
+) {
   const capture = selectionBridge(ui, $('selection-badge'), $('ai-mode'))
   const status = $('reply')
   const turns = new Map()
@@ -47,6 +62,15 @@ export function chat(ui, project, compile, revision) {
   $('proposal-dialog').onclose = () =>
     $('proposed-image').removeAttribute('src')
   setupIdeas($('idea-dialog'), $('idea-list'), $('prompt'))
+  $('solutions-idea').onclick = () => {
+    $('ai-mode').value = 'create'
+    $('ai-mode').dispatchEvent(new Event('change'))
+    $('prompt').value = t(
+      'Crea una copia del examen en soluciones.typ con cada solución razonada debajo del enunciado correspondiente. Conserva el original.',
+    )
+    $('idea-dialog').close()
+    $('prompt').focus()
+  }
   $('ideas').onclick = () => $('idea-dialog').showModal()
   $('prompt').onkeydown = (event) => {
     if (event.key !== 'Enter' || event.shiftKey || event.isComposing) return
@@ -76,6 +100,8 @@ export function chat(ui, project, compile, revision) {
     $('view-proposal').hidden = !pending?.svg
     if (!pending) $('proposal-dialog').close()
     $('review').hidden = !pending
+    $('ask').hidden = !!pending
+    $('accept').disabled = $('reject').disabled = busy
     $('target').textContent = config
       ? t('Modelo · ') +
         config.model +
@@ -152,7 +178,8 @@ export function chat(ui, project, compile, revision) {
   }
   refresh.onclick = testGemini.onclick = async (event) => {
     stopLookup()
-    if ($('provider').value !== 'gemini') return
+    const provider = $('provider').value
+    if (provider !== 'gemini' && provider !== 'deepseek') return
     const key = inputKey()
     if (!key) {
       modelStatus.textContent = t('Introduce la clave')
@@ -162,14 +189,16 @@ export function chat(ui, project, compile, revision) {
     lookup = new AbortController()
     const { signal } = lookup
     testGemini.disabled = refresh.disabled = true
-    modelStatus.textContent = t('Consultando a Google…')
+    modelStatus.textContent = t(
+      provider === 'deepseek' ? 'Probando DeepSeek…' : 'Consultando a Google…',
+    )
     try {
       if (event.currentTarget === testGemini) {
         const model = select.value || $('model').value.trim()
         if (!model) throw Error(t('Indica el modelo'))
         await request(
-          { provider: 'gemini', model, key },
-          'Hola. Responde con {"answer":"OK"}.',
+          { provider, model, key },
+          'Hola. Responde en JSON con {"answer":"OK"}.',
           signal,
         )
         if (!signal.aborted)
@@ -206,7 +235,8 @@ export function chat(ui, project, compile, revision) {
     $('key').value = ''
     $('ai-remember').checked = remembered('ai.' + provider)
     $('forget').disabled = !saved
-    $('gemini-catalog').hidden = provider !== 'gemini'
+    $('gemini-catalog').hidden = !['gemini', 'deepseek'].includes(provider)
+    refresh.hidden = provider !== 'gemini'
     if (provider === 'gemini')
       modelStatus.textContent = t(
         'Consulta el catálogo de Google con tu clave. No se envía el documento.',
@@ -287,14 +317,26 @@ export function chat(ui, project, compile, revision) {
     const { signal } = controller
     busy = true
     update()
-    log(selection.label + ' · ' + instruction, 'question')
+    log(instruction, 'question', selection.label)
+    $('prompt').value = ''
+    status.classList.remove('error')
     const thread = selection.action === 'project' ? 'project' : selection.path
     const history = turns.get(thread) ?? []
     status.textContent = ''
     $('ai-stage').textContent = t('Pensando…')
     try {
-      const { answer, updated, replacement, svg, changes } = await propose({
+      const {
+        answer,
+        updated,
+        replacement,
+        svg,
+        changes,
+        created,
+        entry,
+        local,
+      } = await propose({
         history,
+        entrypoint: entrypoint(),
         language: { es: 'español', en: 'English', va: 'valencià' }[locale],
         files: new Map(project.files),
         selection,
@@ -305,7 +347,10 @@ export function chat(ui, project, compile, revision) {
         },
         ask: (prompt) => {
           $('ai-stage').textContent = t('Esperando respuesta…')
-          return request(config, prompt, signal)
+          return request(config, prompt, signal, (size) => {
+            if (!signal.aborted)
+              $('ai-stage').textContent = t('Recibiendo…') + ' ' + size
+          })
         },
         current: () => !signal.aborted && revision() === version,
       })
@@ -321,10 +366,23 @@ export function chat(ui, project, compile, revision) {
         return
       }
       $('diff').replaceChildren()
-      if (changes) {
+      if (created) {
+        for (const [path, text] of created) {
+          const before =
+            text && created.size === 1
+              ? ui.models.get(selection.path).getValue()
+              : ''
+          await compare('+ ' + path, before, text)
+        }
+      } else if (changes) {
         for (const [path, text] of changes)
-          await compare(ui, { path, label: path }, text)
-      } else await compare(ui, selection, updated)
+          await compare(path, ui.models.get(path).getValue(), text)
+      } else
+        await compare(
+          selection.label,
+          ui.models.get(selection.path).getValue(),
+          updated,
+        )
       if (signal.aborted) {
         $('diff').replaceChildren()
         return
@@ -334,16 +392,27 @@ export function chat(ui, project, compile, revision) {
       pending = {
         thread,
         changes,
+        created,
+        entry,
         selection,
         replacement,
         version,
         instruction,
         svg,
       }
-      status.textContent = t('Compilación correcta. Revisa los cambios.')
+      status.textContent = local
+        ? t('Capítulos preparados en este dispositivo sin consumir cuota.')
+        : created
+          ? t('Archivos nuevos. El original se conserva.')
+          : t('Compilación correcta. Revisa los cambios.')
+      $('accept').textContent = t(created ? 'Crear archivos' : 'Aceptar')
       $('prompt').value = ''
     } catch (error) {
-      if (!signal.aborted) status.textContent = String(error)
+      if (!signal.aborted) {
+        status.textContent = error.message
+        status.classList.add('error')
+      }
+      if (config) $('prompt').value = instruction
     } finally {
       busy = false
       update()
@@ -369,18 +438,46 @@ export function chat(ui, project, compile, revision) {
       ].slice(-8),
     )
     pending = null
-    $('diff').replaceChildren()
+    const archive = document.createElement('div')
+    archive.className = 'archived-diff'
+    for (const detail of [...$('diff').children]) {
+      detail.open = false
+      archive.append(detail)
+    }
+    $('history').append(archive)
     status.textContent = ''
     log(message)
     update()
+    $('messages').scrollTop = $('messages').scrollHeight
   }
   $('reject').onclick = () =>
     finish(t('Propuesta rechazada. Archivos sin cambios.'))
-  $('accept').onclick = () => {
+  $('accept').onclick = async () => {
     if (!pending) return
     const { selection, replacement, version } = pending
     if (revision() !== version)
       return finish(t('El proyecto cambió. Se descartó la propuesta anterior.'))
+    if (pending.created) {
+      const proposal = pending
+      busy = true
+      update()
+      $('ai-progress').hidden = true
+      try {
+        await createFromProposal(proposal.created, proposal.entry)
+        if (pending === proposal)
+          finish(
+            t('Archivos creados') +
+              ' · ' +
+              [...proposal.created.keys()].join(', '),
+          )
+      } catch (error) {
+        if (pending === proposal) status.textContent = error.message
+      } finally {
+        busy = false
+        update()
+      }
+      return
+    }
     if (pending.changes) {
       for (const [path, text] of pending.changes) {
         const model = ui.models.get(path)

@@ -29,14 +29,14 @@ export async function createEngine({
     renderer.init({ getModule: () => ({ module_or_path: rendererWasm }) }),
   ])
 
-  return async function compile(files, mode = 'svg') {
+  return async function compile(files, mode = 'svg', entry = 'main.typ') {
     let output
     do {
-      output = await pass(files, mode)
+      output = await pass(files, mode, entry)
     } while (await registry.retry())
     return output
   }
-  async function pass(files, mode) {
+  async function pass(files, mode, entry) {
     await compiler.reset()
     memory.reset()
     const encoder = new TextEncoder()
@@ -48,7 +48,7 @@ export async function createEngine({
     const { result, diagnostics = [] } = await compiler.compile({
       format: mode === 'pdf' ? 1 : 0,
       root: '/@memory',
-      mainFilePath: '/@memory/main.typ',
+      mainFilePath: '/@memory/' + entry,
       diagnostics: 'full',
     })
     if (mode === 'pdf')

@@ -323,6 +323,9 @@
             PDF
           </button>
         </h2>
+        <label id="entry-label" hidden
+          >Vista y PDF<select id="entrypoint"></select
+        ></label>
         <div id="paper">
           <div id="preview"></div>
         </div>
@@ -344,7 +347,7 @@
         </h2>
         <div id="messages">
           <p id="target"></p>
-          <div id="history"></div>
+          <div id="history" role="log"></div>
           <p id="reply" role="status"></p>
           <div id="review" hidden>
             <button id="view-proposal" data-icon="Eye" hidden>
@@ -366,23 +369,29 @@
           <select id="ai-mode" aria-label="Destino de la propuesta"></select>
           <div id="selection-badge" hidden></div>
           <small id="scope"></small>
-          <textarea
-            id="prompt"
-            placeholder="Pregunta o pide un cambio…"
-            rows="3"
-            disabled
-            required
-            aria-label="Mensaje"
-          ></textarea>
-          <small>Intro para enviar · Mayús + Intro para nueva línea</small
-          ><button
-            id="ideas"
-            type="button"
-            data-icon="Lightbulb"
-            title="Sugerencias para la IA"
-          >
-            Ideas</button
-          ><button id="send" class="primary" disabled>Enviar</button>
+          <div class="composer">
+            <textarea
+              id="prompt"
+              placeholder="Pregunta o pide un cambio…"
+              rows="2"
+              disabled
+              required
+              aria-label="Mensaje"
+            ></textarea>
+            <div class="composer-actions">
+              <button
+                id="ideas"
+                type="button"
+                data-icon="Lightbulb"
+                title="Sugerencias para la IA"
+              >
+                Ideas</button
+              ><button id="send" data-icon="Send" class="primary" disabled>
+                Enviar
+              </button>
+            </div>
+          </div>
+          <small>Intro para enviar · Mayús + Intro para nueva línea</small>
         </form>
       </section>
     </main>
@@ -414,7 +423,7 @@
       >
       <output>Cargando Typst…</output>
       <span id="release" title="Versión de Auto Typst"
-        ><b>v19</b> · Pingüino tropical 🐧🌴</span
+        ><b>v20</b> · Volcán glacial 🌋🧊</span
       >
       <span id="version"></span>
       <span id="position"></span>
@@ -713,6 +722,9 @@
         Elige una idea para añadirla al mensaje. Puedes editarla antes de
         enviarla.
       </p>
+      <button id="solutions-idea" data-icon="FilePlus2">
+        Crear solucionario del examen
+      </button>
       <div id="idea-list"></div>
     </dialog>
     <dialog id="chart-dialog">

@@ -161,11 +161,45 @@ export async function openProject(seed, onEmpty) {
         }),
       ),
     create(path, data) {
-      return queue(async () => {
-        if (files.has(path)) throw Error('Ya existe ' + path)
-        await write(dir, path, data)
-        files.set(path, data)
-      })
+      return this.createMany(new Map([[path, data]]))
+    },
+    createMany(entries) {
+      return queue(() =>
+        locked(async () => {
+          const writes = []
+          for (const [path, data] of entries) {
+            validatePath(path)
+            const parts = path.split('/')
+            const name = parts.pop()
+            let parent = dir
+            for (const part of parts)
+              parent = await parent.getDirectoryHandle(part, { create: true })
+            let exists = files.has(path)
+            try {
+              await parent.getFileHandle(name)
+              exists = true
+            } catch (e) {
+              if (e.name !== 'NotFoundError') throw e
+            }
+            if (exists)
+              throw Error(t('Ruta inválida o duplicada') + ' · ' + path)
+            writes.push({ parent, name, data })
+          }
+          const started = []
+          try {
+            for (const item of writes) {
+              started.push(item)
+              await write(item.parent, item.name, item.data)
+            }
+          } catch (error) {
+            await Promise.allSettled(
+              started.map((item) => item.parent.removeEntry(item.name)),
+            )
+            throw error
+          }
+          for (const [path, data] of entries) files.set(path, data)
+        }),
+      )
     },
     save(path, data) {
       validatePath(path)

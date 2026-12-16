@@ -27,13 +27,13 @@ let queue = Promise.resolve()
 self.onmessage = (event) => {
   queue = queue.then(() => run(event))
 }
-const run = async ({ data: { assets, files, mode, id } }) => {
+const run = async ({ data: { assets, files, mode, entry, id } }) => {
   try {
     if (assets) {
       engine = await load(assets)
       return
     }
-    const result = await engine(files, mode)
+    const result = await engine(files, mode, entry)
     postMessage({ id, result })
   } catch (error) {
     postMessage({ id, error: error.stack || String(error) })
