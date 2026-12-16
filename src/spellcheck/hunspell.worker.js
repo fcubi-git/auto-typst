@@ -28,7 +28,9 @@ self.onmessage = async ({ data: { id, lang, tokens } }) => {
   try {
     if (!cache.has(lang)) cache.set(lang, load(lang))
     const dictionary = await cache.get(lang)
-    const errors = tokens.filter(({ word }) => !dictionary.correct(word))
+    const errors = tokens.filter(
+      ({ word }) => !/^\p{Lu}\p{M}*$/u.test(word) && !dictionary.correct(word),
+    )
     postMessage({ id, errors })
   } catch (e) {
     cache.delete(lang)

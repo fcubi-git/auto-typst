@@ -1182,13 +1182,14 @@ test('ortografía distingue los argumentos de Typst de la prosa anidada', async 
       '#figure(image("archivo.png", width: 40%), caption: [Mi figura])',
       '#caja-inventada(anchura: narrow, stroke: thick + accent, witdh: 2pt)',
       '#table(columns: 2, [Texto], [Holazzzxyz])',
+      'P, I, W, Ω. $ P = U I $',
     ].join('\n'),
   )
   await page.selectOption('#lang', 'ES-ES')
   const notices = page.locator('#issues .info')
   await expect(notices).toHaveCount(1)
   await expect(notices).toContainText('main.typ:5:30  Revisar «Holazzzxyz»')
-  await expect(page.locator('#position')).toContainText('5 palabras')
+  await expect(page.locator('#position')).toContainText('9 palabras')
   await page.locator('.view-lines').first().click()
   await page.keyboard.press('Control+a')
   await page.keyboard.insertText('#align(center)[Hola]')
