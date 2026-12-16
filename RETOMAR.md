@@ -1,6 +1,6 @@
 # Cómo retomar Auto Typst
 
-Actualizado el 16 de diciembre de 2026. La [app pública](https://auto-typst.perkycaramel32.chatgpt.site/) corresponde al código de aplicación del commit `d63ceac`. La entrega se divide entre la rama `codex/vite-typst-smoke` (fases 0 y 1) y `codex/studio` (fases 2 a 4). Comprueba el estado de los PR antes de partir de `main`. El segundo cambio se construyó sobre el primero.
+Actualizado el 16 de diciembre de 2026. La [app pública](https://auto-typst.perkycaramel32.chatgpt.site/) corresponde al código de aplicación del commit `1045e9c`. La entrega se divide entre la rama `codex/vite-typst-smoke` (fases 0 y 1) y `codex/studio` (fases 2 a 4). Comprueba el estado de los PR antes de partir de `main`. El segundo cambio se construyó sobre el primero.
 
 ## Primeros diez minutos
 
@@ -75,6 +75,10 @@ Actualizado el 16 de diciembre de 2026. La [app pública](https://auto-typst.per
 La aplicación pública es un despliegue estático de Sites, proyecto `appgprj_6b1ef5ed3df8819189ffc1d83ea1e31f`. GitHub contiene el código de desarrollo. Un push al repositorio de GitHub no actualiza la web automáticamente.
 
 Tras verificar los tests, publica la carpeta dist completa en el mismo sitio con su manifiesto de alojamiento y conserva el dominio para que los usuarios mantengan acceso a OPFS. No incluyas node_modules, claves ni datos de navegador. Comprueba el estado final del despliegue, el acceso público y la URL. Anota arriba el commit publicado. En el entorno de esta entrega faltaban los scripts auxiliares de Sites y se usó el repositorio de publicación con un archivo tar del build.
+
+## Versión 23 · Trueno silencioso ⚡🤫
+
+El guardado remoto está en Archivo → Guardar en GitHub. La versión hereda el color del pie. Los atajos Alt y F10 se gestionan en src/editor/menus.js. Probar también el retorno del foco con Esc. Pasaron el build y cuatro pruebas de Chromium sobre GitHub, menús y versión.
 
 ## Versión 22 · Caracol supersónico 🐌🚀
 
