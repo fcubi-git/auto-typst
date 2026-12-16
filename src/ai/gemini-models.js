@@ -50,11 +50,12 @@ export async function listGeminiModels(key, signal) {
 }
 
 // Never echo upstream error details, which may contain credentials or input.
-export async function geminiError(response) {
+export async function geminiError(response, trace) {
   const { status } = response
   const data = await response.json().catch(() => null)
   const error = data?.error
   const reason = error?.details?.find?.((item) => item.reason)?.reason
+  if (trace && /^[A-Z0-9_]{2,64}$/.test(reason)) trace.reason = reason
   const msg = error?.message ?? ''
   let label
   if (/leaked|reported as compromised/i.test(msg))

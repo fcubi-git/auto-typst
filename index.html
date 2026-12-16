@@ -337,7 +337,8 @@
       <div class="split"></div>
       <section id="chat" hidden>
         <h2>
-          Asistente de IA<button
+          Asistente de IA<button id="advanced">Avanzado</button
+          ><button
             id="clear-chat"
             title="Nueva conversación"
             data-icon="Plus"
@@ -353,12 +354,9 @@
           <div id="history" role="log"></div>
           <p id="reply" role="status"></p>
           <div id="review" hidden>
-            <button id="view-proposal" data-icon="Eye" hidden>
-              Ver propuesta
-            </button>
             <div id="diff"></div>
             <div class="actions">
-              <button id="reject">Rechazar</button
+              <button id="reject">Cancelar cambio</button
               ><button class="primary" id="accept">Aceptar</button>
             </div>
           </div>
@@ -399,6 +397,14 @@
               aria-label="Mensaje"
             ></textarea>
             <div class="composer-actions">
+              <button
+                type="button"
+                id="dictate"
+                data-icon="Mic"
+                title="Dictar instrucción"
+                aria-label="Dictar instrucción"
+                aria-pressed="false"
+              ></button>
               <button
                 type="button"
                 data-icon="Paperclip"
@@ -452,7 +458,7 @@
       >
       <output>Cargando Typst…</output>
       <span id="release" title="Versión de Auto Typst"
-        >v25 · Hielo ardiente 🧊🔥</span
+        >v26 · Silencio atronador 🤫⚡</span
       >
       <span id="version"></span>
       <span id="position"></span>
@@ -744,16 +750,33 @@
         </div>
       </form>
     </dialog>
-    <dialog id="proposal-dialog">
-      <h2>
-        Vista previa de la propuesta<button
-          data-close
-          data-icon="X"
-          title="Cerrar"
-        ></button>
-      </h2>
-      <img id="proposed-image" alt="Vista previa de la propuesta" />
+    <dialog id="ai-debug">
+      <h2>Avanzado<button data-close data-icon="X" title="Cerrar"></button></h2>
+      <pre id="ai-report"></pre>
+      <div class="actions">
+        <button id="copy-report">Copiar diagnóstico</button
+        ><button id="retry-pdf">Comprobar PDF</button>
+      </div>
+      <small
+        >La prueba usa un PDF generado localmente y puede consumir cuota.</small
+      >
+      <details>
+        <summary>Prompt completo</summary>
+        <p>
+          Puede incluir el documento, el historial y datos personales. Revisa el
+          texto antes de compartirlo.
+        </p>
+        <textarea
+          id="debug-text"
+          rows="10"
+          readonly
+          aria-label="Prompt completo"
+        ></textarea>
+        <button id="copy-prompt">Copiar prompt</button>
+      </details>
+      <small id="debug-status" role="status"></small>
     </dialog>
+
     <dialog id="idea-dialog">
       <h2>
         Sugerencias para la IA<button

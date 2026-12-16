@@ -8,13 +8,7 @@ import { encode, decode } from '../fs/opfs-manager.js'
 
 export const providers = {
   gemini: {
-    models: [
-      'gemini-4-hydrogen',
-      'gemini-4-neon',
-      'gemini-4-carbon',
-      'gemini-3.8-flash',
-      'gemini-3.5-flash-lite',
-    ],
+    models: ['gemini-flash-latest', 'gemini-2.5-flash', 'gemini-2.5-pro'],
   },
   deepseek: {
     url: 'https://api.deepseek.com/chat/completions',
@@ -58,6 +52,7 @@ export async function request(
   progress,
   attachment,
   editing = false,
+  trace,
 ) {
   if (!config.key) throw Error(t('Falta la clave'))
   const gemini = config.provider === 'gemini'
@@ -100,13 +95,14 @@ export async function request(
       referrerPolicy: gemini ? 'origin' : 'no-referrer',
       signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
     })
+    if (trace) trace.http = response.status
+    if (!response.ok && gemini) throw await geminiError(response, trace)
     if (attachment?.data && [400, 413, 415, 422].includes(response.status))
       throw Error(
         t(
           'Solicitud con adjunto rechazada. Prueba extraer texto o cambiar de modelo. HTTP ',
         ) + response.status,
       )
-    if (!response.ok && gemini) throw await geminiError(response)
     if (!response.ok && deep) throw deepSeekFailure(response.status)
     if (!response.ok) throw Error(t('Proveedor HTTP ') + response.status)
     if (deep) streamed = await readDeepSeek(response, progress)
@@ -131,6 +127,9 @@ export async function request(
       )
     throw error
   }
+  if (trace && gemini)
+    trace.finish =
+      data.candidates?.[0]?.finishReason ?? data.promptFeedback?.blockReason
   const text = deep
     ? streamed
     : gemini
@@ -466,13 +465,7 @@ export async function propose({
     const entry = document ?? (files.has(entrypoint) ? entrypoint : 'main.typ')
     if (creating && !document) return { ...proposal, local: !!local }
     if (document) proposal.entry = document
-    const { ok, diagnostics, svg } = await compile(
-      candidate,
-      creating || multi || proposal.updated.includes('@preview/')
-        ? 'svg'
-        : 'check',
-      entry,
-    )
+    const { ok, diagnostics, svg } = await compile(candidate, 'svg', entry)
     check()
     const errors = diagnostics.filter((d) => d.severity === 'error')
     if (document) {

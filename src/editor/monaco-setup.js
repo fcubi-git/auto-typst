@@ -207,11 +207,11 @@ export function setup(project, change, report, include, compile) {
     position()
     spell()
   }
-  function tree() {
+  function tree(files = project.files) {
     const root = $('#files')
     root.replaceChildren()
     const dirs = new Map()
-    for (const [path, bytes] of [...project.files].sort(([a], [b]) =>
+    for (const [path, bytes] of [...files].sort(([a], [b]) =>
       a === 'main.typ' ? -1 : b === 'main.typ' ? 1 : a.localeCompare(b),
     )) {
       let parent = root,
@@ -273,10 +273,63 @@ export function setup(project, change, report, include, compile) {
       }
     }
   }
+  // Keep the original models and their undo stacks untouched until acceptance.
+  function stage(drafts, focus) {
+    const original = new Map(models),
+      prior = active,
+      view = editor.saveViewState()
+    const files = new Map(project.files)
+    const previousTabs = new Set(tabs.keys())
+    const staged = []
+    for (const [path, text] of drafts) {
+      const model = monaco.editor.createModel(text, 'typst')
+      models.set(path, model)
+      staged.push(model)
+      files.set(path, text)
+    }
+    editor.updateOptions({ readOnly: true })
+    tree(files)
+    open(focus)
+    const before = original.get(focus)?.getValue() ?? ''
+    const after = models.get(focus).getValue()
+    let index = 0
+    while (index < before.length && before[index] === after[index]) index++
+    const position = models.get(focus).getPositionAt(index)
+    editor.setPosition(position)
+    editor.revealPositionInCenter(position)
+    const locked = [
+      ...document.querySelectorAll(
+        '#menus,.ribbon,#add,#files .include,#files button:not([data-path$=".typ"]),#entrypoint,#download,#current-project,#locale,#saved,.settings',
+      ),
+    ].filter((el) => !el.inert)
+    for (const el of locked) el.inert = true
+    document.body.classList.add('reviewing')
+    let done = false
+    return () => {
+      if (done) return
+      done = true
+      document.body.classList.remove('reviewing')
+      for (const el of locked) el.inert = false
+      models.clear()
+      for (const [path, model] of original) models.set(path, model)
+      tree()
+      open(prior)
+      editor.restoreViewState(view)
+      for (const [path, tab] of tabs)
+        if (!previousTabs.has(path)) {
+          tab.remove()
+          tabs.delete(path)
+          states.delete(path)
+        }
+      for (const model of staged) model.dispose()
+      editor.updateOptions({ readOnly: false })
+    }
+  }
   tree()
   open('main.typ')
   const ui = {
     editor,
+    stage,
     models,
     mark,
     tree,

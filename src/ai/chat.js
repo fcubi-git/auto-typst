@@ -1,6 +1,6 @@
 import { direct, prepare } from './attachment.js'
 import { listGeminiModels } from './gemini-models.js'
-import { showSvg } from '../editor/svg-image.js'
+import { advanced, dictation } from './advanced.js'
 import { setupIdeas } from './ideas.js'
 import { credential, setCredential, onLogout, remembered } from '../session.js'
 import { t, locale } from '../i18n.js'
@@ -55,13 +55,21 @@ export function chat(
   const capture = selectionBridge(ui, $('selection-badge'), $('ai-mode'))
   const status = $('reply')
   const turns = new Map()
-  $('view-proposal').onclick = () => {
-    if (!pending?.svg) return
-    showSvg($('proposed-image'), pending.svg)
-    $('proposal-dialog').showModal()
+  const stopVoice = dictation(status)
+  const debug = advanced(
+    () => config,
+    () => checkAttachments(config, true),
+  )
+  const mobile = document.createElement('div')
+  mobile.id = 'mobile-review'
+  for (const id of ['reject', 'accept']) {
+    const button = document.createElement('button')
+    button.className = $(id).className
+    button.textContent = $(id).textContent
+    button.onclick = () => $(id).click()
+    mobile.append(button)
   }
-  $('proposal-dialog').onclose = () =>
-    $('proposed-image').removeAttribute('src')
+  document.body.append(mobile)
   setupIdeas($('idea-dialog'), $('idea-list'), $('prompt'))
   $('solutions-idea').onclick = () => {
     $('ai-mode').value = 'create'
@@ -100,6 +108,8 @@ export function chat(
   }
   $('detach').onclick = () => setFile()
   $('clear-chat').onclick = () => {
+    debug.reset()
+    stopVoice()
     setFile()
     turns.clear()
     $('history').replaceChildren()
@@ -133,8 +143,8 @@ export function chat(
     $('ideas').disabled = busy || !!pending
     $('controls').disabled = busy
     $('ai-mode').disabled = busy || !!pending
-    $('view-proposal').hidden = !pending?.svg
-    if (!pending) $('proposal-dialog').close()
+    $('dictate').disabled = $('prompt').disabled
+    if (pending || busy) stopVoice()
     $('review').hidden = !pending
     $('ask').hidden = !!pending
     $('accept').disabled = $('reject').disabled = busy
@@ -236,10 +246,10 @@ export function chat(
       if (event.currentTarget === testGemini) {
         const model = select.value || $('model').value.trim()
         if (!model) throw Error(t('Indica el modelo'))
-        await request(
-          { provider, model, key },
-          'Hola. Responde en JSON con {"answer":"OK"}.',
-          signal,
+        const trial = { provider, model, key }
+        const hello = 'Hola. Responde en JSON con {"answer":"OK"}.'
+        await debug.track(trial, hello, false, (trace) =>
+          request(trial, hello, signal, undefined, undefined, false, trace),
         )
         if (!signal.aborted)
           modelStatus.textContent = t('El modelo ha respondido correctamente.')
@@ -250,11 +260,18 @@ export function chat(
       const current = select.value || $('model').value.trim()
       const missing = current && !models.includes(current)
       draftCatalog = models
-      populate(models, current || null)
+      const useCatalog =
+        missing && !profile() && current === 'gemini-flash-latest'
+      populate(
+        models,
+        useCatalog
+          ? (models.find((m) => m.includes('flash')) ?? models[0])
+          : current || null,
+      )
       modelStatus.textContent =
         t('Modelos recibidos: ') +
         models.length +
-        (missing
+        (missing && !useCatalog
           ? ' · ' +
             t(
               'El modelo anterior se conserva como manual. Elige otro de la lista si lo prefieres.',
@@ -304,10 +321,23 @@ export function chat(
     $('key').value = ''
   }
   let probe
-  async function checkAttachments(profile) {
+  async function checkAttachments(profile, force = false) {
     probe?.abort()
-    if (!profile || profile.pdfVerified || profile.provider === 'deepseek')
+    debug.probe('')
+    if (
+      !profile ||
+      profile.provider === 'deepseek' ||
+      (profile.pdfVerified && !force)
+    )
       return
+    const kind = 'ai.' + profile.provider
+    const persist = remembered(kind)
+    if (force) {
+      config = profile = { ...profile, pdfVerified: false }
+      setCredential(kind, config, persist)
+      update()
+    }
+    debug.probe(t('Comprobando…'), true)
     probe = new AbortController()
     const { signal } = probe
     try {
@@ -336,13 +366,13 @@ export function chat(
         String(result.answer).trim() !== code
       )
         return
-      const kind = 'ai.' + profile.provider
-      const persist = remembered(kind)
       config = { ...profile, pdfVerified: true }
       setCredential(kind, config, persist)
       update()
     } catch {
-      // An inconclusive probe must not block ordinary text chat.
+      // A failed probe must not block text chat.
+    } finally {
+      if (!signal.aborted) debug.probe('')
     }
   }
   $('settings-form').onsubmit = (event) => {
@@ -364,6 +394,7 @@ export function chat(
       setCredential('ai', next, $('ai-remember').checked)
       turns.clear()
       if (next.provider === 'gemini') catalog = draftCatalog
+      stopVoice()
       config = next
       setFile()
       checkAttachments(config)
@@ -380,7 +411,11 @@ export function chat(
     turns.clear()
     catalog = draftCatalog = null
     probe?.abort()
+    pending?.restore()
     config = pending = null
+    stopVoice()
+    debug.reset()
+    debug.probe('')
     setFile()
     $('key').value = $('prompt').value = ''
     $('history').replaceChildren()
@@ -405,6 +440,7 @@ export function chat(
     event.preventDefault()
     const instruction = $('prompt').value.trim()
     if (!instruction || busy || !config || pending) return
+    stopVoice()
     const selection = capture()
     if (file) {
       selection.action = $('destination').value === 'new' ? 'create' : 'cursor'
@@ -469,16 +505,19 @@ export function chat(
         },
         ask: (prompt) => {
           $('ai-stage').textContent = t('Esperando respuesta…')
-          return request(
-            config,
-            prompt,
-            signal,
-            (size) => {
-              if (!signal.aborted)
-                $('ai-stage').textContent = t('Recibiendo…') + ' ' + size
-            },
-            attachment,
-            true,
+          return debug.track(config, prompt, true, (trace) =>
+            request(
+              config,
+              prompt,
+              signal,
+              (size) => {
+                if (!signal.aborted)
+                  $('ai-stage').textContent = t('Recibiendo…') + ' ' + size
+              },
+              attachment,
+              true,
+              trace,
+            ),
           )
         },
         current: () => !signal.aborted && revision() === version,
@@ -519,7 +558,15 @@ export function chat(
       }
       if (version !== revision())
         throw Error(t('El documento cambió. Vuelve a solicitar la edición.'))
+      const drafts = created ?? changes ?? new Map([[selection.path, updated]])
+      const focus =
+        entry ??
+        (drafts.has(selection.path)
+          ? selection.path
+          : drafts.keys().next().value)
+      const restore = ui.applyDraft(drafts, focus, svg)
       pending = {
+        restore,
         thread,
         changes,
         created,
@@ -535,7 +582,7 @@ export function chat(
         : created
           ? t('Archivos nuevos. El original se conserva.')
           : t('Compilación correcta. Revisa los cambios.')
-      $('accept').textContent = t(created ? 'Crear archivos' : 'Aceptar')
+      $('accept').textContent = t('Aceptar')
       $('prompt').value = ''
     } catch (error) {
       if (!signal.aborted) {
@@ -559,6 +606,7 @@ export function chat(
     }
   }
   function finish(message) {
+    pending.restore()
     const path = pending.thread
     if (typeof path === 'string')
       turns.set(
@@ -585,7 +633,8 @@ export function chat(
   $('reject').onclick = () =>
     finish(t('Propuesta rechazada. Archivos sin cambios.'))
   $('accept').onclick = async () => {
-    if (!pending) return
+    if (!pending || busy) return
+    pending.restore()
     const { selection, replacement, version } = pending
     if (revision() !== version)
       return finish(t('El proyecto cambió. Se descartó la propuesta anterior.'))
@@ -603,7 +652,7 @@ export function chat(
               [...proposal.created.keys()].join(', '),
           )
       } catch (error) {
-        if (pending === proposal) status.textContent = error.message
+        if (pending === proposal) finish(error.message)
       } finally {
         busy = false
         update()

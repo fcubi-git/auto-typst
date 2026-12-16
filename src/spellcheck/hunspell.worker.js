@@ -1,3 +1,13 @@
+import personal from './diccionario.txt?raw'
+const exceptions = new Map()
+let section
+for (const line of personal.split(/\r?\n/)) {
+  const value = line.trim()
+  if (value.startsWith('[')) {
+    section = new Set()
+    exceptions.set(value.slice(1, -1), section)
+  } else if (value) section.add(value.toLowerCase())
+}
 import nspell from 'nspell'
 
 const urls = import.meta.glob(
@@ -29,7 +39,10 @@ self.onmessage = async ({ data: { id, lang, tokens } }) => {
     if (!cache.has(lang)) cache.set(lang, load(lang))
     const dictionary = await cache.get(lang)
     const errors = tokens.filter(
-      ({ word }) => !/^\p{Lu}\p{M}*$/u.test(word) && !dictionary.correct(word),
+      ({ word }) =>
+        !/^\p{Lu}\p{M}*$/u.test(word) &&
+        !exceptions.get(lang)?.has(word.toLowerCase()) &&
+        !dictionary.correct(word),
     )
     postMessage({ id, errors })
   } catch (e) {

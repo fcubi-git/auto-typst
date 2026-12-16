@@ -116,7 +116,7 @@ test('BYOK simulado, selección, deshacer y reintento en el capítulo activo', a
   await page.fill('#prompt', 'Cambia la cabecera')
   await page.click('#send')
   await expect(page.locator('#diff ins')).toContainText('Reemplazo')
-  await expect(page.locator('.view-lines').first()).toContainText('Impedancia')
+  await expect(page.locator('.view-lines').first()).toContainText('Reemplazo')
   await page.click('#reject')
   await expect(page.locator('.view-lines').first()).toContainText('Impedancia')
   await page.fill('#prompt', 'Vuelve a cambiar la cabecera')
@@ -752,13 +752,8 @@ test('galería de partitura y sugerencia editable de atajos con validación', as
   expect(prompts).toHaveLength(0)
   await page.press('#prompt', 'Enter')
   await expect(page.locator('#accept')).toBeVisible()
-  await page.click('#view-proposal')
-  await expect
-    .poll(() =>
-      page.locator('#proposed-image').evaluate((img) => img.naturalWidth),
-    )
-    .toBeGreaterThan(0)
-  await page.click('#proposal-dialog [data-close]')
+  await expect(page.locator('body')).toHaveClass(/reviewing/)
+  await expect(page.locator('#preview .sheet').first()).toBeVisible()
   expect(prompts[0]).toContain('keyle.config()')
   expect(prompts[0]).not.toContain('pintorita.render(')
   await page.click('#accept')
@@ -956,7 +951,7 @@ test('Gemini · catálogo paginado con clave temporal, filtros y conservación d
     },
   )
   await page.click('#byok')
-  await expect(page.locator('#models')).toHaveValue('gemini-4-hydrogen')
+  await expect(page.locator('#models')).toHaveValue('gemini-flash-latest')
   await page.click('#refresh-models')
   expect(calls).toHaveLength(0)
   await page.fill('#key', key)
@@ -1195,4 +1190,84 @@ test('ortografía distingue los argumentos de Typst de la prosa anidada', async 
   await page.keyboard.insertText('#align(center)[Hola]')
   await expect(notices).toHaveCount(0)
   await expect(page.locator('#issues .error')).toHaveCount(0)
+})
+
+test('diccionario · excepciones por idioma y revisión de erratas', async ({
+  page,
+}) => {
+  for (const [lang, words] of [
+    ['ES-ES', 'Typst fasor fasores fasorial fasoriales WebAssembly'],
+    ['EN-GB', 'Typst phasor phasors microcontroller multimeter WebAssembly'],
+    ['CA-ES', 'Typst fasorial fasorials LaTeX Markdown WebAssembly'],
+  ]) {
+    await page.locator('.view-lines').first().click()
+    await page.keyboard.press('Control+a')
+    await page.keyboard.insertText(words + ' Holazzzxyz')
+    await page.selectOption('#lang', lang)
+    await expect(page.locator('#issues .info')).toHaveCount(1)
+    await expect(page.locator('#issues .info')).toContainText('Holazzzxyz')
+  }
+})
+
+test('avanzado · dictado, respuesta de Gemini y copia sin credenciales', async ({
+  page,
+  context,
+}) => {
+  await context.grantPermissions(['clipboard-write', 'clipboard-read'])
+  await page.addInitScript(() => {
+    window.SpeechRecognition = class {
+      start() {
+        this.onresult({
+          resultIndex: 0,
+          results: [[{ transcript: 'Dibuja un circuito' }]],
+        })
+        this.onend()
+      }
+      abort() {}
+    }
+  })
+  await page.reload()
+  await expect(page.locator('output')).toContainText('ms')
+  let turns = 0
+  await page.route('https://generativelanguage.googleapis.com/**', (r) => {
+    if (r.request().postData().includes('Lee el número de seis cifras'))
+      return r.abort()
+    turns++
+    return r.fulfill({
+      status: 403,
+      json: {
+        error: {
+          message: 'confidencial',
+          details: [{ reason: 'API_KEY_HTTP_REFERRER_BLOCKED' }],
+        },
+      },
+    })
+  })
+  await page.click('[data-panel=chat]')
+  await page.click('#chat .settings')
+  await page.fill('#key', 'mock-credencial')
+  await page.click('#settings-form .primary')
+  page.once('dialog', (d) => d.accept())
+  await page.click('#dictate')
+  await expect(page.locator('#prompt')).toHaveValue('Dibuja un circuito')
+  expect(turns).toBe(0)
+  await page.fill('#prompt', 'Dibuja un circuito mock-credencial')
+  await page.click('#send')
+  await expect(page.locator('#reply')).toContainText('403')
+  await page.click('#advanced')
+  await expect(page.locator('#ai-report')).toContainText(
+    'API_KEY_HTTP_REFERRER_BLOCKED',
+  )
+  await page.click('#copy-report')
+  const read = () => page.evaluate(() => navigator.clipboard.readText())
+  expect(await read()).not.toMatch(
+    /mock-credencial|confidencial|Dibuja|Circuitos/,
+  )
+  await page.click('#ai-debug summary')
+  await page.click('#copy-prompt')
+  expect(await read()).toContain('Dibuja un circuito')
+  expect(await read()).not.toContain('mock-credencial')
+  await page.keyboard.press('Escape')
+  await page.click('#clear-chat')
+  await expect(page.locator('#debug-text')).toHaveValue('')
 })

@@ -39,7 +39,11 @@ export function menus(ui) {
       if (!command) return
       event.preventDefault()
       event.stopPropagation()
-      if (!event.repeat && !document.querySelector('dialog[open]'))
+      if (
+        !document.body.classList.contains('reviewing') &&
+        !event.repeat &&
+        !document.querySelector('dialog[open]')
+      )
         document.getElementById(command).click()
     },
     true,
@@ -53,7 +57,8 @@ export function menus(ui) {
     previous = null
   }
   function toggle() {
-    if (!bar.offsetWidth || document.querySelector('dialog[open]')) return
+    if (bar.inert || !bar.offsetWidth || document.querySelector('dialog[open]'))
+      return
     if (bar.contains(document.activeElement)) return leave()
     previous = document.activeElement
     close()

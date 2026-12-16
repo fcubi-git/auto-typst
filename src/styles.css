@@ -639,10 +639,7 @@ small {
   flex-wrap: wrap;
   padding: 6px 0 0;
 }
-#view-proposal {
-  color: var(--green);
-  font-weight: 600;
-}
+
 :is(#diff, .archived-diff) summary {
   white-space: normal;
   display: flex;
@@ -1154,25 +1151,6 @@ dialog button + button {
   }
 }
 
-#proposal-dialog {
-  width: min(780px, 95vw);
-  padding-top: 0;
-}
-#proposal-dialog h2 {
-  position: sticky;
-  top: 0;
-  background: white;
-  padding: 10px 0;
-}
-#proposed-image {
-  width: 100%;
-  border: 1px solid var(--line);
-}
-#view-proposal {
-  color: var(--green);
-  font-weight: 600;
-  background: var(--tint);
-}
 #new-project summary {
   display: flex;
   justify-content: start;
@@ -1278,7 +1256,7 @@ dialog button + button {
 .dark #tabs .active,
 .dark #pdf-notice,
 .dark .actions,
-.dark #proposal-dialog h2,
+
 .dark #files .include {
   background: var(--surface);
 }
@@ -1353,8 +1331,7 @@ dialog button + button {
   color: #ffb6ba;
 }
 .dark [data-chart] svg,
-.dark [data-chart] img,
-.dark #proposed-image {
+.dark [data-chart] img {
   background: white;
   border-radius: 4px;
 }
@@ -1978,3 +1955,15 @@ body.concentrate {
 #library .actions button {color:var(--green);border:1px solid var(--line)}
 #filter-projects {width:100%;margin-bottom:10px}
 #protect .actions {flex-wrap:wrap}
+
+#advanced {margin-left:auto;padding:3px;color:var(--green);font-size:12px}
+#ai-debug {width:min(640px,95vw)}
+#ai-debug pre {white-space:pre-wrap;overflow-wrap:anywhere;background:var(--soft);padding:12px;border-radius:8px}
+#ai-debug summary {cursor:pointer;font-weight:600;margin:16px 0}
+#ai-debug textarea {width:100%;font-family:monospace}
+#ai-debug .actions {flex-wrap:wrap}
+#ai-debug button:not([data-close]) {border:1px solid var(--line);color:var(--green)}
+#dictate[aria-pressed=true] {background:#ac2634;color:white}
+#review .actions {position:sticky;bottom:0;background:var(--surface,white)}
+body.reviewing:has(#chat[hidden]) #mobile-review {display:flex}
+#mobile-review {display:none;position:fixed;bottom:36px;right:10px;z-index:90;gap:6px;padding:6px;background:var(--soft);box-shadow:0 2px 8px #0003}

@@ -102,7 +102,7 @@ test('DeepSeek · solución en un archivo aparte, diferencias plegables y PDF', 
   await page.click('#diff summary')
   await expect(page.locator('#diff pre')).toBeHidden()
   await expect(page.locator('#files [data-path="soluciones.typ"]')).toHaveCount(
-    0,
+    1,
   )
   await page.click('#accept')
   await expect(page.locator('#entrypoint')).toHaveValue('soluciones.typ')

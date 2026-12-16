@@ -94,7 +94,9 @@ async function createFromProposal(created, entry) {
     render().catch(report)
   }
 }
+let staged = false
 async function render() {
+  if (staged) return
   const id = ++renderId
   const mode = $('#right').hidden ? 'check' : 'svg'
   const start = performance.now()
@@ -393,6 +395,19 @@ async function start() {
   layout(() => render().catch(report), ui)
   setupSession()
   await files()
+  ui.applyDraft = (drafts, focus, svg) => {
+    const restore = ui.stage(drafts, focus)
+    staged = true
+    renderId++
+    const scroll = $('#paper').scrollTop
+    if (svg) preview(svg)
+    return () => {
+      restore()
+      staged = false
+      $('#paper').scrollTop = scroll
+      render().catch(report)
+    }
+  }
   chat(ui, project, compile, () => revision, createFromProposal, entrypoint)
   document.querySelectorAll('[data-start]').forEach((el) => (el.inert = false))
   $('#version').textContent = 'WASM 0.7.0'
