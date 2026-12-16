@@ -1,13 +1,13 @@
 # Cómo retomar Auto Typst
 
-Actualizado el 15 de diciembre de 2026. La [app pública](https://auto-typst.perkycaramel32.chatgpt.site/) corresponde al código de aplicación del commit `376b629`. La entrega se divide entre la rama `codex/vite-typst-smoke` (fases 0 y 1) y `codex/studio` (fases 2 a 4). Comprueba el estado de los PR antes de partir de `main`. El segundo cambio se construyó sobre el primero.
+Actualizado el 16 de diciembre de 2026. La [app pública](https://auto-typst.perkycaramel32.chatgpt.site/) corresponde al código de aplicación del commit `e155953`. La entrega se divide entre la rama `codex/vite-typst-smoke` (fases 0 y 1) y `codex/studio` (fases 2 a 4). Comprueba el estado de los PR antes de partir de `main`. El segundo cambio se construyó sobre el primero.
 
 ## Primeros diez minutos
 
 1. Lee [AGENTS.md](AGENTS.md). Conserva Vite, Vanilla JS ESM y el procesamiento local. Evita introducir un backend, Git dentro de la aplicación o proxies CORS.
 2. Usa Node 24, ejecuta `npm ci` y luego `npm run dev`. Abre la dirección que imprime Vite. OPFS requiere HTTPS o localhost.
 3. Ejecuta `npm test` y `npm run build`. En esta entrega pasaron 23 pruebas de Node. Vite avisa del tamaño del módulo de Monaco, que se carga por separado. El aviso no impide generar `dist/`.
-4. Instala Chromium con `npx playwright install chromium` y ejecuta `npm run test:e2e` después del build. Si ya hay Chromium del sistema, usa `CHROMIUM_PATH=/usr/bin/chromium npm run test:e2e`. La versión 20 pasó 26 pruebas de Chromium de interfaz, proyectos, IA y plantillas. La versión 14 pasó las 31 pruebas que tenía entonces. Los proveedores de IA y GitHub se simulan en estas pruebas.
+4. Instala Chromium con `npx playwright install chromium` y ejecuta `npm run test:e2e` después del build. Si ya hay Chromium del sistema, usa `CHROMIUM_PATH=/usr/bin/chromium npm run test:e2e`. En la versión 21 pasaron las 10 pruebas seleccionadas de Chromium sobre ortografía, editor, persistencia, PDF, IA y versión. La versión 20 pasó 26 pruebas de Chromium de interfaz, proyectos, IA y plantillas. La versión 14 pasó las 31 pruebas que tenía entonces. Los proveedores de IA y GitHub se simulan en estas pruebas.
 5. Para revisar el build manualmente usa `npm run preview`. No lo abras desde file://. Si Playwright espera al servidor sin arrancar, comprueba el puerto 4197 y el host. Vite llegó a escuchar en ::1 mientras la prueba consultaba 127.0.0.1. La configuración actual fija IPv4.
 
 ## Dónde intervenir
@@ -48,7 +48,7 @@ Actualizado el 15 de diciembre de 2026. La [app pública](https://auto-typst.per
 - El ejemplo se prerenderiza durante el build. Solo se muestra si el almacén está vacío o sus archivos coinciden con la semilla. OPFS, Monaco y Typst arrancan en paralelo. Se distinguen el tiempo hasta la primera hoja, el tiempo hasta que se puede editar y la primera compilación real. El arranque depende de la red, del equipo y de la caché.
 - El panel oculto sigue teniendo una columna asignada de ancho cero. Conserva la posición explícita de los demás paneles para que el editor no desaparezca al ocultar el árbol. La cinta edita sintaxis Typst con una operación de deshacer por acción. El historial de edición de Monaco y el chat se pierden al recargar.
 - El compilador pesa unos 28 MB. Vite lo empaqueta en producción como .bin gzip de unos 11 MB. El navegador lo descomprime con DecompressionStream. No apliques Content-Encoding gzip a ese archivo por su contenido interno. En desarrollo se usa el WASM directo. Conserva las fuentes locales y assets:false para evitar descargas remotas.
-- El diccionario catalán completo superó 20 segundos al expandir afijos. El worker selecciona raíces candidatas y delega su validación a nspell. Es una heurística que puede omitir formas encadenadas. El tokenizador tampoco es un parser completo de Typst. Prueba comentarios, etiquetas, ecuaciones y directivas al cambiarlo.
+- El diccionario catalán completo superó 20 segundos al expandir afijos. El worker selecciona raíces candidatas y delega su validación a nspell. Es una heurística que puede omitir formas encadenadas. El corrector trabaja sobre el texto de marcado del archivo activo. Un documento con delimitadores sin cerrar puede cambiar cómo Typst interpreta el resto del archivo.
 - El atajo Ctrl + barra invertida pausa la vista previa. Si falta la vista en pantallas estrechas, actívala con el ojo de la barra izquierda.
 
 ## Plantillas, recuperación e idiomas
@@ -75,6 +75,13 @@ Actualizado el 15 de diciembre de 2026. La [app pública](https://auto-typst.per
 La aplicación pública es un despliegue estático de Sites, proyecto `appgprj_6b1ef5ed3df8819189ffc1d83ea1e31f`. GitHub contiene el código de desarrollo. Un push al repositorio de GitHub no actualiza la web automáticamente.
 
 Tras verificar los tests, publica la carpeta dist completa en el mismo sitio con su manifiesto de alojamiento y conserva el dominio para que los usuarios mantengan acceso a OPFS. No incluyas node_modules, claves ni datos de navegador. Comprueba el estado final del despliegue, el acceso público y la URL. Anota arriba el commit publicado. En el entorno de esta entrega faltaban los scripts auxiliares de Sites y se usó el repositorio de publicación con un archivo tar del build.
+
+## Versión 21 · Elefante diminuto 🐘🔬
+
+- El modo `words` del worker de compilación pasa solo el archivo activo a `getSemanticTokens` de Typst. Se reutiliza el WASM local. La ruta temporal queda fuera de `/@memory` y se desmonta en `finally`. No se siguen los archivos incluidos para contar palabras.
+- `src/spellcheck/tokenize.js` convierte las posiciones relativas UTF-16 de Typst a desplazamientos de Monaco. Comprueba los bloques literales y la palabra clave `context` si actualizas typst.ts. Esta versión del analizador también etiqueta como texto los hijos de los bloques literales y esa palabra clave.
+- El recuento y Hunspell comparten los resultados. Hunspell sigue en su worker independiente, con carga de diccionario bajo demanda. Al cambiar de pestaña, editar o desactivar el diccionario se descartan respuestas antiguas.
+- Para reproducir las comprobaciones ejecuta `node --test --test-name-pattern 'solo revisa' smoke.test.js` y, tras el build, `npm run test:e2e -- -g 'ortografía|diagnósticos simultáneos'`. Incluyen nombres inventados, texto anidado, apóstrofos, emojis y una errata de argumento que debe seguir detectando el compilador.
 
 ## Versión 20 · Volcán glacial 🌋🧊
 

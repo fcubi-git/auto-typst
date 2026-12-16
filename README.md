@@ -13,6 +13,8 @@ Usa Node 22.12+ o 24. Ejecuta `npm ci` y `npm run dev`. Para probar la versión 
 
 La cinta modifica la sintaxis Typst del texto seleccionado o de las líneas activas. Incluye deshacer, rehacer, títulos, listas, alineación, código en línea y en bloque, imágenes, tablas y saltos de página. Usa la barra izquierda para alternar archivos, editor, vista continua y asistente. Los botones verdes con una marca lateral indican qué paneles están abiertos. El engranaje de la barra izquierda abre **Opciones**. Puedes activar el modo oscuro sin configurar la IA. La hoja y el PDF conservan los colores del documento. El robot abre el asistente. El desplegable del diccionario está en la barra inferior.
 
+El corrector y el recuento de palabras usan el análisis de Typst del archivo activo. En `#align(center)[Hola]` solo se revisa «Hola». También se revisan celdas, títulos y pies escritos entre corchetes. Quedan fuera los identificadores, argumentos de código, cadenas entre comillas en código, comentarios, ecuaciones y bloques de código literal. Si escribes `#rect(witdh: 2cm)`, el compilador indicará el parámetro incorrecto. Se escribe `width`.
+
 El selector inferior permite elegir español, inglés o valenciano. Es independiente del diccionario. Cambiar de idioma recarga la aplicación y conserva los archivos. **Archivo → Nuevo proyecto** permite crear un **Proyecto en blanco** con numeración de páginas y una guía de fuentes o elegir **Plantilla**. Hay siete plantillas integradas en el idioma de la interfaz.
 
 ### Galería de plantillas
