@@ -1,7 +1,12 @@
 {
+  "Errores actuales": ["Current errors", "Errors actuals"],
+  "Últimos errores corregidos": ["Recently fixed errors", "Últims errors corregits"],
+  "Errores anteriores resueltos": ["Older resolved errors", "Errors anteriors resolts"],
+  "Propuestas fallidas de IA": ["Failed AI proposals", "Propostes fallides d’IA"],
+  "Frecuencia acumulada del proyecto": ["Project totals by error type", "Freqüència acumulada del projecte"],
   "Historial de compilación": ["Compilation history", "Historial de compilació"],
   "Historial": ["History", "Historial"],
-  "Los últimos 50 errores se guardan en este navegador. La IA recibe hasta 8 del contexto elegido.": ["This browser stores the last 50 errors. AI receives up to 8 from the selected context.", "Este navegador guarda els últims 50 errors. La IA en rep fins a 8 del context triat."],
+  "El historial se guarda en el proyecto como Markdown. Se incluye en el ZIP, en GitHub y en el contexto Proyecto.": ["Project history is saved as Markdown and included in ZIP, GitHub and Project context.", "L’historial es guarda en Markdown i s’inclou en el ZIP, GitHub i el context Projecte."],
   "No se pudo acceder al historial local.": ["Local history unavailable.", "No s’ha pogut accedir a l’historial local."],
   "Sin errores registrados.": ["No errors recorded.", "Sense errors registrats."],
   "Borrar historial": ["Clear history", "Esborra l’historial"],

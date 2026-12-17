@@ -81,6 +81,10 @@ export async function enrichContext(context, files, active, project) {
     if (/\.(pdf|docx?|xlsx?|pptx?|odt|zip|wasm|ttf|woff2?|otf|bin)$/i.test(path)) continue
     const text = textOf(value)
     if (text === undefined) continue
+    if (project && /^errores-typst(-\d+)?\.md$/.test(path) && text.startsWith('<!-- Auto Typst · historial v1')) {
+      references[path] = text.split('<!-- estado ')[0]
+      continue
+    }
     if (path.endsWith('.typ')) {
       for (const match of text.matchAll(/\b(?:import|include)\s+"(@preview\/[\w-]+:[\d.]+)"/g))
         imports.add(match[1])

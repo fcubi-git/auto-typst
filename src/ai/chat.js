@@ -172,7 +172,9 @@ export function chat(
                 'Se envían el archivo activo, metadatos de imágenes del proyecto y conversación. Hasta 3 reintentos con coste.',
               )
             : t('Sin clave, los archivos permanecen en este dispositivo.')
-    if (config && !file) $('scope').textContent += ' ' + t('Incluye hasta 8 errores del contexto.')
+    if (config && !file) $('scope').textContent += ' ' + t(
+      $('ai-context').value === 'project' ? 'Historial de compilación' : 'Incluye hasta 8 errores del contexto.',
+    )
   }
   $('ai-mode').addEventListener('change', () => {
     if ($('ai-mode').value === 'project') $('ai-context').value = 'project'

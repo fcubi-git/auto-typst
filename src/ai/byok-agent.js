@@ -491,7 +491,7 @@ export async function propose({
     if ((ok === false || (document && !svg)) && !errors.length)
       throw Error(t('Compilación sin resultado'))
     if (!errors.length) return { ...proposal, svg }
-    if (!attachment) log?.record(errors, true)
+    if (!attachment) log?.record(errors, true, entry)
     // Only send diagnostics for sources in the chosen scope.
     if (
       attempt === 3 ||

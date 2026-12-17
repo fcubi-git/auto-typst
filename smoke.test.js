@@ -706,28 +706,25 @@ test('contexto de IA · referencias independientes del destino y metadatos míni
 import { errorLog } from './src/compiler/error-log.js'
 
 test('historial · límites, vigencia, aislamiento, persistencia y borrado', async () => {
-  const values = new Map()
-  const storage = {
-    getItem: key => values.get(key),
-    setItem: (key, value) => values.set(key, value),
-    removeItem: key => values.delete(key),
-  }
   let version = 0
-  const open = id => errorLog(id, () => version, storage)
-  const log = open('a')
   const files = seed()
+  const open = id => {
+    const store = id === 'a' ? files : seed()
+    return errorLog({id, files: store, async save(name, bytes) { store.set(name,bytes) }}, () => version)
+  }
+  const log = open('a')
   const error = { file: 'main.typ', line: 2, column: 1, severity: 'error', message: 'unclosed' }
   const chapter = { ...error, file: 'capitulos/tema1.typ', message: 'chapter-only' }
   log.record([error, error, { ...chapter, severity: 'warning' }])
   log.record([error])
-  assert.equal(log.list().length, 1)
-  assert.equal(log.list()[0].current, true)
+  assert.equal(log.data.flat().length, 1)
+  assert.equal(log.context(files, 'main.typ', true)[0].status === 'current', true)
   version++
-  assert.equal(log.list()[0].current, false)
+  assert.equal(log.context(files, 'main.typ', true)[0].status === 'current', false)
   log.record([error])
   log.record([chapter], true)
-  assert.equal(open('b').list().length, 0)
-  assert.equal(open('a').list().length, 2)
+  assert.equal(open('b').data.flat().length, 0)
+  assert.equal(open('a').data.flat().length, 2)
   assert.equal(log.context(files, 'main.typ', true)[0].status, 'current')
   for (const context of ['file', 'project']) {
     await propose({
@@ -744,9 +741,19 @@ test('historial · límites, vigencia, aislamiento, persistencia y borrado', asy
   }
   log.record([])
   assert.equal(log.context(files, 'main.typ', false)[0].status, 'past')
-  for (let line = 1; line <= 60; line++) log.record([{ ...error, line }])
-  assert.equal(open('a').list().length, 50)
+  for (let line = 1; line <= 60; line++) {
+    log.record([{ ...error, line }])
+    log.record([{ ...error, line: line + 1 }])
+    log.record([])
+  }
+  const resumed = open('a')
+  assert.equal(resumed.data[1].length, 10)
+  assert.equal(resumed.data[2][0].count, 51)
+  assert.equal('line' in resumed.data[2][0], false)
+  resumed.record([chapter], true)
+  assert.equal(open('a').data[3][0].count, 2)
+  assert.match(new TextDecoder().decode(files.get(log.path)), /61 ×/)
   assert.equal(log.context(files, 'main.typ', false).length, 8)
   log.clear()
-  assert.equal(open('a').list().length, 0)
+  assert.equal(open('a').data.flat().length, 0)
 })

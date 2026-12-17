@@ -245,6 +245,10 @@ export function setup(project, change, report, include, compile) {
         item.onclick = () => ui.insertImage(path)
         continue
       }
+      if (/^errores-typst(-\d+)?\.md$/.test(path) && decode(bytes).startsWith('<!-- Auto Typst · historial v1')) {
+        item.onclick = () => $('#show-errors').click()
+        continue
+      }
       if (!path.endsWith('.typ')) {
         item.disabled = true
         continue

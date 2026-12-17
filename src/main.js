@@ -115,7 +115,7 @@ async function render() {
     })
     .finally(() => clearTimeout(notice))
   if (version !== revision || id !== renderId) return
-  log.record(diagnostics)
+  log.record(diagnostics, false, entrypoint())
   ui.mark(diagnostics)
   const failed = diagnostics.some((d) => d.severity === 'error')
   if (!failed && (ok || svg)) pdfExport.remember(snapshot)
@@ -358,7 +358,7 @@ async function showExample() {
 
 async function start() {
   project = await projectReady
-  log = errorLog(project.id, () => revision)
+  log = errorLog(project, () => revision, () => ui.tree(), report)
   mountErrorLog(log)
   const main = decode(project.files.get('main.typ'))
   const chapter = 'capitulos/tema1.typ'

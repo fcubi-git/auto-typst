@@ -38,7 +38,7 @@ export function setupPdf(project, compile, ui, revision, entrypoint, log) {
       const error = diagnostics.find((d) => d.severity === 'error')
       if (error || !pdf?.length) {
         if (!saved && revision() === version) {
-          log.record(diagnostics)
+          log.record(diagnostics, false, entry)
           ui.mark(diagnostics)
         }
         const detail = error
