@@ -86,7 +86,7 @@ export function libraryHint(instruction, source, history = []) {
   if (!relevant.length)
     relevant = library.filter((item) => source.includes(item.spec))
   return [
-    'Paquetes locales disponibles en Typst 0.14.2. Usa estas versiones exactas y bloques locales para evitar conflictos. ' +
+    'Typst 0.14.2. Prefiere estos paquetes con ejemplos y usa bloques locales para evitar conflictos. ' +
       library.map((x) => x.spec).join(', '),
     ...relevant
       .slice(0, 3)

@@ -570,6 +570,18 @@ small {
   line-height: 1.35;
   font-size: 11px;
 }
+#context-label:not([hidden]) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 5px;
+  font-size: 12px;
+}
+#ai-context {
+  flex: 1;
+  min-width: 0;
+}
+#ai-context,
 #ai-mode {
   max-width: 100%;
   width: 100%;

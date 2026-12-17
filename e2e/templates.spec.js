@@ -170,7 +170,12 @@ test('IA de proyecto · revisión conjunta, rechazo, aceptación y deshacer', as
   await page.click('#chat .settings')
   await page.fill('#key', 'mock')
   await page.click('#settings-form .primary')
+  await expect(page.locator('#ai-context')).toHaveValue('file')
+  await page.selectOption('#ai-context', 'project')
+  await expect(page.locator('#ai-mode')).toHaveValue('cursor')
+  await page.selectOption('#ai-context', 'file')
   await page.selectOption('#ai-mode', 'project')
+  await expect(page.locator('#ai-context')).toHaveValue('project')
   await expect(page.locator('#scope')).toContainText('todos los archivos')
   for (const action of ['reject', 'accept']) {
     await page.fill('#prompt', 'Cambia ambos títulos')

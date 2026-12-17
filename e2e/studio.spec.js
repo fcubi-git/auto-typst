@@ -548,6 +548,19 @@ test('chat con memoria, Intro y Mayús + Intro sin modificar el documento', asyn
   await page.press('#prompt', 'Enter')
   await expect(page.locator('#history .answer')).toHaveCount(2)
   expect(prompts[1]).toContain('Respuesta 1')
+  for (const context of ['project', 'file']) {
+    await page.selectOption('#ai-context', context)
+    await page.fill('#prompt', '¿Qué archivos conoces?')
+    await page.press('#prompt', 'Enter')
+    await expect(page.locator('#history .answer')).toHaveCount(
+      context === 'project' ? 3 : 4,
+    )
+  }
+  expect(prompts[2]).toContain('Impedancia inductiva')
+  expect(prompts[2]).not.toContain('Respuesta 1')
+  expect(prompts[3]).not.toContain('Impedancia inductiva')
+  expect(prompts[3]).not.toContain('Respuesta 3')
+  expect(prompts[3]).toContain('Respuesta 1')
   await page.click('#clear-chat')
   await expect(page.locator('#history')).toBeEmpty()
 })

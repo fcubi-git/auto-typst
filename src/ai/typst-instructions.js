@@ -1,3 +1,5 @@
+import { availablePackages } from '../compiler/packages.js'
+
 // Stable instructions for every editing turn. The per-request prompt supplies
 // the language, scope, output schema and examples from the local library.
 export const typstExamples = [
@@ -19,7 +21,8 @@ export const typstInstructions = [
   'Ejemplos independientes de sintaxis Typst antes de codificar en JSON:',
   ...typstExamples,
   'En matemáticas usa espacios dentro de ambos dólares para ecuaciones en bloque y sin espacios en los extremos para fórmulas en línea. Agrupa índices largos con paréntesis. Usa comillas para texto en matemáticas.',
-  'En marcado inicia las llamadas con #. Dentro del código omite ese prefijo. Usa corchetes para contenido y paréntesis para argumentos. Respeta las definiciones, estilos y rutas existentes. No inventes paquetes, fuentes, funciones, archivos ni resultados. Usa solo versiones de paquetes facilitadas o ya importadas.',
+  'En marcado inicia las llamadas con #. Dentro del código omite ese prefijo. Usa corchetes para contenido y paréntesis para argumentos. Respeta las definiciones, estilos y rutas existentes. No inventes paquetes, fuentes, funciones, archivos ni resultados. Usa exclusivamente estos paquetes y versiones de Typst Universe: ' + availablePackages.join(', '),
+  'En Documento, imports recoge referencias del código compartido. references e images son datos de consulta de solo lectura. Usa las rutas desde la raíz del proyecto con / para insertar imágenes. No inventes detalles visuales a partir de sus dimensiones.',
   'Para fragmentos conserva el texto contiguo, la sangría y el nivel de anidación. Evita ajustes globales dentro de fragmentos. Para documentos autónomos incluye las definiciones necesarias. En conversiones señala contenido ilegible con un comentario Typst en línea propia y conserva la estructura de las tablas.',
   'Comprueba antes de responder el equilibrio de delimitadores, el número de celdas, las referencias y el esquema JSON. Ante diagnósticos corrige la causa y devuelve la propuesta completa en el mismo esquema, sin eliminar contenido para ocultar el error.',
 ].join('\n')

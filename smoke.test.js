@@ -655,3 +655,50 @@ test('IA · ejemplos Typst válidos y corrección de Markdown y LaTeX', async ()
   assert.equal(attempts, 3)
   assert.equal(result.created.get('tema.typ'), '= Tema')
 })
+
+test('contexto de IA · referencias independientes del destino y metadatos mínimos', async () => {
+  const files = seed()
+  const main = files.get('main.typ')
+  files.set('capitulos/tema1.typ', '#import "@preview/zap:0.6.0"\nOtro capítulo')
+  for (const ext of ['md', 'tex', 'txt', 'html', 'csv', 'json'])
+    files.set('datos.' + ext, new TextEncoder().encode('ejemplo-' + ext))
+  files.set('foto.jpg', 'privado')
+  files.set('oculto.pdf', 'privado')
+  files.set('v.svg', '<svg width="2cm" viewBox="0 0 30 40"><title>vector</title><image href="data:image/jpeg;base64,PRIVADO"/></svg>')
+  const png = Buffer.alloc(54)
+  png.writeUInt32BE(0x89504e47)
+  png.writeUInt32BE(13, 8)
+  png.writeUInt32BE(640, 16)
+  png.writeUInt32BE(480, 20)
+  png.write('pHYs', 37)
+  png.writeUInt32BE(11811, 41)
+  png.writeUInt32BE(11811, 45)
+  png[49] = 1
+  files.set('foto.png', png)
+  for (const context of ['file', 'project']) {
+    await propose({
+      files,
+      selection: { path: 'main.typ', action: 'cursor', before: main, selected: '', after: '', context },
+      instruction: '¿Qué recursos hay?',
+      current: () => true,
+      ask: async prompt => {
+        assert.doesNotMatch(prompt, /privado/i)
+        const doc = JSON.parse(prompt.split('\nDocumento: ')[1])
+        assert.equal(doc.before, main)
+        assert.deepEqual(doc.images['foto.png'], { format:'png', bytes:54, widthPx:640, heightPx:480, dpi:[300,300] })
+        assert.deepEqual(doc.images['v.svg'].viewBox, [0,0,30,40])
+        if (context === 'file') {
+          assert.doesNotMatch(prompt, /vector|Otro capítulo|ejemplo-md/)
+          assert.equal(doc.references, undefined)
+          assert.equal(doc.imports, undefined)
+        } else {
+          assert.deepEqual(doc.imports, ['@preview/zap:0.6.0'])
+          assert.match(doc.references['v.svg'], /vector/)
+          for (const ext of ['md', 'tex', 'txt', 'html', 'csv', 'json'])
+            assert.equal(doc.references['datos.' + ext], 'ejemplo-' + ext)
+        }
+        return {answer:'ok'}
+      },
+    })
+  }
+})

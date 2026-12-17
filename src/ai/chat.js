@@ -123,6 +123,8 @@ export function chat(
   function update() {
     $('attached').hidden = !file
     $('ai-mode').hidden = !!file
+    $('context-label').hidden = !!file
+    $('ai-context').disabled = busy || !!pending
     $('ideas').hidden = !!file
     for (const id of ['attach', 'detach', 'destination', 'delivery'])
       $(id).disabled = busy
@@ -160,17 +162,26 @@ export function chat(
         ? t(
             'Se envía el adjunto al proveedor, sin el proyecto ni el historial. Hasta 3 reintentos con coste.',
           )
-        : config && $('ai-mode').value === 'project'
+        : config && $('ai-context').value === 'project'
           ? t(
-              'Se envían todos los archivos .typ del proyecto y su conversación. Hasta 3 reintentos con coste.',
+              'Se envían todos los archivos de texto (incluidos SVG), metadatos de imágenes y conversación. Hasta 3 reintentos con coste.',
             )
           : config
             ? t(
-                'Se envían el archivo activo y su conversación reciente. Hasta 3 reintentos de edición con coste.',
+                'Se envían el archivo activo, metadatos de imágenes del proyecto y conversación. Hasta 3 reintentos con coste.',
               )
             : t('Sin clave, los archivos permanecen en este dispositivo.')
   }
-  $('ai-mode').addEventListener('change', update)
+  $('ai-mode').addEventListener('change', () => {
+    if ($('ai-mode').value === 'project') $('ai-context').value = 'project'
+    update()
+  })
+  $('ai-context').onchange = () => {
+    if ($('ai-context').value === 'file' && $('ai-mode').value === 'project') {
+      $('ai-mode').value = 'file'
+      $('ai-mode').dispatchEvent(new Event('change'))
+    } else update()
+  }
   let lookup, catalog, draftCatalog
   const select = $('models')
   const refresh = $('refresh-models')
@@ -451,6 +462,7 @@ export function chat(
     if (!instruction || busy || !config || pending) return
     stopVoice()
     const selection = capture()
+    selection.context = $('ai-context').value
     if (file) {
       selection.action = $('destination').value === 'new' ? 'create' : 'cursor'
       selection.label =
@@ -480,7 +492,7 @@ export function chat(
     status.classList.remove('error')
     const thread = file
       ? Symbol()
-      : selection.action === 'project'
+      : selection.context === 'project'
         ? 'project'
         : selection.path
     const history = turns.get(thread) ?? []

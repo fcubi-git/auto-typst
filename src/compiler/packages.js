@@ -20,6 +20,10 @@ const packages = new Set([
   'tiptoe-0.4.0',
   'zero-0.6.1',
 ])
+export const availablePackages = [...packages].map(
+  key => '@preview/' + key.replace(/-(?=\d+\.\d+\.\d+$)/, ':'),
+)
+
 export function packageRegistry(memory, loadPackage) {
   const cache = new Map()
   const missing = new Set()

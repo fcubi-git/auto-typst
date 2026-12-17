@@ -19,6 +19,8 @@
   "Dictado no disponible en este navegador.": ["Dictation is unavailable in this browser.", "El dictat no està disponible en este navegador."],
   "El navegador puede enviar audio a su servicio de reconocimiento de voz. ¿Activar el dictado?": ["Your browser may send audio to its speech recognition service. Enable dictation?", "El navegador pot enviar àudio al servici de reconeixement de veu. Vols activar el dictat?"],
   "No se pudo dictar. Revisa el micrófono y sus permisos.": ["Dictation failed. Check your microphone and permissions.", "No s’ha pogut dictar. Revisa el micròfon i els permisos."],
+  "Contexto": ["Context", "Context"],
+  "Archivo actual": ["Current file", "Fitxer actual"],
   "Proyecto": ["Project", "Projecte"],
   "Nuevo": ["New", "Nou"],
   "Abrir…": ["Open…", "Obri…"],
@@ -359,9 +361,9 @@
     "Use settings to connect your AI provider.",
     "Usa la roda dentada per a connectar el proveïdor d’IA."
   ],
-  "Se envían el archivo activo y su conversación reciente. Hasta 3 reintentos de edición con coste.": [
-    "Sends the active file and its recent chat. Up to 3 paid edit retries.",
-    "S’envien el fitxer actiu i la conversa recent. Fins a 3 reintents d’edició amb cost."
+  "Se envían el archivo activo, metadatos de imágenes del proyecto y conversación. Hasta 3 reintentos con coste.": [
+    "Sends the active file, project image metadata and chat. Up to 3 paid edit retries.",
+    "S’envien el fitxer actiu, metadades d’imatges del projecte i conversa. Fins a 3 reintents d’edició amb cost."
   ],
   "Sin clave, los archivos permanecen en este dispositivo.": [
     "Without a key, files stay on this device.",
@@ -862,9 +864,9 @@
     "Edit entire project",
     "Edita el projecte complet"
   ],
-  "Se envían todos los archivos .typ del proyecto y su conversación. Hasta 3 reintentos con coste.": [
-    "All project .typ files and this conversation are sent. Up to 3 paid retries.",
-    "S’envien tots els fitxers .typ del projecte i la conversa. Fins a 3 reintents amb cost."
+  "Se envían todos los archivos de texto (incluidos SVG), metadatos de imágenes y conversación. Hasta 3 reintentos con coste.": [
+    "Sends all text files (including SVG), image metadata and chat. Up to 3 paid retries.",
+    "S’envien tots els fitxers de text (inclosos SVG), metadades d’imatges i conversa. Fins a 3 reintents amb cost."
   ],
   "Cambios aceptados. Puedes deshacerlos en cada archivo.": [
     "Changes accepted. Undo in each file.",

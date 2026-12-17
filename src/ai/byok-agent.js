@@ -2,6 +2,7 @@ import { typstInstructions, foreignMarkup } from './typst-instructions.js'
 import { attachBody } from './attachment.js'
 import { deepSeekFailure, readDeepSeek } from './deepseek.js'
 import { geminiBase, geminiError } from './gemini-models.js'
+import { enrichContext } from './context.js'
 import { libraryHint } from './library.js'
 import { t } from '../i18n.js'
 import { encode, decode } from '../fs/opfs-manager.js'
@@ -331,6 +332,8 @@ export async function propose({
     : whole
       ? { path, source: original }
       : { path, before, selected, after }
+  if (!attachment)
+    await enrichContext(context, files, path, multi || selection.context === 'project')
   const prompt = attachment
     ? [
         'Responde en ' +
