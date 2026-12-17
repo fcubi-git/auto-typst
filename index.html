@@ -284,10 +284,13 @@
       <section id="workspace">
         <nav id="tabs"></nav>
         <div id="editor"></div>
+        <div id="problem-bar">
         <button id="diagnostics" aria-expanded="false">
           <i data-icon="CircleAlert"></i>Problemas <span id="counts"></span
           ><i data-icon="ChevronUp"></i>
         </button>
+        <button id="show-errors" title="Historial de compilación">Historial</button>
+        </div>
         <div id="issues" role="status" hidden></div>
       </section>
       <div class="split"></div>
@@ -464,7 +467,7 @@
       >
       <output>Cargando Typst…</output>
       <span id="release" title="Versión de Auto Typst"
-        >v28 · Ballena diminuta 🐋🔬</span
+        >v29 · Silencio atronador 🤫⚡</span
       >
       <span id="version"></span>
       <span id="position"></span>
@@ -479,6 +482,13 @@
       </label>
       <button class="settings" id="byok">IA desactivada</button>
     </footer>
+    <dialog id="error-log">
+      <h2>Historial de compilación<button data-close title="Cerrar" data-icon="X"></button></h2>
+      <small>Los últimos 50 errores se guardan en este navegador. La IA recibe hasta 8 del contexto elegido.</small>
+      <p class="error" hidden>No se pudo acceder al historial local.</p>
+      <ol></ol>
+      <button id="clear-errors">Borrar historial</button>
+    </dialog>
     <dialog id="gallery">
       <h2>
         Plantillas<button data-close title="Cerrar" data-icon="X"></button>

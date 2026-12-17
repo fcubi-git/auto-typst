@@ -306,6 +306,7 @@ export async function propose({
   compile,
   current,
   history = [],
+  log,
   attachment,
   language = 'es',
   entrypoint = 'main.typ',
@@ -334,6 +335,10 @@ export async function propose({
       : { path, before, selected, after }
   if (!attachment)
     await enrichContext(context, files, path, multi || selection.context === 'project')
+  if (log && !attachment) {
+    const errors = log.context(files, path, multi || selection.context === 'project')
+    if (errors.length) context.compilationErrors = errors
+  }
   const prompt = attachment
     ? [
         'Responde en ' +
@@ -378,7 +383,7 @@ export async function propose({
     creating = copy
   for (let attempt = 0; attempt <= 3; attempt++) {
     check()
-    let result = local || (await ask(prompt + feedback))
+    let result = local || (await ask(prompt + feedback, attempt))
     check()
     if (typeof result?.answer === 'string' && result.answer.trim())
       return { answer: result.answer }
@@ -486,6 +491,7 @@ export async function propose({
     if ((ok === false || (document && !svg)) && !errors.length)
       throw Error(t('Compilación sin resultado'))
     if (!errors.length) return { ...proposal, svg }
+    if (!attachment) log?.record(errors, true)
     // Only send diagnostics for sources in the chosen scope.
     if (
       attempt === 3 ||

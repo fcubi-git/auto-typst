@@ -370,9 +370,34 @@ h2 button:last-child,
   min-width: 0;
   overflow: hidden;
 }
-#diagnostics {
-  border-radius: 0;
+#problem-bar {
+  display: flex;
+  min-width: 0;
   border-top: 1px solid var(--line);
+}
+#show-errors {
+  font-size: 12px;
+  color: var(--green);
+}
+#error-log {
+  width: min(580px, 95vw);
+}
+#error-log ol {
+  overflow: auto;
+  max-height: 48vh;
+  list-style: none;
+  padding: 0;
+  overflow-wrap: anywhere;
+}
+#error-log li {
+  border-top: 1px solid var(--line);
+  padding: 10px 0;
+  line-height: 1.5;
+}
+#diagnostics {
+  flex: 1;
+  min-width: 0;
+  border-radius: 0;
   justify-content: start;
   font-size: 12px;
   padding: 0 12px;
@@ -1893,7 +1918,7 @@ body.concentrate {
     .ribbon,
     #syntax,
     #tabs,
-    #diagnostics,
+    #problem-bar,
     #issues
   ) {
   display: none;

@@ -702,3 +702,51 @@ test('contexto de IA · referencias independientes del destino y metadatos míni
     })
   }
 })
+
+import { errorLog } from './src/compiler/error-log.js'
+
+test('historial · límites, vigencia, aislamiento, persistencia y borrado', async () => {
+  const values = new Map()
+  const storage = {
+    getItem: key => values.get(key),
+    setItem: (key, value) => values.set(key, value),
+    removeItem: key => values.delete(key),
+  }
+  let version = 0
+  const open = id => errorLog(id, () => version, storage)
+  const log = open('a')
+  const files = seed()
+  const error = { file: 'main.typ', line: 2, column: 1, severity: 'error', message: 'unclosed' }
+  const chapter = { ...error, file: 'capitulos/tema1.typ', message: 'chapter-only' }
+  log.record([error, error, { ...chapter, severity: 'warning' }])
+  log.record([error])
+  assert.equal(log.list().length, 1)
+  assert.equal(log.list()[0].current, true)
+  version++
+  assert.equal(log.list()[0].current, false)
+  log.record([error])
+  log.record([chapter], true)
+  assert.equal(open('b').list().length, 0)
+  assert.equal(open('a').list().length, 2)
+  assert.equal(log.context(files, 'main.typ', true)[0].status, 'current')
+  for (const context of ['file', 'project']) {
+    await propose({
+      log, files, current: () => true, instruction: '¿Qué ha pasado?',
+      selection: { path: 'main.typ', action: 'file', before: '', selected: files.get('main.typ'), after: '', context },
+      ask: async prompt => {
+        const doc = JSON.parse(prompt.split('\nDocumento: ')[1])
+        assert.equal(doc.compilationErrors[0].message, 'unclosed')
+        assert.equal(prompt.includes('chapter-only'), context === 'project')
+        if (context === 'project') assert.equal(doc.compilationErrors[1].status, 'failed_draft')
+        return { answer: 'ok' }
+      },
+    })
+  }
+  log.record([])
+  assert.equal(log.context(files, 'main.typ', false)[0].status, 'past')
+  for (let line = 1; line <= 60; line++) log.record([{ ...error, line }])
+  assert.equal(open('a').list().length, 50)
+  assert.equal(log.context(files, 'main.typ', false).length, 8)
+  log.clear()
+  assert.equal(open('a').list().length, 0)
+})

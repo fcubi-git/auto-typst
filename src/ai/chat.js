@@ -52,6 +52,7 @@ export function chat(
   revision,
   createFromProposal,
   entrypoint,
+  compilationLog,
 ) {
   const capture = selectionBridge(ui, $('selection-badge'), $('ai-mode'))
   const status = $('reply')
@@ -171,6 +172,7 @@ export function chat(
                 'Se envían el archivo activo, metadatos de imágenes del proyecto y conversación. Hasta 3 reintentos con coste.',
               )
             : t('Sin clave, los archivos permanecen en este dispositivo.')
+    if (config && !file) $('scope').textContent += ' ' + t('Incluye hasta 8 errores del contexto.')
   }
   $('ai-mode').addEventListener('change', () => {
     if ($('ai-mode').value === 'project') $('ai-context').value = 'project'
@@ -514,6 +516,7 @@ export function chat(
         local,
       } = await propose({
         attachment,
+        log: compilationLog,
         history,
         entrypoint: entrypoint(),
         language: { es: 'español', en: 'English', va: 'valencià' }[locale],
@@ -524,8 +527,9 @@ export function chat(
           $('ai-stage').textContent = t('Compilando…')
           return compile(...args)
         },
-        ask: (prompt) => {
-          $('ai-stage').textContent = t('Esperando respuesta…')
+        ask: (prompt, attempt) => {
+          const retry = attempt ? t('Corrigiendo con IA') + ' ' + attempt + '/3 · ' : ''
+          $('ai-stage').textContent = retry + t('Esperando respuesta…')
           return debug.track(config, prompt, true, (trace) =>
             request(
               config,
@@ -533,7 +537,7 @@ export function chat(
               signal,
               (size) => {
                 if (!signal.aborted)
-                  $('ai-stage').textContent = t('Recibiendo…') + ' ' + size
+                  $('ai-stage').textContent = retry + t('Recibiendo…') + ' ' + size
               },
               attachment,
               true,

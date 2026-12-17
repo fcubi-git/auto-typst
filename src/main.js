@@ -1,3 +1,4 @@
+import { errorLog, mountErrorLog } from './compiler/error-log.js'
 import { setupLibrary } from './fs/library.js'
 import { setupGallery } from './gallery.js'
 import { setupSession, warnOnExit } from './session.js'
@@ -55,6 +56,7 @@ window.addEventListener('beforeunload', (event) => {
   }
 })
 let project,
+  log,
   pdfExport,
   ui,
   timer,
@@ -113,6 +115,7 @@ async function render() {
     })
     .finally(() => clearTimeout(notice))
   if (version !== revision || id !== renderId) return
+  log.record(diagnostics)
   ui.mark(diagnostics)
   const failed = diagnostics.some((d) => d.severity === 'error')
   if (!failed && (ok || svg)) pdfExport.remember(snapshot)
@@ -188,7 +191,7 @@ async function files() {
   $('#export').onclick = run(async () =>
     download('proyecto.zip', await pack(project.files)),
   )
-  pdfExport = setupPdf(project, compile, ui, () => revision, entrypoint)
+  pdfExport = setupPdf(project, compile, ui, () => revision, entrypoint, log)
   $('#load').onclick = () => $('#zip').click()
   function reload() {
     internalReload = true
@@ -355,6 +358,8 @@ async function showExample() {
 
 async function start() {
   project = await projectReady
+  log = errorLog(project.id, () => revision)
+  mountErrorLog(log)
   const main = decode(project.files.get('main.typ'))
   const chapter = 'capitulos/tema1.typ'
   // Only migrate the original sample, never rewrite a user's custom page size.
@@ -408,7 +413,7 @@ async function start() {
       render().catch(report)
     }
   }
-  chat(ui, project, compile, () => revision, createFromProposal, entrypoint)
+  chat(ui, project, compile, () => revision, createFromProposal, entrypoint, log)
   document.querySelectorAll('[data-start]').forEach((el) => (el.inert = false))
   $('#version').textContent = 'WASM 0.7.0'
   $('#saved').textContent = t('Guardado local')
