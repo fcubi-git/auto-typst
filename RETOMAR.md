@@ -1,6 +1,6 @@
 # Cómo retomar Auto Typst
 
-Actualizado el 17 de diciembre de 2026. La [app pública](https://auto-typst.perkycaramel32.chatgpt.site/) corresponde al código de aplicación del commit `45424a1`. La entrega se divide entre la rama `codex/vite-typst-smoke` (fases 0 y 1) y `codex/studio` (fases 2 a 4). Comprueba el estado de los PR antes de partir de `main`. El segundo cambio se construyó sobre el primero.
+Actualizado el 17 de diciembre de 2026. La [app pública](https://auto-typst.perkycaramel32.chatgpt.site/) corresponde al código de aplicación del commit `3ff01a6`. La entrega se divide entre la rama `codex/vite-typst-smoke` (fases 0 y 1) y `codex/studio` (fases 2 a 4). Comprueba el estado de los PR antes de partir de `main`. El segundo cambio se construyó sobre el primero.
 
 ## Primeros diez minutos
 
@@ -196,3 +196,9 @@ En ambos modos src/ai/context.js añade un inventario de imágenes, con dimensio
 El botón Historial junto a Problemas abre el registro de compilación. src/compiler/error-log.js conserva hasta 50 errores distintos en localStorage por identificador OPFS. Se excluyen advertencias, ortografía y conversaciones con adjuntos. El historial no se incorpora al ZIP ni a GitHub. Si falla la persistencia, el diálogo avisa y conserva el registro en memoria.
 
 La vigencia se calcula en memoria con la revisión de la última compilación. Los borradores fallidos se etiquetan por separado. El campo compilationErrors aporta hasta ocho diagnósticos del contexto seleccionado, con prioridad para los actuales. Los reintentos inmediatos siguen recibiendo el diagnóstico de la propuesta según el ámbito de edición. La prueba de navegador usa un proveedor simulado.
+
+## v30 · Memoria despistada 🧠🙃
+
+Desde el primer error, errores-typst.md viaja con el proyecto. El archivo se genera en src/compiler/error-log.js. Si el nombre está ocupado, se añade un sufijo. El comentario final contiene los datos de reanudación. Evita modificarlo a mano. La IA de proyecto recibe la parte legible, con frecuencias acumuladas. Archivo actual limita los diagnósticos al archivo activo.
+
+Cada documento de entrada conserva su última compilación. Se emparejan errores por archivo y mensaje dentro de cada entrada, aunque cambie la línea. Una desaparición y reaparición suma una incidencia nueva. Las diez últimas correcciones conservan la ubicación. Las anteriores se agrupan sin línea por mensaje normalizado y mantienen el recuento acumulado. Las propuestas fallidas suman por intento aparte. No es posible reconstruir las repeticiones descartadas por v29. La exportación puede contener rutas y mensajes sensibles del compilador.
