@@ -1,3 +1,4 @@
+import { secretField } from '../editor/secret-field.js'
 import {
   linked,
   baseline,
@@ -64,13 +65,21 @@ export function setupGithub(project, accept, reload) {
     const connected = !!credential('github')
     // Keep the same control accessible after login and on a restored session.
     if (connected) field('account').after(field('storage'))
-    else field('login').querySelector('button').before(field('storage'))
+    else field('login').querySelector(':scope > button').before(field('storage'))
     remember.checked = connected
       ? remembered('github')
       : localStorage.getItem(preference) !== 'false'
     retention()
   }
+  const maskInput = secretField(field('token'))
+  const maskStored = secretField(
+    field('stored'),
+    () => credential('github')?.key,
+  )
   function account() {
+    maskInput()
+    maskStored()
+    field('stored-field').hidden = !credential('github')
     const user = credential('github')
     $('github-menu').classList.toggle('connected', !!user)
     field('login').hidden = !!user

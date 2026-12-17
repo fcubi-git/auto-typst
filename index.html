@@ -458,7 +458,7 @@
       >
       <output>Cargando Typst…</output>
       <span id="release" title="Versión de Auto Typst"
-        >v26 · Silencio atronador 🤫⚡</span
+        >v27 · Sol nocturno 🌞🌙</span
       >
       <span id="version"></span>
       <span id="position"></span>
@@ -1209,7 +1209,7 @@
             required
             type="password"
             id="gh-token"
-            autocomplete="off"
+            autocomplete="section-github new-password"
             spellcheck="false"
         /></label>
         <div id="gh-storage">
@@ -1225,6 +1225,7 @@
         <strong id="gh-user"></strong
         ><button id="gh-disconnect">Desconectar GitHub</button>
       </div>
+      <label id="gh-stored-field" hidden>Token personal<input id="gh-stored" readonly type="password" placeholder="••••••••" autocomplete="off" /></label>
       <form id="gh-destination" hidden>
         <label
           >Repositorio<input

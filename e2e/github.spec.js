@@ -100,7 +100,7 @@ async function connect(page, remember = false) {
   await page.click('#github-menu')
   await page.fill('#gh-token', token)
   await page.setChecked('#gh-remember', remember)
-  await page.click('#gh-login button')
+  await page.click('#gh-login > button')
 }
 async function ai(page) {
   await page.click('aside .settings')
@@ -272,7 +272,7 @@ test('un token rechazado no se guarda y un fallo de red mantiene el proyecto loc
   )
   state.status = 200
   await page.fill('#gh-token', token)
-  await page.click('#gh-login button')
+  await page.click('#gh-login > button')
   await page.click('#gh-load')
   await expect(page.locator('#gh-branch')).toHaveValue('main')
   await page.route('https://api.github.com/graphql', (r) => r.abort())
@@ -328,7 +328,7 @@ test('Mis proyectos · abrir una carpeta, guardar cambios y crear una copia inde
   await page.click('#github-open')
   await page.fill('#gh-token', token)
   await page.check('#gh-remember')
-  await page.click('#gh-login button')
+  await page.click('#gh-login > button')
   await expect(page.locator('#gh-results button')).toHaveCount(2)
   await page.click('#gh-results button:text("examenes/ohm")')
   await expect(page.locator('#project-name')).toHaveValue('ohm')
@@ -418,7 +418,7 @@ test('GitHub · recordar por defecto, alternar tras conectar y olvidar al descon
   await page.click('#github-menu')
   await expect(page.locator('#gh-remember')).toBeChecked()
   await page.fill('#gh-token', token)
-  await page.click('#gh-login button')
+  await page.click('#gh-login > button')
   await expect(page.locator('#gh-retention')).toContainText('Token guardado')
   await expect(page.locator('#gh-token')).toHaveValue('')
   const saved = () =>
@@ -487,7 +487,7 @@ test('Proyecto · atajos y copia activa con vínculo independiente', async ({
   await page.keyboard.press('Control+s')
   await page.fill('#gh-token', token)
   await page.check('#gh-remember')
-  await page.click('#gh-login button')
+  await page.click('#gh-login > button')
   await page.click('#gh-load')
   await page.fill('#gh-folder', 'clase/original')
   await page.click('#gh-save')
@@ -518,4 +518,45 @@ test('Proyecto · atajos y copia activa con vínculo independiente', async ({
   expect(state.commits.at(-1).fileChanges.additions[0].path).toBe(
     'clase/copia/main.typ',
   )
+})
+
+test('ojos · alternar claves y token sin mezclar proveedores', async ({
+  page,
+}) => {
+  await github(page)
+  await start(page)
+  const check = async (id, value) => {
+    const input = page.locator('#' + id)
+    await expect(input).toHaveAttribute('type', 'password')
+    await page.click('#' + id + '-eye')
+    await expect(input).toHaveAttribute('type', 'text')
+    await expect(input).toHaveValue(value)
+    await page.click('#' + id + '-eye')
+    await expect(input).toHaveAttribute('type', 'password')
+  }
+  await page.click('#byok')
+  await page.selectOption('#provider', 'deepseek')
+  await page.fill('#key', key)
+  await check('key', key)
+  await page.click('#settings-form .primary')
+  await page.click('#byok')
+  await check('key', key)
+  await expect(page.locator('#key')).toHaveValue('')
+  await page.click('#key-eye')
+  await page.selectOption('#provider', 'gemini')
+  await expect(page.locator('#key')).toHaveValue('')
+  await expect(page.locator('#key')).toHaveAttribute('type', 'password')
+  await page.keyboard.press('Escape')
+  await page.keyboard.press('Control+s')
+  await page.fill('#gh-token', token)
+  await check('gh-token', token)
+  await page.click('#gh-login > button')
+  await check('gh-stored', token)
+  await page.click('#gh-stored-eye')
+  await page.keyboard.press('Escape')
+  await expect(page.locator('#gh-stored')).toHaveValue('')
+  await page.keyboard.press('Control+s')
+  await check('gh-stored', token)
+  await page.click('#gh-disconnect')
+  await expect(page.locator('#gh-stored')).toBeHidden()
 })

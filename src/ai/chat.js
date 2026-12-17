@@ -1,3 +1,4 @@
+import { secretField } from '../editor/secret-field.js'
 import { direct, prepare } from './attachment.js'
 import { listGeminiModels } from './gemini-models.js'
 import { advanced, dictation } from './advanced.js'
@@ -182,6 +183,7 @@ export function chat(
       return null
     return saved
   }
+  const maskKey = secretField($('key'), () => reusable()?.key)
   const inputKey = () => $('key').value.trim() || reusable()?.key
   function keyState() {
     const saved = reusable()
@@ -193,7 +195,10 @@ export function chat(
       ? t('Clave guardada en este navegador')
       : t('Clave disponible hasta recargar')
   }
-  $('url').oninput = keyState
+  $('url').oninput = () => {
+    maskKey()
+    keyState()
+  }
   function stopLookup() {
     lookup?.abort()
     lookup = null
@@ -286,6 +291,8 @@ export function chat(
     }
   }
   function choose(provider) {
+    maskKey()
+    $('key').autocomplete = 'section-' + provider + ' new-password'
     stopLookup()
     const saved = profile()
     const generic = provider === 'generic'
@@ -376,6 +383,7 @@ export function chat(
     }
   }
   $('settings-form').onsubmit = (event) => {
+    maskKey()
     event.preventDefault()
     try {
       const next = Object.fromEntries(new FormData(event.target))
@@ -406,6 +414,7 @@ export function chat(
   }
   let controller
   function reset() {
+    maskKey()
     controller?.abort()
     stopLookup()
     turns.clear()

@@ -1,4 +1,6 @@
 {
+  "Mostrar clave": ["Show key", "Mostra la clau"],
+  "Ocultar clave": ["Hide key", "Amaga la clau"],
   "Avanzado": ["Advanced", "Avançat"],
   "Copiar diagnóstico": ["Copy diagnostics", "Copia el diagnòstic"],
   "Prompt completo": ["Full prompt", "Prompt complet"],

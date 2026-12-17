@@ -1967,3 +1967,25 @@ body.concentrate {
 #review .actions {position:sticky;bottom:0;background:var(--surface,white)}
 body.reviewing:has(#chat[hidden]) #mobile-review {display:flex}
 #mobile-review {display:none;position:fixed;bottom:36px;right:10px;z-index:90;gap:6px;padding:6px;background:var(--soft);box-shadow:0 2px 8px #0003}
+
+.secret-field {
+  margin: 4px 0 13px;
+  position: relative;
+  display: block;
+  width: 100%;
+}
+dialog .secret-field input {
+  display: block;
+  margin: 0;
+  width: 100%;
+  padding-right: 44px;
+}
+.secret-field input::-ms-reveal {display:none}
+.secret-field > button {
+  position: absolute;
+  top: 50%;
+  right: 4px;
+  transform: translateY(-50%);
+  padding: 8px;
+  color: var(--green);
+}
