@@ -1,12 +1,12 @@
 # Cómo retomar Auto Typst
 
-Actualizado el 16 de diciembre de 2026. La [app pública](https://auto-typst.perkycaramel32.chatgpt.site/) corresponde al código de aplicación del commit `bb01631`. La entrega se divide entre la rama `codex/vite-typst-smoke` (fases 0 y 1) y `codex/studio` (fases 2 a 4). Comprueba el estado de los PR antes de partir de `main`. El segundo cambio se construyó sobre el primero.
+Actualizado el 17 de diciembre de 2026. La [app pública](https://auto-typst.perkycaramel32.chatgpt.site/) corresponde al código de aplicación del commit `c1f5014`. La entrega se divide entre la rama `codex/vite-typst-smoke` (fases 0 y 1) y `codex/studio` (fases 2 a 4). Comprueba el estado de los PR antes de partir de `main`. El segundo cambio se construyó sobre el primero.
 
 ## Primeros diez minutos
 
 1. Lee [AGENTS.md](AGENTS.md). Conserva Vite, Vanilla JS ESM y el procesamiento local. Evita introducir un backend, Git dentro de la aplicación o proxies CORS.
 2. Usa Node 24, ejecuta `npm ci` y luego `npm run dev`. Abre la dirección que imprime Vite. OPFS requiere HTTPS o localhost.
-3. Ejecuta `npm test` y `npm run build`. En esta entrega pasaron 24 pruebas de Node. Vite avisa del tamaño del módulo de Monaco, que se carga por separado. El aviso no impide generar `dist/`.
+3. Ejecuta `npm test` y `npm run build`. En esta entrega pasaron 25 pruebas de Node. Vite avisa del tamaño del módulo de Monaco, que se carga por separado. El aviso no impide generar `dist/`.
 4. Instala Chromium con `npx playwright install chromium` y ejecuta `npm run test:e2e` después del build. Si ya hay Chromium del sistema, usa `CHROMIUM_PATH=/usr/bin/chromium npm run test:e2e`. En la versión 22 pasaron 16 pruebas seleccionadas de Chromium sobre IA, adjuntos y versión. En la versión 21 pasaron las 10 pruebas seleccionadas de Chromium sobre ortografía, editor, persistencia, PDF, IA y versión. La versión 20 pasó 26 pruebas de Chromium de interfaz, proyectos, IA y plantillas. La versión 14 pasó las 31 pruebas que tenía entonces. Los proveedores de IA y GitHub se simulan en estas pruebas.
 5. Para revisar el build manualmente usa `npm run preview`. No lo abras desde file://. Si Playwright espera al servidor sin arrancar, comprueba el puerto 4197 y el host. Vite llegó a escuchar en ::1 mientras la prueba consultaba 127.0.0.1. La configuración actual fija IPv4.
 
@@ -184,3 +184,9 @@ La lista consultada se mantiene en memoria al guardar la selección. Al recargar
 - src/session.js separa las credenciales de los archivos. El cierre global usa una marca de cierre entre pestañas, cancela solicitudes pendientes y vacía las propuestas y la conversación. Una petición ya recibida por GitHub podría completarse. No se revocan credenciales en los proveedores.
 - El aviso beforeunload solo permite quedarse o salir y depende de la interacción previa. Las recargas internas se hacen tras las escrituras locales. Se probó el reinicio de Chromium con perfil persistente y credenciales ficticias en modo temporal, recordado y tras cerrar sesión.
 - Se verificaron las consultas de repositorio y rama con la conexión del entorno. El Chromium aislado rechazó el certificado de la red de pruebas. Sigue pendiente validar en la web pública con un token personal limitado a un repositorio de prueba. Nunca pegar tokens en conversaciones ni registros.
+
+## v28 · Ballena diminuta 🐋🔬
+
+El contexto de IA y el destino de edición son independientes. Editar proyecto completo selecciona Proyecto. Volver a Archivo actual limita el destino y recupera el historial de ese archivo. Los adjuntos siguen aislados. En Proyecto se comparten también textos UTF-8 no abiertos, incluidos SVG, datos y notas. Evita guardar secretos en los proyectos. Los textos auxiliares son referencias de solo lectura y pueden consumir muchos tokens.
+
+En ambos modos src/ai/context.js añade un inventario de imágenes, con dimensiones cuando se pueden leer y densidad si figura en PNG pHYs o JPEG JFIF. No se envían los binarios de imagen. Las referencias a Universe se detectan en el texto compartido mediante una expresión regular que también puede encontrar ejemplos comentados. El catálogo del sistema procede de src/compiler/packages.js. Mantén sincronizados los archivos de public/packages.
