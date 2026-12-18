@@ -1,6 +1,6 @@
 # Cómo retomar Auto Typst
 
-Actualizado el 17 de diciembre de 2026. La [app pública](https://auto-typst.perkycaramel32.chatgpt.site/) corresponde al código de aplicación del commit `ef26cd3`. La entrega se divide entre la rama `codex/vite-typst-smoke` (fases 0 y 1) y `codex/studio` (fases 2 a 4). Comprueba el estado de los PR antes de partir de `main`. El segundo cambio se construyó sobre el primero.
+Actualizado el 18 de diciembre de 2026. La [app pública](https://auto-typst.perkycaramel32.chatgpt.site/) corresponde al código de aplicación del commit `ace7934`. La entrega se divide entre la rama `codex/vite-typst-smoke` (fases 0 y 1) y `codex/studio` (fases 2 a 4). Comprueba el estado de los PR antes de partir de `main`. El segundo cambio se construyó sobre el primero.
 
 ## Primeros diez minutos
 
@@ -218,3 +218,9 @@ Deuda técnica: Ollama y LM Studio, incluyendo permisos de acceso a la red local
 Opciones tiene tres pestañas. El engranaje general abre Apariencia y el del chat abre Modelo IA. El catálogo y la petición de prueba se ejecutan en paralelo. Una respuesta GET correcta no valida el POST. El diálogo mantiene disponibles el selector de archivos y el dictado mientras espera el POST. Solo se bloquean las pruebas opcionales durante el envío que inicia el usuario. Al cerrar se cancelan ambos procesos.
 
 Para verificar el chat se envían las reglas de Typst y se exige un código aleatorio en JSON, sin enviar el proyecto. El límite de diagnóstico es de 90 segundos. El chat de Gemini utiliza streamGenerateContent con SSE y un máximo de 240 segundos por petición. Un corte antes de STOP descarta la edición. Un timeout del chat retira la verificación, conserva la pregunta y deja detalles en Avanzado. El streaming no garantiza que Google acepte la clave o finalice un proyecto grande. Las pruebas automatizadas simulan Google y la voz del navegador.
+
+## v33 · Detective despistado 🕵️🌀
+
+En Opciones → Modelo IA → Gemini → Guardar y diagnosticar se consulta el catálogo y se prueba texto simple, SSE, reglas Typst y JSON forzado. El botón «Probar modelo» sigue enviando solo un saludo. El catálogo no prueba la generación. Solo se verifica el modelo elegido si devuelve el código aleatorio en JSON en la prueba final. Si falla, se prueban hasta dos alternativas del catálogo, con prioridad para Flash. La selección se conserva. Los límites de cuota y bloqueos de credenciales detienen la secuencia.
+
+Las pruebas consumen cuota. No enviar el proyecto, claves en la URL ni mensajes de error crudos al informe. Un 503 sin más detalle no permite atribuir la causa a la cuota ni a CORS. Si el navegador no entrega respuesta HTTP, red y CORS pueden ser indistinguibles. Ejecutar `node --test gemini.test.js` para simular los casos. Sigue pendiente reproducir la incidencia del usuario con su diagnóstico real.
