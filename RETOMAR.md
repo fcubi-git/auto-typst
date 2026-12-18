@@ -1,12 +1,12 @@
 # Cómo retomar Auto Typst
 
-Actualizado el 17 de diciembre de 2026. La [app pública](https://auto-typst.perkycaramel32.chatgpt.site/) corresponde al código de aplicación del commit `3ff01a6`. La entrega se divide entre la rama `codex/vite-typst-smoke` (fases 0 y 1) y `codex/studio` (fases 2 a 4). Comprueba el estado de los PR antes de partir de `main`. El segundo cambio se construyó sobre el primero.
+Actualizado el 18 de diciembre de 2026. La [app pública](https://auto-typst.perkycaramel32.chatgpt.site/) corresponde al código de aplicación del commit `3ff01a6`. La entrega se divide entre la rama `codex/vite-typst-smoke` (fases 0 y 1) y `codex/studio` (fases 2 a 4). Comprueba el estado de los PR antes de partir de `main`. El segundo cambio se construyó sobre el primero.
 
 ## Primeros diez minutos
 
 1. Lee [AGENTS.md](AGENTS.md). Conserva Vite, Vanilla JS ESM y el procesamiento local. Evita introducir un backend, Git dentro de la aplicación o proxies CORS.
 2. Usa Node 24, ejecuta `npm ci` y luego `npm run dev`. Abre la dirección que imprime Vite. OPFS requiere HTTPS o localhost.
-3. Ejecuta `npm test` y `npm run build`. En esta entrega pasaron 26 pruebas de Node. Vite avisa del tamaño del módulo de Monaco, que se carga por separado. El aviso no impide generar `dist/`.
+3. Ejecuta `npm test` y `npm run build`. En esta entrega pasaron 28 pruebas de Node. Vite avisa del tamaño del módulo de Monaco, que se carga por separado. El aviso no impide generar `dist/`.
 4. Instala Chromium con `npx playwright install chromium` y ejecuta `npm run test:e2e` después del build. Si ya hay Chromium del sistema, usa `CHROMIUM_PATH=/usr/bin/chromium npm run test:e2e`. En la versión 22 pasaron 16 pruebas seleccionadas de Chromium sobre IA, adjuntos y versión. En la versión 21 pasaron las 10 pruebas seleccionadas de Chromium sobre ortografía, editor, persistencia, PDF, IA y versión. La versión 20 pasó 26 pruebas de Chromium de interfaz, proyectos, IA y plantillas. La versión 14 pasó las 31 pruebas que tenía entonces. Los proveedores de IA y GitHub se simulan en estas pruebas.
 5. Para revisar el build manualmente usa `npm run preview`. No lo abras desde file://. Si Playwright espera al servidor sin arrancar, comprueba el puerto 4197 y el host. Vite llegó a escuchar en ::1 mientras la prueba consultaba 127.0.0.1. La configuración actual fija IPv4.
 
@@ -202,3 +202,13 @@ La vigencia se calcula en memoria con la revisión de la última compilación. L
 Desde el primer error, errores-typst.md viaja con el proyecto. El archivo se genera en src/compiler/error-log.js. Si el nombre está ocupado, se añade un sufijo. El comentario final contiene los datos de reanudación. Evita modificarlo a mano. La IA de proyecto recibe la parte legible, con frecuencias acumuladas. Archivo actual limita los diagnósticos al archivo activo.
 
 Cada documento de entrada conserva su última compilación. Se emparejan errores por archivo y mensaje dentro de cada entrada, aunque cambie la línea. Una desaparición y reaparición suma una incidencia nueva. Las diez últimas correcciones conservan la ubicación. Las anteriores se agrupan sin línea por mensaje normalizado y mantienen el recuento acumulado. Las propuestas fallidas suman por intento aparte. No es posible reconstruir las repeticiones descartadas por v29. La exportación puede contener rutas y mensajes sensibles del compilador.
+
+## v31 · Oráculo indeciso 🔮🤷
+
+El diálogo de conexión se abre al guardar la configuración y desde Avanzado. Recuperar las claves al cargar la página no dispara peticiones. El selector usa ★ para las sugerencias de src/ai/providers.js y ☁ para los identificadores devueltos por el catálogo. Un mismo ID puede tener ambos símbolos. El proveedor genérico usa un modelo manual. Qwen usa la región internacional. GitHub Models tiene su propia credencial de IA, separada del token de los repositorios.
+
+El diagnóstico consulta el catálogo y comprueba la generación de texto en paralelo. La prueba de sistema pide devolver en JSON un código aleatorio sin enviar el proyecto. El catálogo puede ser público o devolver modelos incompatibles con chat. El indicador de CORS solo confirma una respuesta accesible en esa operación. Ante un fallo de red sin respuesta hay que consultar la consola del navegador y la pestaña Red. La app conserva la configuración aunque falle y respeta la opción de recordar en el dispositivo.
+
+Las pruebas opcionales se hacen con archivos elegidos por el usuario o con la transcripción del navegador. Se pueden enviar varios archivos juntos en el diagnóstico. Solo se habilita el clip del chat después de confirmar la lectura o si ya se había verificado con la versión anterior. El chat sigue aceptando un archivo por turno. El informe de conexión excluye contenido, nombres de archivos, transcripción, respuestas y claves completas. La ruta de un proveedor genérico se oculta por precaución. El prompt de Avanzado sí puede contener el documento.
+
+Deuda técnica: Ollama y LM Studio, incluyendo permisos de acceso a la red local y orígenes permitidos. Mantener sin backend ni proxy. Las pruebas de navegador simulan los proveedores y el reconocimiento de voz.
