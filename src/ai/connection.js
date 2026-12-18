@@ -115,7 +115,9 @@ export function connection(save, storeModels) {
   }
   el('model').onclick = () => {
     dialog.close()
-    document.querySelector('#chat .settings').click()
+    if (document.getElementById('settings').open)
+      document.getElementById('models').focus()
+    else document.querySelector('#chat .settings').click()
   }
   function snapshot() {
     return report.textContent + (check ? '\n' + state.textContent : '')

@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test'
 
-test('diagnóstico obligatorio · catálogo combinado, rechazo y persistencia sin revelar la clave', async ({
+test('diagnóstico opcional · catálogo combinado, rechazo y persistencia sin revelar la clave', async ({
   page,
 }) => {
   const key = 'abcde-privada-de-prueba'
@@ -26,7 +26,7 @@ test('diagnóstico obligatorio · catálogo combinado, rechazo y persistencia si
   await page.selectOption('#provider', 'openrouter')
   await page.fill('#key', key)
   await page.check('#ai-remember')
-  await page.click('#settings-form .primary')
+  await page.click('#diagnose')
   const report = page.locator('#connection-report')
   await expect(report).toContainText('HTTP 401')
   await expect(report).toContainText('abcde••••••')
@@ -41,7 +41,10 @@ test('diagnóstico obligatorio · catálogo combinado, rechazo y persistencia si
   await expect(
     page.locator('#models option[value="openrouter/free"]'),
   ).toHaveText('★ openrouter/free')
-  await page.keyboard.press('Escape')
+  expect(await page.evaluate(() => JSON.stringify(localStorage))).not.toContain(
+    key,
+  )
+  await page.click('#settings-form .primary')
   await page.reload()
   await expect(page.locator('#byok')).toContainText('Sin verificar')
   await page.click('#byok')
@@ -72,6 +75,10 @@ test('diagnóstico · dos archivos, dictado y sistema aislados del informe', asy
     if (req.method() === 'GET') return route.abort()
     const body = req.postDataJSON()
     const parts = body.contents[0].parts
+    if (!body.generationConfig)
+      return route.fulfill({
+        json: { candidates: [{ content: { parts: [{ text: 'OK' }] } }] },
+      })
     calls++
     let answer
     if (calls === 1) {
@@ -97,9 +104,9 @@ test('diagnóstico · dos archivos, dictado y sistema aislados del informe', asy
   await expect(page.locator('output')).toContainText('ms')
   await page.click('#byok')
   await page.fill('#key', 'mock-credencial')
-  await page.click('#settings-form .primary')
+  await page.click('#diagnose')
   const report = page.locator('#connection-report')
-  await expect(report).toContainText('Instrucciones de sistema ✓')
+  await expect(report).toContainText('✓ 4/4 · Instrucciones de sistema')
   await expect(report).toContainText('Sin respuesta HTTP accesible')
   await page.setInputFiles(
     '#connection-files',
@@ -120,6 +127,7 @@ test('diagnóstico · dos archivos, dictado y sistema aislados del informe', asy
   await expect(report).not.toContainText(/privad|credencial/)
   await expect(report).toContainText('Lectura confirmada')
   await page.click('#connection-close')
+  await page.click('#settings-form .primary')
   await page.click('[data-panel=chat]')
   await expect(page.locator('#attach')).toBeEnabled()
 })
@@ -175,7 +183,7 @@ test('Gemini · catálogo disponible y POST pendiente no bloquean archivos ni di
   await expect(page.locator('output')).toContainText('ms')
   await page.click('#byok')
   await page.fill('#key', 'mock-credencial')
-  await page.click('#settings-form .primary')
+  await page.click('#diagnose')
   try {
     await expect(page.locator('#connection-report')).toContainText(
       'Modelo incluido',
@@ -256,10 +264,11 @@ test('pestañas de opciones y Gemini · un chat agotado retira la verificación'
   await expect(page.locator('#settings-form')).toBeVisible()
   await expect(page.locator('#github-defaults')).toBeHidden()
   await page.fill('#key', 'mock-credencial')
-  await page.click('#settings-form .primary')
+  await page.click('#diagnose')
   await expect(page.locator('#connection-state')).toContainText('Verificado')
   expect(streaming).toBe(true)
   await page.click('#connection-close')
+  await page.click('#settings-form .primary')
   await page.click('[data-panel=chat]')
   await page.fill('#prompt', 'Mi pregunta')
   await page.click('#send')
@@ -286,6 +295,32 @@ test('Gemini · recibir JSON equivocado no verifica el chat', async ({
   await expect(page.locator('output')).toContainText('ms')
   await page.click('#byok')
   await page.fill('#key', 'mock-credencial')
-  await page.click('#settings-form .primary')
+  await page.click('#diagnose')
   await expect(page.locator('#connection-state')).toContainText('Sin verificar')
+})
+
+test('Apariencia · pestañas estables, color y fuente persistentes', async ({
+  page,
+}) => {
+  await page.goto('/')
+  await expect(page.locator('output')).toContainText('ms')
+  await page.click('#options')
+  const box = () => page.locator('#settings').boundingBox()
+  const original = await box()
+  for (const id of ['github', 'ai', 'appearance']) {
+    await page.click('#tab-' + id)
+    expect(await box()).toEqual(original)
+    await expect(page.locator('#tab-' + id)).toHaveAttribute(
+      'aria-selected',
+      'true',
+    )
+  }
+  await page.check('#accents input[value=violet]')
+  await page.selectOption('#editor-font', 'jetbrains')
+  await page.selectOption('#editor-size', '19')
+  await page.reload()
+  await expect(page.locator('html')).toHaveAttribute('data-accent', 'violet')
+  const line = page.locator('#editor .view-lines').first()
+  await expect(line).toHaveCSS('font-size', '19px')
+  await expect(line).toHaveCSS('font-family', /JetBrains Mono/)
 })

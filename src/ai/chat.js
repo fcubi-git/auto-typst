@@ -198,9 +198,13 @@ export function chat(
       $('ai-mode').dispatchEvent(new Event('change'))
     } else update()
   }
-  let lookup, draftCatalog
+  let lookup, draftCatalog, trial
   const catalogs = new Map()
   function saveStatus(profile, changes) {
+    if (profile === trial) {
+      Object.assign(trial, changes)
+      return
+    }
     if (profile !== config) return
     const kind = 'ai.' + profile.provider
     const persist = remembered(kind)
@@ -208,13 +212,15 @@ export function chat(
     setCredential(kind, config, persist)
     update()
   }
-  const diagnostics = connection(saveStatus, (provider, ids) =>
-    catalogs.set(provider, ids),
-  )
+  const diagnostics = connection(saveStatus, (provider, ids) => {
+    if ($('settings').open && trial?.provider === provider) {
+      draftCatalog = ids
+      populate(trial.model)
+    } else catalogs.set(provider, ids)
+  })
   const select = $('models')
   const refresh = $('refresh-models')
   const modelStatus = $('model-status')
-  const testGemini = $('test-gemini')
   const profile = () => credential('ai.' + $('provider').value)
   function reusable() {
     const saved = profile()
@@ -244,7 +250,7 @@ export function chat(
   function stopLookup() {
     lookup?.abort()
     lookup = null
-    testGemini.disabled = refresh.disabled = false
+    refresh.disabled = false
     modelStatus.textContent = ''
     modelStatus.classList.remove('error')
   }
@@ -281,7 +287,7 @@ export function chat(
       populate(select.value || $('model').value.trim())
     }
   }
-  refresh.onclick = testGemini.onclick = async (event) => {
+  refresh.onclick = async () => {
     stopLookup()
     const provider = $('provider').value
     if (provider === 'generic') return
@@ -293,21 +299,9 @@ export function chat(
     }
     lookup = new AbortController()
     const { signal } = lookup
-    testGemini.disabled = refresh.disabled = true
+    refresh.disabled = true
     modelStatus.textContent = t('Comprobando…')
     try {
-      if (event.currentTarget === testGemini) {
-        const model = select.value || $('model').value.trim()
-        if (!model) throw Error(t('Indica el modelo'))
-        const trial = { provider, model, key }
-        const hello = 'Hola. Responde en JSON con {"answer":"OK"}.'
-        await debug.track(trial, hello, false, (trace) =>
-          request(trial, hello, signal, undefined, undefined, false, trace),
-        )
-        if (!signal.aborted)
-          modelStatus.textContent = t('El modelo ha respondido correctamente.')
-        return
-      }
       const models = await listModels({ provider, key }, signal)
       if (signal.aborted || !$('settings').open) return
       const current = select.value || $('model').value.trim()
@@ -334,10 +328,11 @@ export function chat(
       modelStatus.classList.add('error')
       modelStatus.textContent = error.message
     } finally {
-      if (!signal.aborted) testGemini.disabled = refresh.disabled = false
+      if (!signal.aborted) refresh.disabled = false
     }
   }
   function choose(provider) {
+    trial = null
     maskKey()
     $('key').autocomplete = 'section-' + provider + ' new-password'
     stopLookup()
@@ -399,6 +394,7 @@ export function chat(
     }
   }
   $('settings').onclose = () => {
+    trial = null
     stopLookup()
     $('key').value = ''
   }
@@ -411,16 +407,23 @@ export function chat(
       next.key = inputKey()
       if (!next.key) throw Error(t('Introduce la clave'))
       endpoint(next)
-      const saved = credential('ai.' + next.provider)
-      if (
-        saved?.key === next.key &&
-        saved.model === next.model &&
-        saved.url === next.url
-      ) {
-        next.fileTest = saved.fileTest
-        next.pdfVerified = saved.pdfVerified
+      stopLookup()
+      const saved = [trial, profile()].find(
+        (item) =>
+          item?.provider === next.provider &&
+          item.key === next.key &&
+          item.model === next.model &&
+          item.url === next.url,
+      )
+      next.verified = saved?.verified ?? false
+      next.fileTest = saved?.fileTest
+      next.pdfVerified = saved?.pdfVerified
+      if (event.submitter === $('diagnose')) {
+        trial = next
+        trial.verified = false
+        diagnostics.run(trial)
+        return
       }
-      next.verified = false
       setCredential('ai', next, $('ai-remember').checked)
       turns.clear()
       if (draftCatalog) catalogs.set(next.provider, draftCatalog)
@@ -430,7 +433,6 @@ export function chat(
       setFile()
       $('settings').close()
       update()
-      diagnostics.run(config)
     } catch (error) {
       $('config-error').textContent = String(error)
     }

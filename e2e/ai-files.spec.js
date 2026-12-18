@@ -128,16 +128,15 @@ test('DeepSeek · solución en un archivo aparte, diferencias plegables y PDF', 
   )
 })
 
-test('DeepSeek · probar modelo, error de red y reenvío sin perder la pregunta', async ({
+test('DeepSeek · guardar sin consultar, error de red y reenvío sin perder la pregunta', async ({
   page,
 }) => {
   let calls = 0
   await page.route('https://api.deepseek.com/**', (r) => {
     const prompt = r.request().postDataJSON().messages.at(-1).content
     calls++
-    if (calls === 1) expect(prompt).not.toContain('Circuitos eléctricos')
-    if (calls === 2) return r.abort('failed')
-    if (calls === 3) return r.fulfill({ status: 402, body: 'git-secret' })
+    if (calls === 1) return r.abort('failed')
+    if (calls === 2) return r.fulfill({ status: 402, body: 'git-secret' })
     return r.fulfill({
       json: {
         choices: [{ message: { content: JSON.stringify({ answer: 'OK' }) } }],
@@ -148,9 +147,8 @@ test('DeepSeek · probar modelo, error de red y reenvío sin perder la pregunta'
   await page.click('#chat .settings')
   await page.selectOption('#provider', 'deepseek')
   await page.fill('#key', 'mock')
-  await page.click('#test-gemini')
-  await expect(page.locator('#model-status')).toContainText('correctamente')
-  await connectAI(page)
+  await page.click('#settings-form .primary')
+  expect(calls).toBe(0)
   await send(page, 'Mi pregunta')
   await expect(page.locator('#reply')).toContainText('Conexión interrumpida')
   await expect(page.locator('#prompt')).toHaveValue('Mi pregunta')
@@ -220,6 +218,7 @@ test('adjuntos · conversión aislada, extracción y destino explícito', async 
   await expect(page.locator('#connection-result')).toContainText('Circuitos')
   await page.click('#connection-confirm')
   await page.click('#connection-close')
+  await page.click('#settings-form .primary')
   await expect(page.locator('#attach')).toBeEnabled()
   const { utils, write } = await import('@e965/xlsx')
   const book = utils.book_new()
@@ -327,6 +326,7 @@ test('adjuntos · prueba PDF elegido y rechazo del original sin reenvío', async
   await expect(page.locator('#connection-result')).toContainText('Circuitos')
   await page.click('#connection-confirm')
   await page.click('#connection-close')
+  await page.click('#settings-form .primary')
   await expect(page.locator('#attach')).toBeEnabled()
   await page.setInputFiles('#attachment', {
     name: 'prueba.pdf',
@@ -370,6 +370,7 @@ test('adjuntos · una prueba fallida desactiva el clip y conserva el chat', asyn
   await answer
   await expect(page.locator('#connection-report')).toContainText('415')
   await page.click('#connection-close')
+  await page.click('#settings-form .primary')
   await expect(page.locator('#attach')).toBeDisabled()
   await expect(page.locator('#reply')).toBeEmpty()
   await send(page, 'Saludos')

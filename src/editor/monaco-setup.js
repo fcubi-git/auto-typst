@@ -19,6 +19,31 @@ export function setup(project, change, report, include, compile) {
     monaco.editor.setTheme(theme())
     localStorage.setItem('auto-typst.theme', dark.checked ? 'dark' : 'light')
   }
+  const family = $('#editor-font')
+  const size = $('#editor-size')
+  const sample = $('#editor-sample')
+  const fonts = {
+    default: 'Consolas, "Liberation Mono", monospace',
+    jetbrains: '"JetBrains Mono", monospace',
+    source: '"Source Code Pro", monospace',
+  }
+  for (let px = 10; px <= 32; px++) size.add(new Option(px + ' px', String(px)))
+  family.value = localStorage.getItem('auto-typst.font') || 'default'
+  size.value = localStorage.getItem('auto-typst.fontSize') || '14'
+  if (!family.value) family.value = 'default'
+  if (!size.value) size.value = '14'
+  function typography() {
+    const fontSize = Number(size.value)
+    const fontFamily = fonts[family.value]
+    sample.style.fontFamily = fontFamily
+    sample.style.fontSize = size.value + 'px'
+    if (family.value !== 'default')
+      document.fonts
+        .load(fontSize + 'px ' + fontFamily)
+        .then(() => monaco.editor.remeasureFonts())
+        .catch(report)
+    return { fontSize, fontFamily, lineHeight: Math.round(fontSize * 1.62) }
+  }
   const editor = monaco.editor.create($('#editor'), {
     model: null,
     theme: theme(),
@@ -27,10 +52,8 @@ export function setup(project, change, report, include, compile) {
     automaticLayout: true,
     minimap: { enabled: false },
     wordWrap: 'on',
-    fontSize: 14,
+    ...typography(),
     autoIndent: 'none',
-    lineHeight: 23,
-    fontFamily: 'Consolas, "Liberation Mono", monospace',
     renderLineHighlight: 'none',
     folding: false,
     lineDecorationsWidth: 12,
@@ -44,6 +67,11 @@ export function setup(project, change, report, include, compile) {
     padding: { top: 14 },
     unicodeHighlight: { ambiguousCharacters: false },
   })
+  family.onchange = size.onchange = () => {
+    editor.updateOptions(typography())
+    localStorage.setItem('auto-typst.font', family.value)
+    localStorage.setItem('auto-typst.fontSize', size.value)
+  }
   const models = new Map(),
     tabs = new Map(),
     states = new Map()
@@ -245,7 +273,10 @@ export function setup(project, change, report, include, compile) {
         item.onclick = () => ui.insertImage(path)
         continue
       }
-      if (/^errores-typst(-\d+)?\.md$/.test(path) && decode(bytes).startsWith('<!-- Auto Typst · historial v1')) {
+      if (
+        /^errores-typst(-\d+)?\.md$/.test(path) &&
+        decode(bytes).startsWith('<!-- Auto Typst · historial v1')
+      ) {
         item.onclick = () => $('#show-errors').click()
         continue
       }

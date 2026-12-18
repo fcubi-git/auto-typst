@@ -467,7 +467,7 @@
       >
       <output>Cargando Typst…</output>
       <span id="release" title="Versión de Auto Typst"
-        >v33 · Detective despistado 🕵️🌀</span
+        >v34 · Camaleón monocromo 🦎⚫</span
       >
       <span id="version"></span>
       <span id="position"></span>
@@ -1109,6 +1109,23 @@
           ><input id="dark" type="checkbox" role="switch"
         /></label>
         <small>La hoja conserva los colores del documento.</small>
+        <fieldset id="accents">
+          <legend>Color de la interfaz</legend>
+          <label><input type="radio" name="accent" value="green" checked><span>Verde</span></label>
+          <label><input type="radio" name="accent" value="red"><span>Rojo pastel</span></label>
+          <label><input type="radio" name="accent" value="blue"><span>Azul fuerte</span></label>
+          <label><input type="radio" name="accent" value="violet"><span>Violeta</span></label>
+        </fieldset>
+        <div id="editor-style">
+          <label>Fuente del editor<select id="editor-font">
+            <option value="default">Predeterminada</option>
+            <option value="jetbrains">JetBrains Mono</option>
+            <option value="source">Source Code Pro</option>
+          </select></label>
+          <label>Tamaño<select id="editor-size"></select></label>
+        </div>
+        <pre id="editor-sample" aria-hidden="true">= Auto Typst
+$ Z_L = j omega L $</pre>
       </section>
       <section role="tabpanel" id="gh-options" aria-labelledby="tab-github" hidden>
         <form id="github-defaults">
@@ -1166,20 +1183,11 @@
                 required
                 autocomplete="off"
             /></label>
-            <small
-              >Al guardar se consultan los modelos y se prueba el chat sin enviar tu proyecto. Puede consumir cuota.</small
-            >
-            <small id="gemini-notice">Gemini realiza hasta 4 pruebas y, si falla, puede probar otros 2 modelos sin cambiar tu selección.</small>
             <small id="key-state" hidden></small>
             <div id="gemini-catalog" hidden>
               <button type="button" id="refresh-models">
                 Actualizar modelos
               </button>
-              <button type="button" id="test-gemini">Probar modelo</button>
-              <small
-                >La prueba envía un saludo sin el documento y puede consumir
-                cuota.</small
-              >
               <small id="model-status" role="status"></small>
             </div>
             <label>Modelo<select id="models"></select></label>
@@ -1200,8 +1208,13 @@
               >Guarda la clave de este proveedor sin cifrar. Sin marcar, solo se
               conserva hasta recargar o cerrar.</small
             >
-            <button class="primary">Guardar y diagnosticar</button
-            ><button type="button" id="forget">Borrar clave</button>
+            <small>Diagnosticar prueba la conexión sin guardar ni enviar tu proyecto. Puede consumir cuota.</small>
+            <small id="gemini-notice">Gemini realiza hasta 4 pruebas y, si falla, puede probar otros 2 modelos sin cambiar tu selección.</small>
+            <div id="ai-actions">
+              <button class="primary" type="submit">Guardar</button>
+              <button type="submit" id="diagnose">Diagnosticar</button>
+              <button type="button" id="forget">Borrar clave</button>
+            </div>
           </fieldset>
         </form>
         <p id="config-error" class="error" role="alert"></p>

@@ -40,6 +40,15 @@ document.documentElement.classList.toggle(
   'dark',
   localStorage.getItem('auto-typst.theme') === 'dark',
 )
+const accents = document.querySelectorAll('#accents input')
+for (const input of accents) {
+  if (input.value === localStorage.getItem('auto-typst.accent')) input.checked = true
+  input.onchange = () => {
+    document.documentElement.dataset.accent = input.value
+    localStorage.setItem('auto-typst.accent', input.value)
+  }
+}
+document.documentElement.dataset.accent = $('#accents input:checked').value
 const example = seed()
 const seedPreview =
   import.meta.env.PROD && innerWidth > 750

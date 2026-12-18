@@ -5,6 +5,9 @@
     Arial,
     sans-serif;
   color: #283731;
+  --solid: #07593c;
+  --strong: #06472f;
+  --selected: #c9ebda;
   --green: #096844;
   --tint: #e5f5ec;
   --line: #c8d4ce;
@@ -71,14 +74,14 @@ summary:hover,
 select:hover,
 a:hover {
   color: var(--green);
-  background: #eff5f2;
+  background: var(--tint);
 }
 button:focus-visible,
 select:focus-visible,
 textarea:focus-visible,
 input:focus-visible,
 summary:focus-visible {
-  outline: 2px solid #289c6a;
+  outline: 2px solid var(--green);
 }
 button.primary {
   background: var(--green);
@@ -86,7 +89,7 @@ button.primary {
   padding: 7px 15px;
 }
 button.primary:not(:disabled):hover {
-  background: #096540;
+  background: var(--strong);
   color: white;
 }
 header {
@@ -208,7 +211,7 @@ aside {
   align-items: center;
   gap: 9px;
   padding: 10px 0;
-  background: #edf3f0;
+  background: var(--soft);
   border-right: 1px solid var(--line);
 }
 aside button {
@@ -225,23 +228,23 @@ aside button svg {
   width: 20px;
 }
 aside button:not(:disabled):hover {
-  background: #d3ebdf;
+  background: var(--tint);
   border-color: var(--green);
 }
 aside button[aria-pressed='true']:not(:disabled) {
   color: white;
-  background: #07593c;
-  border-color: #07593c;
+  background: var(--solid);
+  border-color: var(--solid);
 }
 aside button[aria-pressed='true']:hover:not(:disabled) {
-  background: #043d29;
+  background: var(--strong);
 }
 aside button[aria-pressed='true']::before {
   content: '';
   position: absolute;
   left: -7px;
   height: 24px;
-  border-left: 4px solid #07593c;
+  border-left: 4px solid var(--solid);
   border-radius: 2px;
 }
 aside button:focus-visible {
@@ -249,8 +252,8 @@ aside button:focus-visible {
   outline-offset: 1px;
 }
 #files button.active {
-  color: #06472f;
-  background: #c9ebda;
+  color: var(--strong);
+  background: var(--selected);
   font-weight: 600;
   box-shadow: inset 3px 0 var(--green);
 }
@@ -281,7 +284,7 @@ section {
   touch-action: none;
 }
 .split:hover {
-  background: #79ba97;
+  background: var(--green);
 }
 h2,
 #tabs {
@@ -458,7 +461,7 @@ h2 button:last-child,
   font-size: 12px;
 }
 #download:hover {
-  background: #06472f;
+  background: var(--strong);
 }
 #paper {
   scrollbar-gutter: stable;
@@ -565,14 +568,14 @@ footer label {
 }
 #history .question {
   margin-left: auto;
-  background: #086345;
+  background: var(--solid);
   color: white;
   border: 0;
   border-radius: 16px 16px 4px 16px;
 }
 #history .question small {
   display: block;
-  color: #cefae6;
+  color: white;
   margin-bottom: 3px;
   font-size: 11px;
 }
@@ -780,7 +783,7 @@ dialog button + button {
 }
 :is(#diff, .archived-diff) ins {
   background: var(--tint);
-  color: #076743;
+  color: var(--green);
 }
 .actions {
   position: sticky;
@@ -975,8 +978,8 @@ dialog button + button {
   justify-content: start;
   padding: 9px;
   margin: 0;
-  background: #edf3f0;
-  color: #06472f;
+  background: var(--soft);
+  color: var(--strong);
   border: 1px solid var(--line);
   font-size: 13px;
   font-weight: 600;
@@ -1018,7 +1021,7 @@ dialog button + button {
 }
 #github-menu.connected,
 #session.connected {
-  background: #07593c;
+  background: var(--solid);
   color: white;
 }
 #session-dialog button:not(h2 button),
@@ -1077,7 +1080,7 @@ dialog button + button {
   flex-direction: column;
   white-space: normal;
   background: white;
-  color: #06472f;
+  color: var(--strong);
   border: 1px solid var(--line);
   font-size: 13px;
   font-weight: 600;
@@ -1211,7 +1214,41 @@ dialog button + button {
   max-height: calc(100dvh - 65px);
   overflow: auto;
 }
-#settings { width: min(475px, 96vw); }
+#settings[open] {
+  width: min(530px, 96vw);
+  height: min(675px, 94dvh);
+  display: grid;
+  grid-template-rows: auto auto minmax(0,1fr) auto;
+  overflow: hidden;
+}
+#settings [role=tabpanel] {
+  padding: 4px 10px 12px 3px;
+  scrollbar-width: thin;
+  scrollbar-gutter: stable;
+  overscroll-behavior: contain;
+}
+#settings #credits { margin-top: 6px; }
+#settings #endpoint-preview { overflow-wrap: anywhere; }
+#ai-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  position: sticky;
+  bottom: -12px;
+  padding: 10px 0;
+  background: var(--surface, white);
+  border-top: 1px solid var(--line);
+  z-index: 1;
+}
+#ai-actions button { margin: 0; justify-content: center; }
+#ai-actions #forget { margin-left: auto; }
+#settings [role=tabpanel] { scroll-padding-bottom: 65px; }
+@media (max-width: 470px), (max-height: 470px) {
+  #settings[open] { padding: 10px; }
+  #settings h2 { height: 32px; margin: 0; }
+  #settings #credits { font-size: 11px; padding-top: 4px; }
+  #ai-actions { position: static; }
+}
 #settings [role=tablist] {
   display: flex;
   padding: 4px;
@@ -1229,8 +1266,8 @@ dialog button + button {
   font-weight: 600;
   font-size: 13px;
 }
-#settings [aria-selected=true] { color: white; background: #086441; }
-#appearance label {
+#settings [role=tab][aria-selected=true]:enabled { color: white; background: var(--solid); }
+#appearance > label {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -1255,7 +1292,7 @@ dialog button + button {
   background: white;
 }
 #dark:checked {
-  background: #148963;
+  background: var(--solid);
 }
 #dark:checked::before {
   transform: translateX(17px);
@@ -1284,6 +1321,7 @@ dialog button + button {
 :root.dark {
   color-scheme: dark;
   color: #e4efea;
+  --solid: #087450;
   --green: #77e4b7;
   --tint: #254a3b;
   --line: #455b51;
@@ -1339,9 +1377,9 @@ dialog button + button {
 .dark #download,
 .dark #github-menu.connected,
 .dark #session.connected {
-  background: #087450;
+  background: var(--solid);
   color: white;
-  border-color: #4bc493;
+  border-color: var(--green);
 }
 .dark aside button[aria-pressed='true']::before {
   border-color: var(--green);
@@ -1349,7 +1387,7 @@ dialog button + button {
 .dark button.primary:not(:disabled):hover,
 .dark #download:hover,
 .dark aside button[aria-pressed='true']:hover {
-  background: #096540;
+  background: var(--strong);
   color: white;
 }
 .dark .error,
@@ -1732,7 +1770,7 @@ dialog #table-styles input[type='radio'] {
   color: var(--green);
   font-weight: 600;
 }
-#test-gemini {
+#diagnose {
   border: 1px solid var(--green);
   color: var(--green);
   font-weight: 600;
@@ -2084,3 +2122,65 @@ dialog .secret-field input {
   overflow-wrap: anywhere;
 }
 #connection-names { overflow-wrap: anywhere }
+
+:root[data-accent=red] { --solid:#ae364b; --bright:#ffadb5; --swatch:#ff9da7; }
+:root[data-accent=blue] { --solid:#164fd4; --bright:#9abbff; --swatch:#164fd4; }
+:root[data-accent=violet] { --solid:#7036be; --bright:#cca8ff; --swatch:#8046ce; }
+:root[data-accent]:not([data-accent=green]) {
+  --green:var(--solid);
+  --strong:color-mix(in srgb, var(--solid) 78%, black);
+  --tint:color-mix(in srgb, var(--swatch) 12%, white);
+  --selected:color-mix(in srgb, var(--swatch) 24%, white);
+  --line:#cdd1da;
+  --soft:#f7f8fb;
+  --muted:#515767;
+  color:#292d38;
+}
+:root.dark[data-accent]:not([data-accent=green]) {
+  --green:var(--bright);
+  --surface:#1c1e26;
+  --soft:#252833;
+  --tint:color-mix(in srgb, var(--solid) 35%, var(--surface));
+  --line:#484d5b;
+  --muted:#c7cbd7;
+  color:#f0f1f8;
+}
+.dark[data-accent]:not([data-accent=green]) :is(aside,#paper) {background:#15171e}
+.dark[data-accent]:not([data-accent=green]) :is(aside button:not([aria-pressed=true]):not(:hover),dialog input:not([type=checkbox],[type=radio]),dialog select,textarea,#lang) {
+  background:var(--soft); border-color:var(--line);
+}
+#settings input {accent-color:var(--solid)}
+#accents {display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:22px 0}
+#accents legend {font-weight:600;margin-bottom:10px}
+#accents label {
+  cursor:pointer;position:relative;display:grid;justify-items:center;
+  gap:7px;padding:12px 2px;border:1px solid var(--line);border-radius:8px;font-size:13px;
+}
+#accents label:has(:checked) {
+  color:var(--green);font-weight:600;background:var(--tint);
+  border-color:var(--green);box-shadow:0 0 0 1px var(--green);
+}
+#accents input {
+  appearance:none;border:none;width:28px;height:28px;padding:0;
+  margin:0;border-radius:50%;background:#087450;cursor:pointer;
+}
+#accents input[value=red] {background:#ff9da7}
+#accents input[value=blue] {background:#164fd4}
+#accents input[value=violet] {background:#8046ce}
+#accents input:checked {box-shadow:0 0 0 2px var(--surface,white),0 0 0 4px var(--green)}
+#editor-style {display:grid;grid-template-columns:minmax(0,1fr) 100px;gap:12px}
+#editor-sample {
+  color:var(--green);background:var(--soft);border:1px solid var(--line);
+  border-radius:8px;padding:14px;overflow:auto;margin:4px 0;line-height:1.55;
+}
+@media (max-width:445px) { #accents {grid-template-columns:1fr 1fr} }
+@font-face {
+  font-family:'JetBrains Mono';
+  src:url('@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2') format('woff2');
+  font-weight:100 800;
+}
+@font-face {
+  font-family:'Source Code Pro';
+  src:url('@fontsource-variable/source-code-pro/files/source-code-pro-latin-wght-normal.woff2') format('woff2');
+  font-weight:200 900;
+}

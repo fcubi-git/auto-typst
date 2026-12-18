@@ -1,6 +1,6 @@
 import { expect } from '@playwright/test'
 
-// Isolate the mandatory handshake from each scenario's chat mocks.
+// Isolate the optional diagnostics from each scenario's chat mocks.
 export async function connectAI(page, keepOpen = false) {
   const pattern = 'https://**/*'
   const handshake = async (route) => {
@@ -18,8 +18,11 @@ export async function connectAI(page, keepOpen = false) {
     })
   }
   await page.route(pattern, handshake)
-  await page.click('#settings-form .primary')
+  await page.click('#diagnose')
   await expect(page.locator('#connection-state')).toContainText('Verificado')
   await page.unroute(pattern, handshake)
-  if (!keepOpen) await page.click('#connection-close')
+  if (!keepOpen) {
+    await page.click('#connection-close')
+    await page.click('#settings-form .primary')
+  }
 }
