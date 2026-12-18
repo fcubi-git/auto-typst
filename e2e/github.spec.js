@@ -341,7 +341,7 @@ test('Mis proyectos · abrir una carpeta, guardar cambios y crear una copia inde
   await page.keyboard.press('Escape')
   await page.locator('.view-lines').first().click()
   await page.keyboard.press('Control+End')
-  await page.keyboard.insertText(' Cambio')
+  await page.keyboard.insertText('\nCambio')
   await page.click('#current-project')
   await expect(page.locator('#project-list .pending')).toHaveCount(1)
   await page.keyboard.press('Escape')
