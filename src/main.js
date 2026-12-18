@@ -124,7 +124,6 @@ async function render() {
     })
     .finally(() => clearTimeout(notice))
   if (version !== revision || id !== renderId) return
-  log.record(diagnostics, false, entrypoint())
   ui.mark(diagnostics)
   const failed = diagnostics.some((d) => d.severity === 'error')
   if (!failed && (ok || svg)) pdfExport.remember(snapshot)
@@ -200,7 +199,7 @@ async function files() {
   $('#export').onclick = run(async () =>
     download('proyecto.zip', await pack(project.files)),
   )
-  pdfExport = setupPdf(project, compile, ui, () => revision, entrypoint, log)
+  pdfExport = setupPdf(project, compile, ui, () => revision, entrypoint)
   $('#load').onclick = () => $('#zip').click()
   function reload() {
     internalReload = true
@@ -367,7 +366,7 @@ async function showExample() {
 
 async function start() {
   project = await projectReady
-  log = errorLog(project, () => revision, () => ui.tree(), report)
+  log = errorLog(project, () => ui.tree(), report)
   mountErrorLog(log)
   const main = decode(project.files.get('main.typ'))
   const chapter = 'capitulos/tema1.typ'

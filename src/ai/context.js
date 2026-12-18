@@ -82,7 +82,7 @@ export async function enrichContext(context, files, active, project) {
     const text = textOf(value)
     if (text === undefined) continue
     if (project && /^errores-typst(-\d+)?\.md$/.test(path) && text.startsWith('<!-- Auto Typst · historial v1')) {
-      if (!context.compilationHistory) references[path] = text.split('<!-- estado ')[0]
+      // Generated histories are sent only as filtered compilationHistory.
       continue
     }
     if (path.endsWith('.typ')) {

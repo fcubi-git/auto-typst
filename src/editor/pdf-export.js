@@ -3,7 +3,7 @@ const $ = (id) => document.getElementById(id)
 
 // An export always belongs to the revision selected by the user. Never
 // silently substitute an older document when the current one is invalid.
-export function setupPdf(project, compile, ui, revision, entrypoint, log) {
+export function setupPdf(project, compile, ui, revision, entrypoint) {
   const notice = $('pdf-notice')
   const link = $('pdf-link')
   const open = $('pdf-open')
@@ -38,7 +38,6 @@ export function setupPdf(project, compile, ui, revision, entrypoint, log) {
       const error = diagnostics.find((d) => d.severity === 'error')
       if (error || !pdf?.length) {
         if (!saved && revision() === version) {
-          log.record(diagnostics, false, entry)
           ui.mark(diagnostics)
         }
         const detail = error

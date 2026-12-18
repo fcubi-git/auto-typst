@@ -566,6 +566,18 @@ footer label {
   border: 1px solid var(--line);
   box-shadow: 0 1px 2px #142b2110;
 }
+#history .check-step {
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--muted);
+  border: 0;
+  border-left: 3px solid var(--green);
+  border-radius: 0;
+  background: transparent;
+  padding: 2px 9px;
+  margin-bottom: 9px;
+  box-shadow: none;
+}
 #history .question {
   margin-left: auto;
   background: var(--solid);
@@ -2184,3 +2196,16 @@ dialog .secret-field input {
   src:url('@fontsource-variable/source-code-pro/files/source-code-pro-latin-wght-normal.woff2') format('woff2');
   font-weight:200 900;
 }
+
+#history .notice {
+  background: #fff1d9;
+  border-color: #e7b961;
+  color: #763c06;
+  overflow-wrap: anywhere;
+}
+.dark #history .notice {
+  background: #422e1e;
+  border-color: #a8733c;
+  color: #ffdda4;
+}
+#history .notice small { display:block; font-weight:700; margin-bottom:3px; }

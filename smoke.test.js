@@ -111,6 +111,43 @@ test('BYOK limita los reintentos y descarta respuestas obsoletas sin escribir', 
   await assert.rejects(propose({ ...options, current: () => false }), /cambió/)
   assert.equal(decode(files.get('main.typ')), 'Original')
 })
+test('IA · cuenta comprobaciones y reintentos, sin modificar el original', async () => {
+  const events = []
+  const files = new Map([['main.typ', encode('Original')]])
+  const base = {
+    files, instruction: 'cambio', current: () => true,
+    selection: {path:'main.typ', action:'cursor', before:'Original', selected:'', after:'', eol:'\n'},
+    onStep: (kind, n) => events.push(kind + (n ?? '')),
+    ask: async (prompt, attempt) => {
+      events.push('ask' + attempt)
+      if (attempt) assert.match(prompt, /inválido/)
+      return { replacement: '#{' }
+    },
+    compile: async () => ({
+      diagnostics: [{severity:'error',file:'main.typ',line:1,message:'inválido'}],
+    }),
+  }
+  for (const maxRetries of [0,1,2,3]) {
+    events.length = 0
+    await assert.rejects(propose({...base, maxRetries}), /inválido/)
+    const expected = []
+    for (let i=0; i<=maxRetries; i++)
+      expected.push('ask'+i, 'checking'+(i+1), i === maxRetries ? 'failed' : 'correcting')
+    assert.deepEqual(events, expected)
+    assert.equal(decode(files.get('main.typ')), 'Original')
+  }
+  events.length = 0
+  let count = 0
+  await propose({...base, maxRetries:1, compile: async () => count++ ? {diagnostics:[]} : base.compile()})
+  assert.deepEqual(events,['ask0','checking1','correcting','ask1','checking2'])
+  events.length = 0
+  await propose({...base, ask: async () => ({answer:'Hola'})})
+  await assert.rejects(propose({...base, ask: async () => { throw Error('HTTP 429') }}), /429/)
+  assert.deepEqual(events,[])
+  await assert.rejects(propose({...base,maxRetries:1,ask:async()=>({replacement:'**negrita**'})}), /Markdown/)
+  assert.deepEqual(events,['markup','failed'])
+})
+
 test('rutas relativas seguras', () => {
   for (const path of ['/abs', 'sub/../x', './x', 'a//b', 'a\\b'])
     assert.throws(() => validatePath(path))
@@ -705,71 +742,54 @@ test('contexto de IA · referencias independientes del destino y metadatos míni
 
 import { errorLog } from './src/compiler/error-log.js'
 
-test('historial · límites, vigencia, aislamiento, persistencia y borrado', async () => {
-  let version = 0
+test('historial · aísla los fallos de IA por modelo y descarta errores manuales heredados', async () => {
   const files = seed()
-  const open = id => {
-    const store = id === 'a' ? files : seed()
-    return errorLog({id, files: store, async save(name, bytes) { store.set(name,bytes) }}, () => version)
-  }
-  const log = open('a')
-  const error = { file: 'main.typ', line: 2, column: 1, severity: 'error', message: 'unclosed' }
-  const chapter = { ...error, file: 'capitulos/tema1.typ', message: 'chapter-only' }
-  log.record([error, error, { ...chapter, severity: 'warning' }])
-  log.record([error])
-  assert.equal(log.data.flat().length, 1)
-  assert.equal(log.context(files, 'main.typ', true)[0].status === 'current', true)
-  version++
-  assert.equal(log.context(files, 'main.typ', true)[0].status === 'current', false)
-  log.record([error])
-  log.record([chapter], true)
-  assert.equal(open('b').data.flat().length, 0)
-  assert.equal(open('a').data.flat().length, 2)
-  assert.equal(log.context(files, 'main.typ', true)[0].status, 'current')
-  for (const context of ['file', 'project']) {
+  const project = {files, async save(name,bytes){files.set(name,bytes)}}
+  const manual = {file:'main.typ',message:'manual-only',line:2,column:1,count:1,time:Date.now()}
+  const legacy = {...manual,message:'previous-draft'}
+  files.set('errores-typst.md',encode('<!-- Auto Typst · historial v1 -->\nmanual-only\n<!-- estado '+JSON.stringify([[manual],[],[],[legacy]])+' -->'))
+  const log = errorLog(project)
+  assert.equal(log.history().failedDrafts[0].model,'—')
+  const error = {...manual, severity:'error', message:'chapter-only', file:'capitulos/tema1.typ'}
+  for(const model of ['alpha','beta','alpha'])
+    log.recordProposal([error,error,{...error,severity:'warning'}],'main.typ',{provider:'gemini',model})
+  const resumed = errorLog(project)
+  const {frequencies,failedDrafts}=resumed.history()
+  assert.equal(frequencies[0].count,3)
+  assert.deepEqual(failedDrafts.map(d=>[d.model,d.count]),[['alpha',2],['beta',1],['—',1]])
+  const md = decode(files.get(log.path))
+  assert.doesNotMatch(md,/manual-only/)
+  assert.match(md,/gemini · alpha/)
+  for (const context of ['file','project','attachment']) {
     await propose({
-      log, files, current: () => true, instruction: '¿Qué ha pasado?',
-      selection: { path: 'main.typ', action: 'file', before: '', selected: files.get('main.typ'), after: '', context },
-      ask: async prompt => {
-        const doc = JSON.parse(prompt.split('\nDocumento: ')[1])
-        assert.equal(doc.compilationErrors[0].message, 'unclosed')
-        assert.equal(doc.compilationHistory.failedDrafts[0].message, 'chapter-only')
-        assert.equal(doc.compilationHistory.frequencies[0].count, 1)
-        assert.equal(!!doc.references?.['capitulos/tema1.typ'], context === 'project')
-        assert.ok(!prompt.includes('<!-- estado '))
-        if (context === 'project') assert.equal(doc.compilationErrors[1].status, 'failed_draft')
-        return { answer: 'ok' }
-      },
+      log:resumed, files, current:()=>true, instruction:'consulta',
+      attachment:context==='attachment'?{name:'a.txt',text:'Hola'}:undefined,
+      selection:{path:'main.typ',action:'file',before:'',selected:files.get('main.typ'),after:'',context},
+      ask:async prompt=>{
+        assert.match(prompt,/"provider":"gemini","model":"alpha"/)
+        assert.match(prompt,/"frequencies":.*"count":3/)
+        assert.doesNotMatch(prompt,/manual-only|<!-- estado /)
+        return {answer:'ok'}
+      }
     })
   }
-  log.record([])
-  assert.equal(log.context(files, 'main.typ', false)[0].status, 'past')
-  for (let line = 1; line <= 60; line++) {
-    log.record([{ ...error, line }])
-    log.record([{ ...error, line: line + 1 }])
-    log.record([])
+  resumed.clear()
+  assert.equal(errorLog(project).history(),undefined)
+})
+
+test('historial · descuenta diagnósticos existentes aunque se hayan desplazado de línea', async () => {
+  const files = seed()
+  const log=errorLog({files,async save(name,data){files.set(name,data)}})
+  const before = {severity:'error',file:'main.typ',line:1,message:'manual'}
+  const options = {
+    files, log, origin:{provider:'deepseek',model:'flash'}, maxRetries:0,
+    current:()=>true, instruction:'cambio',
+    selection:{path:'main.typ',action:'cursor',before:'',selected:'',after:'Original',eol:'\n'},
+    ask:async()=>({replacement:'#{'}),
+    compile:async(_,mode)=>({diagnostics:mode==='check'?[before]:[{...before,line:2},{...before,message:'IA'}]})
   }
-  const resumed = open('a')
-  assert.equal(resumed.data[1].length, 10)
-  assert.equal(resumed.history().frequencies[0].count, 61)
-  await propose({
-    log: resumed, files, current: () => true, instruction: 'Resume',
-    selection: { path: 'main.typ', action: 'create', before: '', selected: '', after: '' },
-    attachment: { name: 'tema.md', text: '# Tema' },
-    ask: async prompt => {
-      assert.match(prompt, /"frequencies":.*"count":61/)
-      assert.doesNotMatch(prompt, /Impedancia inductiva/)
-      return { answer: 'ok' }
-    },
-  })
-  assert.equal(resumed.data[2][0].count, 51)
-  assert.equal('line' in resumed.data[2][0], false)
-  resumed.record([chapter], true)
-  assert.equal(open('a').data[3][0].count, 2)
-  assert.match(new TextDecoder().decode(files.get(log.path)), /61 ×/)
-  assert.equal(log.context(files, 'main.typ', false).length, 8)
-  log.clear()
-  assert.equal(open('a').data.flat().length, 0)
+  await assert.rejects(propose(options),/IA/)
+  assert.deepEqual(log.history().failedDrafts.map(d=>[d.message,d.provider,d.model]),[['IA','deepseek','flash']])
 })
 
 import { providers as aiProviders, modelOptions, authHeaders } from './src/ai/providers.js'

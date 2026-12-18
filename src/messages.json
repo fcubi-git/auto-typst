@@ -1,4 +1,13 @@
 {
+  "Reintentos automáticos": ["Automatic retries", "Reintents automàtics"],
+  "La primera comprobación es local. Cada reintento pide otra propuesta a la IA y consume cuota.": ["The first check runs locally. Each retry requests another AI proposal and uses quota.", "La primera comprovació és local. Cada reintent demana una altra proposta a la IA i consumix quota."],
+  "Estoy comprobando por primera vez si el código Typst que propongo compila.": ["I’m checking whether my Typst code compiles for the first time.", "Estic comprovant per primera vegada si el codi Typst que propose compila."],
+  "Estoy comprobando el código Typst por segunda vez.": ["I’m checking the Typst code for the second time.", "Estic comprovant el codi Typst per segona vegada."],
+  "Estoy comprobando el código Typst por tercera vez.": ["I’m checking the Typst code for the third time.", "Estic comprovant el codi Typst per tercera vegada."],
+  "Estoy comprobando el código Typst por cuarta vez.": ["I’m checking the Typst code for the fourth time.", "Estic comprovant el codi Typst per quarta vegada."],
+  "La propuesta no compila. Voy a rehacerla a partir de los errores de compilación.": ["The proposal didn’t compile. I’ll revise it using the compiler errors.", "La proposta no compila. La refaré a partir dels errors de compilació."],
+  "He usado LaTeX o Markdown. Voy a convertirlo a Typst.": ["I used LaTeX or Markdown. I’ll convert it to Typst.", "He usat LaTeX o Markdown. Ho convertiré a Typst."],
+  "No he podido generar una propuesta válida. Inténtalo de otra forma.": ["I couldn’t generate a valid proposal. Try a different approach.", "No he pogut generar una proposta vàlida. Intenta-ho d’una altra manera."],
   "Color de la interfaz": ["Interface color", "Color de la interfície"],
   "Verde": ["Green", "Verd"],
   "Rojo pastel": ["Pastel red", "Roig pastel"],
@@ -61,14 +70,14 @@
   "Frecuencia acumulada del proyecto": ["Project totals by error type", "Freqüència acumulada del projecte"],
   "Historial de compilación": ["Compilation history", "Historial de compilació"],
   "Historial": ["History", "Historial"],
-  "El historial se guarda en el proyecto como Markdown. Se incluye en el ZIP, en GitHub y en todos los contextos de IA.": ["Project history is saved as Markdown and included in ZIP, GitHub and all AI contexts.", "L’historial es guarda en Markdown i s’inclou en el ZIP, GitHub i tots els contextos d’IA."],
+  "Solo se registran errores de compilación de propuestas de IA, con proveedor y modelo. El historial se guarda en Markdown. Se incluye en el ZIP, en GitHub y en todos los contextos de IA.": ["Only compilation errors in AI proposals are recorded, with provider and model. The Markdown history is included in ZIP, GitHub and all AI contexts.", "Només es registren errors de compilació de propostes d’IA, amb proveïdor i model. L’historial es guarda en Markdown. i s’inclou en el ZIP, GitHub i tots els contextos d’IA."],
   "No se pudo acceder al historial local.": ["Local history unavailable.", "No s’ha pogut accedir a l’historial local."],
   "Sin errores registrados.": ["No errors recorded.", "Sense errors registrats."],
   "Borrar historial": ["Clear history", "Esborra l’historial"],
   "Propuesta de IA": ["AI draft", "Proposta d’IA"],
   "Anteriormente": ["Previous", "Anterior"],
   "Corrigiendo con IA": ["AI correction", "Corregint amb IA"],
-  "Incluye el historial de errores de todo el proyecto.": ["Includes project-wide error history.", "Inclou l’historial d’errors de tot el projecte."],
+  "Incluye los fallos de propuestas de IA del proyecto.": ["Includes failed AI proposals’ diagnostics for this project.", "Inclou els errors de les propostes d’IA del projecte."],
   "Mostrar clave": ["Show key", "Mostra la clau"],
   "Ocultar clave": ["Hide key", "Amaga la clau"],
   "Avanzado": ["Advanced", "Avançat"],
@@ -109,7 +118,7 @@
   "Destino del adjunto": ["Attachment destination", "Destinació de l'adjunt"],
   "Nuevo archivo .typ": ["New .typ file", "Fitxer .typ nou"],
   "Convierte este archivo a Typst…": ["Convert this file to Typst…", "Converteix este fitxer a Typst…"],
-  "Se envía el adjunto al proveedor, sin los demás documentos. Hasta 3 reintentos con coste.": ["The attachment is sent without other documents. Up to 3 paid retries.", "S'envia l'adjunt al proveïdor, sense els altres documents. Fins a 3 reintents amb cost."],
+  "Se envía el adjunto al proveedor, sin los demás documentos.": ["The attachment is sent without other documents.", "S'envia l'adjunt al proveïdor, sense els altres documents."],
   "El adjunto supera los 20 MB.": ["The attachment exceeds 20 MB.", "L'adjunt supera els 20 MB."],
   "No se pudo extraer texto. Prueba el envío original con un modelo compatible.": ["Could not extract text. Try sending the original with a compatible model.", "No s'ha pogut extraure text. Prova a enviar l'original amb un model compatible."],
   "El texto supera los 200 000 caracteres. Divide el documento.": ["Text exceeds 200,000 characters. Split the document.", "El text supera els 200 000 caràcters. Dividix el document."],
@@ -431,9 +440,9 @@
     "Use settings to connect your AI provider.",
     "Usa la roda dentada per a connectar el proveïdor d’IA."
   ],
-  "Se envían el archivo activo, metadatos de imágenes del proyecto y conversación. Hasta 3 reintentos con coste.": [
-    "Sends the active file, project image metadata and chat. Up to 3 paid edit retries.",
-    "S’envien el fitxer actiu, metadades d’imatges del projecte i conversa. Fins a 3 reintents d’edició amb cost."
+  "Se envían el archivo activo, metadatos de imágenes del proyecto y conversación.": [
+    "Sends the active file, project image metadata and chat.",
+    "S’envien el fitxer actiu, metadades d’imatges del projecte i conversa."
   ],
   "Sin clave, los archivos permanecen en este dispositivo.": [
     "Without a key, files stay on this device.",
@@ -934,9 +943,9 @@
     "Edit entire project",
     "Edita el projecte complet"
   ],
-  "Se envían todos los archivos de texto (incluidos SVG), metadatos de imágenes y conversación. Hasta 3 reintentos con coste.": [
-    "Sends all text files (including SVG), image metadata and chat. Up to 3 paid retries.",
-    "S’envien tots els fitxers de text (inclosos SVG), metadades d’imatges i conversa. Fins a 3 reintents amb cost."
+  "Se envían todos los archivos de texto (incluidos SVG), metadatos de imágenes y conversación.": [
+    "Sends all text files (including SVG), image metadata and chat.",
+    "S’envien tots els fitxers de text (inclosos SVG), metadades d’imatges i conversa."
   ],
   "Cambios aceptados. Puedes deshacerlos en cada archivo.": [
     "Changes accepted. Undo in each file.",

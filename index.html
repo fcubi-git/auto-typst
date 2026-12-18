@@ -467,7 +467,7 @@
       >
       <output>Cargando Typst…</output>
       <span id="release" title="Versión de Auto Typst"
-        >v35 · Elefante olvidadizo 🐘🧠</span
+        >v36 · Caracol impaciente 🐌⏱️</span
       >
       <span id="version"></span>
       <span id="position"></span>
@@ -484,7 +484,7 @@
     </footer>
     <dialog id="error-log">
       <h2>Historial de compilación<button data-close title="Cerrar" data-icon="X"></button></h2>
-      <small>El historial se guarda en el proyecto como Markdown. Se incluye en el ZIP, en GitHub y en todos los contextos de IA.</small>
+      <small>Solo se registran errores de compilación de propuestas de IA, con proveedor y modelo. El historial se guarda en Markdown. Se incluye en el ZIP, en GitHub y en todos los contextos de IA.</small>
       <p class="error" hidden>No se pudo acceder al historial local.</p>
       <ol></ol>
       <button id="clear-errors">Borrar historial</button>
@@ -1200,6 +1200,15 @@ $ Z_L = j omega L $</pre>
                 placeholder="Nombre indicado por el proveedor"
                 required
             /></label>
+            <label>Reintentos automáticos
+              <select name="maxRetries" id="ai-retries" aria-describedby="retry-help">
+                <option value="0">0</option>
+                <option value="1">1</option>
+                <option value="2">2</option>
+                <option value="3" selected>3</option>
+              </select>
+            </label>
+            <small id="retry-help">La primera comprobación es local. Cada reintento pide otra propuesta a la IA y consume cuota.</small>
             <label
               ><input id="ai-remember" type="checkbox" /> Recordarme en este
               dispositivo</label

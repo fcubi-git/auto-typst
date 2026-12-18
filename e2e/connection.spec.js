@@ -272,7 +272,7 @@ test('pestañas de opciones y Gemini · un chat agotado retira la verificación'
   await page.click('[data-panel=chat]')
   await page.fill('#prompt', 'Mi pregunta')
   await page.click('#send')
-  await expect(page.locator('#reply')).toContainText('Tiempo de espera')
+  await expect(page.locator('#history .notice').last()).toContainText('Tiempo de espera')
   await expect(page.locator('#byok')).toContainText('Sin verificar')
   await expect(page.locator('#prompt')).toHaveValue('Mi pregunta')
 })

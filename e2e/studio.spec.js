@@ -136,6 +136,8 @@ test('BYOK simulado, selección, deshacer y reintento en el capítulo activo', a
   await page.click('#send')
   await expect(page.locator('#diff')).toContainText('capitulos/tema1.typ')
   expect(JSON.stringify(calls)).not.toContain('Circuitos eléctricos')
+  await expect(page.locator('#history')).toContainText('La propuesta no compila')
+  await expect(page.locator('#history')).toContainText('por segunda vez')
   await page.click('#accept')
   await expect(page.locator('.view-lines').first()).toContainText('Nuevo')
   expect(calls).toHaveLength(4)
@@ -331,7 +333,7 @@ test('un dólar sin cerrar mantiene la hoja estable y permite exportar la últim
   await checkPdf(page, '#pdf-link', 'main.pdf')
 })
 
-test('historial local tras corregir, recargar y borrar', async ({ page }) => {
+test('la escritura manual no contamina el historial de IA', async ({ page }) => {
   await endOfFile(page)
   await page.keyboard.insertText('$')
   await expect(page.locator('#issues .error').first()).toBeVisible()
@@ -341,15 +343,10 @@ test('historial local tras corregir, recargar y borrar', async ({ page }) => {
   await page.reload()
   await expect(page.locator('output')).toContainText('ms')
   await page.click('#show-errors')
-  await expect(page.locator('#error-log ol')).toContainText('Últimos errores corregidos · 1')
+  await expect(page.locator('#error-log ol')).toContainText('Sin errores registrados')
   await page.keyboard.press('Escape')
   const zip = await JSZip.loadAsync(await download(page, 'export'))
-  const md = await zip.file('errores-typst.md').async('string')
-  expect(md).toContain('Últimos errores corregidos (1)')
-  expect(md).toContain('main.typ:')
-  await page.click('#files button[title="errores-typst.md"]')
-  await page.click('#clear-errors')
-  await expect(page.locator('#error-log ol')).toContainText('Sin errores registrados')
+  expect(zip.file('errores-typst.md')).toBeNull()
 })
 
 test('código en línea, bloque y tabla con texto literal', async ({ page }) => {
@@ -1148,8 +1145,8 @@ test('IA · espera visible, cancelación y diagnóstico sin mostrar la clave', a
   await expect(page.locator('#ai-progress')).toBeHidden()
   await expect(page.locator('#prompt')).toHaveValue('Hola')
   await page.click('#send')
-  await expect(page.locator('#reply')).toContainText('no válida')
-  await expect(page.locator('#reply')).not.toContainText('private-data')
+  await expect(page.locator('#history .notice').last()).toContainText('no válida')
+  await expect(page.locator('#history .notice').last()).not.toContainText('private-data')
   await expect(page.locator('#ai-progress')).toBeHidden()
 })
 
@@ -1297,7 +1294,7 @@ test('avanzado · dictado, respuesta de Gemini y copia sin credenciales', async 
   expect(turns).toBe(0)
   await page.fill('#prompt', 'Dibuja un circuito mock-credencial')
   await page.click('#send')
-  await expect(page.locator('#reply')).toContainText('403')
+  await expect(page.locator('#history .notice').last()).toContainText('403')
   await page.click('#advanced')
   await expect(page.locator('#ai-report')).toContainText(
     'API_KEY_HTTP_REFERRER_BLOCKED',

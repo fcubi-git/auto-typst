@@ -2,11 +2,17 @@ import { secretField } from '../editor/secret-field.js'
 import { direct, prepare } from './attachment.js'
 import { listModels, modelOptions } from './providers.js'
 import { connection, prefix } from './connection.js'
-import { advanced, dictation } from './advanced.js'
+import { advanced, clean, dictation } from './advanced.js'
 import { setupIdeas } from './ideas.js'
 import { credential, setCredential, onLogout, remembered } from '../session.js'
 import { t, locale } from '../i18n.js'
-import { providers, endpoint, request, propose } from './byok-agent.js'
+import {
+  providers,
+  endpoint,
+  request,
+  propose,
+  retryLimit,
+} from './byok-agent.js'
 import { selectionBridge } from '../editor/selection-bridge.js'
 const $ = (id) => document.getElementById(id)
 
@@ -21,6 +27,34 @@ function log(message, type = 'answer', label) {
   p.append(message)
   $('history').append(p)
   $('messages').scrollTop = $('messages').scrollHeight
+}
+
+function proposalStep(step, number) {
+  if (step === 'checking') {
+    const messages = [
+      'Estoy comprobando por primera vez si el código Typst que propongo compila.',
+      'Estoy comprobando el código Typst por segunda vez.',
+      'Estoy comprobando el código Typst por tercera vez.',
+      'Estoy comprobando el código Typst por cuarta vez.',
+    ]
+    log(t(messages[number - 1]), 'check-step')
+  } else if (step === 'correcting') {
+    log(
+      t(
+        'La propuesta no compila. Voy a rehacerla a partir de los errores de compilación.',
+      ),
+      'check-step',
+    )
+  } else if (step === 'markup') {
+    log(
+      t('He usado LaTeX o Markdown. Voy a convertirlo a Typst.'),
+      'check-step',
+    )
+  } else if (step === 'failed') {
+    log(
+      t('No he podido generar una propuesta válida. Inténtalo de otra forma.'),
+    )
+  }
 }
 
 async function compare(label, before, after) {
@@ -58,7 +92,15 @@ export function chat(
   const capture = selectionBridge(ui, $('selection-badge'), $('ai-mode'))
   const status = $('reply')
   const turns = new Map()
-  const stopVoice = dictation(status)
+  function notice(message) {
+    log(clean(message, config?.key), 'notice', 'Auto Typst')
+  }
+  const stopVoice = dictation(status, $('dictate'), $('prompt'), (result) => {
+    if (result === null) {
+      notice(status.textContent)
+      status.textContent = ''
+    }
+  })
   const debug = advanced(
     () => config,
     () => {
@@ -167,19 +209,24 @@ export function chat(
       : t('Usa el engranaje para conectar tu proveedor de IA.')
     $('scope').textContent =
       file && config
-        ? t(
-            'Se envía el adjunto al proveedor, sin los demás documentos. Hasta 3 reintentos con coste.',
-          )
+        ? t('Se envía el adjunto al proveedor, sin los demás documentos.')
         : config && $('ai-context').value === 'project'
           ? t(
-              'Se envían todos los archivos de texto (incluidos SVG), metadatos de imágenes y conversación. Hasta 3 reintentos con coste.',
+              'Se envían todos los archivos de texto (incluidos SVG), metadatos de imágenes y conversación.',
             )
           : config
             ? t(
-                'Se envían el archivo activo, metadatos de imágenes del proyecto y conversación. Hasta 3 reintentos con coste.',
+                'Se envían el archivo activo, metadatos de imágenes del proyecto y conversación.',
               )
             : t('Sin clave, los archivos permanecen en este dispositivo.')
-    if (config) $('scope').textContent += ' ' + t('Incluye el historial de errores de todo el proyecto.')
+    if (config)
+      $('scope').textContent +=
+        ' ' +
+        t('Incluye los fallos de propuestas de IA del proyecto.') +
+        ' ' +
+        t('Reintentos automáticos') +
+        ' · ' +
+        retryLimit(config.maxRetries)
   }
   $('ai-mode').addEventListener('change', () => {
     if ($('ai-mode').value === 'project') $('ai-context').value = 'project'
@@ -332,6 +379,7 @@ export function chat(
     const saved = profile()
     const generic = provider === 'generic'
     $('key').value = ''
+    $('ai-retries').value = String(retryLimit(saved?.maxRetries))
     $('ai-remember').checked = remembered('ai.' + provider)
     $('forget').disabled = !saved
     $('gemini-notice').hidden = provider !== 'gemini'
@@ -397,6 +445,7 @@ export function chat(
     try {
       const next = Object.fromEntries(new FormData(event.target))
       next.model = $('models').value || next.model.trim()
+      next.maxRetries = retryLimit(Number(next.maxRetries))
       next.key = inputKey()
       if (!next.key) throw Error(t('Introduce la clave'))
       endpoint(next)
@@ -490,6 +539,7 @@ export function chat(
       }
     }
     const version = revision()
+    const maxRetries = retryLimit(config.maxRetries)
     controller = new AbortController()
     const { signal } = controller
     busy = true
@@ -522,6 +572,12 @@ export function chat(
       } = await propose({
         attachment,
         log: compilationLog,
+        origin: {
+          provider: config.provider,
+          model: clean(config.model, config.key),
+        },
+        maxRetries,
+        onStep: proposalStep,
         history,
         entrypoint: entrypoint(),
         language: { es: 'español', en: 'English', va: 'valencià' }[locale],
@@ -534,7 +590,7 @@ export function chat(
         },
         ask: (prompt, attempt) => {
           const retry = attempt
-            ? t('Corrigiendo con IA') + ' ' + attempt + '/3 · '
+            ? t('Corrigiendo con IA') + ' ' + attempt + '/' + maxRetries + ' · '
             : ''
           $('ai-stage').textContent = retry + t('Esperando respuesta…')
           const current = config
@@ -645,8 +701,8 @@ export function chat(
       $('prompt').value = ''
     } catch (error) {
       if (!signal.aborted) {
-        status.textContent = error.message
-        status.classList.add('error')
+        status.textContent = ''
+        notice(error.message)
       }
       if (config) $('prompt').value = instruction
     } finally {
@@ -664,10 +720,10 @@ export function chat(
         $('prompt').focus()
     }
   }
-  function finish(message) {
+  function finish(message, failed = false) {
     pending.restore()
     const path = pending.thread
-    if (typeof path === 'string')
+    if (!failed && typeof path === 'string')
       turns.set(
         path,
         [
@@ -685,7 +741,8 @@ export function chat(
     }
     $('history').append(archive)
     status.textContent = ''
-    log(message)
+    if (failed) notice(message)
+    else log(message)
     update()
     $('messages').scrollTop = $('messages').scrollHeight
   }
@@ -696,7 +753,10 @@ export function chat(
     pending.restore()
     const { selection, replacement, version } = pending
     if (revision() !== version)
-      return finish(t('El proyecto cambió. Se descartó la propuesta anterior.'))
+      return finish(
+        t('El proyecto cambió. Se descartó la propuesta anterior.'),
+        true,
+      )
     if (pending.created) {
       const proposal = pending
       busy = true
@@ -711,7 +771,7 @@ export function chat(
               [...proposal.created.keys()].join(', '),
           )
       } catch (error) {
-        if (pending === proposal) finish(error.message)
+        if (pending === proposal) finish(error.message, true)
       } finally {
         busy = false
         update()
@@ -752,7 +812,7 @@ export function chat(
       if (config) endpoint(config)
     } catch (e) {
       config = null
-      status.textContent = String(e)
+      notice(String(e))
     }
     update()
   }
