@@ -258,6 +258,7 @@ export function setup(project, change, report, include, compile) {
       models.delete(path)
     }
   }
+  let syncingPaths = false
   function tree(files = project.files) {
     const root = $('#files')
     root.replaceChildren()
@@ -279,7 +280,8 @@ export function setup(project, change, report, include, compile) {
           const path = key.slice(0, -1)
           const title = document.createElement('span')
           title.textContent = part
-          title.title = path
+          label.dataset.folder = path
+          title.title = path + ' · F2'
           label.append(
             title,
             action('Upload', t('Subir archivos…') + ' · ' + path, () =>
@@ -305,6 +307,8 @@ export function setup(project, change, report, include, compile) {
       if (!name) continue
       const item = document.createElement('button')
       item.dataset.path = path
+      item.draggable = path !== 'main.typ'
+      if (item.draggable) item.setAttribute('aria-keyshortcuts', 'F2')
       item.classList.toggle('active', path === active)
       item.textContent = name
       item.title = path
@@ -321,8 +325,11 @@ export function setup(project, change, report, include, compile) {
       if (isImage(path)) {
         item.title = t('Insertar ') + path
         item.onclick = () => ui.insertImage(path)
-        const copy = action('FileInput', t('Copiar código Typst') + ' · ' + path, () =>
-          copyImageCode(path, editor))
+        const copy = action(
+          'FileInput',
+          t('Copiar código Typst') + ' · ' + path,
+          () => copyImageCode(path, editor),
+        )
         copy.className = 'include'
         item.after(copy)
         continue
@@ -335,7 +342,7 @@ export function setup(project, change, report, include, compile) {
         continue
       }
       if (!path.endsWith('.typ')) {
-        item.disabled = true
+        item.onclick = () => item.focus()
         continue
       }
       if (!models.has(path)) {
@@ -346,7 +353,7 @@ export function setup(project, change, report, include, compile) {
         )
         models.set(path, model)
         model.onDidChangeContent(() => {
-          change(path, model.getValue())
+          if (!syncingPaths) change(path, model.getValue())
           if (path === active) spell()
         })
       }
@@ -420,6 +427,32 @@ export function setup(project, change, report, include, compile) {
     editor,
     stage,
     forget,
+    relocate({ moved, edits }) {
+      const current = moved.get(active) ?? active
+      const reopened = [...tabs.keys()].filter((p) => moved.has(p))
+      const view = editor.saveViewState()
+      forget([...moved.keys()])
+      ui.tree()
+      syncingPaths = true
+      try {
+        for (const [path, bytes] of edits) {
+          if (moved.has(path)) continue
+          const model = models.get(path)
+          model.pushStackElement()
+          model.pushEditOperations(
+            [],
+            [{ range: model.getFullModelRange(), text: decode(bytes) }],
+            () => null,
+          )
+          model.pushStackElement()
+        }
+      } finally {
+        syncingPaths = false
+      }
+      for (const path of reopened) open(moved.get(path))
+      open(current)
+      editor.restoreViewState(view)
+    },
     models,
     mark,
     tree,

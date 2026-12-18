@@ -2231,3 +2231,6 @@ dialog .secret-field input {
 #files summary .file-action {width:23px;padding:4px;}
 #files summary {flex-wrap:wrap}
 #files summary span {min-width:50px}
+#tree .drop-target { background:var(--tint); outline:2px solid var(--green); outline-offset:-2px; }
+#move-source {overflow-wrap:anywhere}
+#tree [data-path], #tree summary { -webkit-touch-callout:none; user-select:none; }

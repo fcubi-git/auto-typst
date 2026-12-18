@@ -1,4 +1,10 @@
 {
+  "F2 o clic derecho para renombrar. Arrastra un archivo para moverlo.": ["F2 or right-click to rename. Drag a file to move it.", "F2 o clic dret per a canviar el nom. Arrossega un fitxer per a moure’l."],
+  "Renombrar o mover": ["Rename or move", "Canvia el nom o mou"],
+  "Nuevo nombre": ["New name", "Nom nou"],
+  "Carpeta de destino": ["Destination folder", "Carpeta de destinació"],
+  "Conserva la extensión del archivo Typst.": ["Keep the Typst file extension.", "Conserva l’extensió del fitxer Typst."],
+  "Se actualizarán las rutas directas en Typst. Revisa las rutas con variables. GitHub conservará la ruta anterior.": ["Literal Typst paths will be updated. Check paths with variables. GitHub will keep the old path.", "S’actualitzaran les rutes directes en Typst. Revisa les rutes amb variables. GitHub conservarà la ruta anterior."],
   "Carpeta raíz": ["Root folder", "Carpeta arrel"],
   "Código Typst": ["Typst code", "Codi Typst"],
   "Copiar código Typst": ["Copy Typst code", "Copia el codi Typst"],

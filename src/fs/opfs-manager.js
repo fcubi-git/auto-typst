@@ -1,3 +1,4 @@
+import { planMove, parentOf, directories } from './relocate.js'
 import { t } from '../i18n.js'
 export const encode = (text) => new TextEncoder().encode(text)
 export const decode = (bytes) => new TextDecoder().decode(bytes)
@@ -184,6 +185,79 @@ export async function openProject(seed, onEmpty) {
             throw Error(t('Ruta inválida o duplicada'))
           await directory(dir, path, true)
           files.folders.add(path)
+        }),
+      )
+    },
+    relocate(from, to, folder) {
+      return queue(() =>
+        locked(async () => {
+          if (dirty.size)
+            throw Error(t('Guarda una copia ZIP antes de continuar.'))
+          const plan = planMove(files, from, to, folder)
+          const { moved, edits, folders } = plan
+          const actual = new Map()
+          await read(dir, actual)
+          const diskDirs = directories(actual)
+          const stale = () => {
+            throw Error(t('El proyecto cambió. Vuelve a solicitar la edición.'))
+          }
+          if (actual.has(to) || diskDirs.has(to)) stale()
+          if (
+            folder &&
+            [...diskDirs].some(
+              (p) => p.startsWith(from + '/') && !directories(files).has(p),
+            )
+          )
+            stale()
+          if (
+            folder &&
+            [...actual.keys()].some(
+              (p) => p.startsWith(from + '/') && !moved.has(p),
+            )
+          )
+            stale()
+          for (const path of new Set([...moved.keys(), ...edits.keys()])) {
+            const disk = actual.get(path),
+              bytes = files.get(path)
+            if (
+              !disk ||
+              bytes.length !== disk.length ||
+              bytes.some((b, i) => disk[i] !== b)
+            )
+              stale()
+          }
+          const source = await directory(dir, parentOf(from))
+          const target = await directory(dir, parentOf(to))
+          const changed = []
+          try {
+            if (folder)
+              for (const path of folders)
+                if (path === to || path.startsWith(to + '/'))
+                  await directory(dir, path, true)
+            for (const [old, path] of moved)
+              await write(dir, path, edits.get(old) ?? files.get(old))
+            for (const [path, bytes] of edits)
+              if (!moved.has(path)) {
+                changed.push(path)
+                await write(dir, path, bytes)
+              }
+            await source.removeEntry(from.split('/').pop(), {
+              recursive: folder,
+            })
+          } catch (error) {
+            for (const path of changed) await write(dir, path, files.get(path))
+            await target
+              .removeEntry(to.split('/').pop(), { recursive: folder })
+              .catch(() => {})
+            throw error
+          }
+          for (const [path, bytes] of edits) files.set(path, bytes)
+          for (const [old, path] of moved) {
+            files.set(path, files.get(old))
+            files.delete(old)
+          }
+          files.folders = folders
+          return plan
         }),
       )
     },

@@ -875,3 +875,27 @@ test('el código de imagen copiado compila desde una subcarpeta', async () => {
   assert.deepEqual(result.diagnostics, [])
   assert.ok(result.svg)
 })
+
+test('renombrar carpetas y mover archivos conserva las referencias directas', async () => {
+  const {planMove} = await import('./src/fs/relocate.js')
+  const files = new Map([
+    ['main.typ', encode('#include "cap/uno.typ"\n// #include "cap/uno.typ"')],
+    ['cap/uno.typ', encode('#include "dos.typ"')],
+    ['cap/dos.typ', encode('Contenido')],
+  ])
+  files.folders = new Set(['cap/vacia','extra'])
+  const plan=planMove(files,'cap','temas',true)
+  assert.ok(plan.folders.has('temas/vacia'))
+  assert.equal(decode(plan.edits.get('main.typ')), '#include "/temas/uno.typ"\n// #include "cap/uno.typ"')
+  assert.throws(()=>planMove(files,'cap','extra',true))
+  assert.throws(()=>planMove(files,'main.typ','otro.typ',false))
+  assert.throws(()=>planMove(files,'cap/uno.typ','cap/dos.typ',false))
+  const move=planMove(files,'cap/uno.typ','extra/nuevo.typ',false)
+  for(const [path,data] of move.edits) files.set(path,data)
+  files.set('extra/nuevo.typ',files.get('cap/uno.typ'))
+  files.delete('cap/uno.typ')
+  const compile=await createLocalEngine()
+  const result=await compile(files)
+  assert.deepEqual(result.diagnostics,[])
+  assert.match(result.svg,/Contenido/)
+})

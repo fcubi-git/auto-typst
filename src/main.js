@@ -1,3 +1,4 @@
+import { setupMove } from './editor/move.js'
 import { errorLog, mountErrorLog } from './compiler/error-log.js'
 import { setupLibrary } from './fs/library.js'
 import { setupGallery } from './gallery.js'
@@ -316,6 +317,7 @@ async function files() {
   })
   $('#new').onclick = () =>
     replace(new Map([['main.typ', encode(blankProject(locale))]]))
+  setupMove(project, ui, log, switchDocument)
   ui.create = create
   ui.remove = (path, folder) => {
     const paths = [...project.files.keys()].filter((p) =>

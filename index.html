@@ -469,7 +469,7 @@
       >
       <output>Cargando Typst…</output>
       <span id="release" title="Versión de Auto Typst"
-        >v38 · Fotógrafo invisible 📷👻</span
+        >v39 · Nómada sedentario 🧳🛋️</span
       >
       <span id="version"></span>
       <span id="position"></span>
@@ -1104,6 +1104,18 @@
       <textarea id="image-snippet" rows="3" readonly aria-label="Código Typst"></textarea>
       <button id="paste-image" class="primary">Insertar en el cursor</button>
       <button data-close>Cerrar</button>
+    </dialog>
+    <dialog id="move-dialog">
+      <form id="move-form">
+        <h2><span id="move-title"></span><button type="button" data-close title="Cerrar" data-icon="X"></button></h2>
+        <small id="move-source"></small>
+        <label>Nuevo nombre<input required id="move-name" autocomplete="off"></label>
+        <label>Carpeta de destino<select id="move-dest"></select></label>
+        <small>Se actualizarán las rutas directas en Typst. Revisa las rutas con variables. GitHub conservará la ruta anterior.</small>
+        <p id="move-error" class="error" role="alert"></p>
+        <button class="primary">Guardar</button>
+        <button type="button" data-close>Cancelar</button>
+      </form>
     </dialog>
     <dialog id="delete-path">
       <h2>Eliminar</h2>
