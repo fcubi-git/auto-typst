@@ -1,6 +1,6 @@
 # Cómo retomar Auto Typst
 
-Actualizado el 18 de diciembre de 2026. La [app pública](https://auto-typst.perkycaramel32.chatgpt.site/) corresponde al código de aplicación del commit `05eeaba`. La entrega se divide entre la rama `codex/vite-typst-smoke` (fases 0 y 1) y `codex/studio` (fases 2 a 4). Comprueba el estado de los PR antes de partir de `main`. El segundo cambio se construyó sobre el primero.
+Actualizado el 18 de diciembre de 2026. La [app pública](https://auto-typst.perkycaramel32.chatgpt.site/) corresponde al código de aplicación del commit `63c47a4`. La entrega se divide entre la rama `codex/vite-typst-smoke` (fases 0 y 1) y `codex/studio` (fases 2 a 4). Comprueba el estado de los PR antes de partir de `main`. El segundo cambio se construyó sobre el primero.
 
 ## Primeros diez minutos
 
@@ -244,3 +244,7 @@ El registro de compilación solo conserva propuestas de IA fallidas. Antes de re
 ## v37 · Archivista caótico 🗂️🌪️
 
 El árbol y Proyecto permiten crear carpetas vacías y subir archivos. OPFS conserva directorios en files.folders y ZIP los incluye. El borrado confirmado es local, mantiene main.typ y no modifica las referencias Typst. GitHub no replica borrados ni carpetas vacías. La simulación de almacenamiento cubrió creación, reapertura, eliminación y comprobación del contenido antes de borrar recursivamente.
+
+## v38 · Fotógrafo invisible 📷👻
+
+La flecha de imagen copia una llamada a image con ruta desde la raíz y ancho del 100 %. Si el portapapeles falla se selecciona el texto para copiar manualmente. El nombre sigue abriendo las opciones completas de imagen.
