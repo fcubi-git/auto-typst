@@ -1,6 +1,6 @@
 # Cómo retomar Auto Typst
 
-Actualizado el 18 de diciembre de 2026. La [app pública](https://auto-typst.perkycaramel32.chatgpt.site/) corresponde al código de aplicación del commit `dc815ac`. La entrega se divide entre la rama `codex/vite-typst-smoke` (fases 0 y 1) y `codex/studio` (fases 2 a 4). Comprueba el estado de los PR antes de partir de `main`. El segundo cambio se construyó sobre el primero.
+Actualizado el 18 de diciembre de 2026. La [app pública](https://auto-typst.perkycaramel32.chatgpt.site/) corresponde al código de aplicación del commit `7853684`. La entrega se divide entre la rama `codex/vite-typst-smoke` (fases 0 y 1) y `codex/studio` (fases 2 a 4). Comprueba el estado de los PR antes de partir de `main`. El segundo cambio se construyó sobre el primero.
 
 ## Primeros diez minutos
 
@@ -230,3 +230,7 @@ Las pruebas consumen cuota. No enviar el proyecto, claves en la URL ni mensajes 
 Guardar ya no llama al proveedor. Diagnosticar usa el formulario como borrador, sin sustituir el perfil activo. Para conservar el resultado de chat y adjuntos hay que cerrar el informe y guardar con la misma clave, proveedor, URL y modelo. «Actualizar modelos» solo consulta el catálogo. Se retiró «Probar modelo».
 
 Apariencia guarda los valores de tema, color, fuente y tamaño en localStorage bajo auto-typst.theme, .accent, .font y .fontSize. Los dos tipos de letra adicionales se empaquetan con Vite y solo afectan al editor. Las pestañas comparten una cuadrícula con desplazamiento interior. Pendiente verificar visualmente en pantalla pequeña. El servicio de previsualización no abrió el puerto en esta sesión.
+
+## v35 · Elefante olvidadizo 🐘🧠
+
+Archivo actual, Proyecto y conversiones de adjuntos incluyen compilationHistory con frecuencias acumuladas y fallos de IA separados. Se genera desde el registro en memoria y se evita duplicar el Markdown. Los mensajes pueden incluir nombres de archivos de otros capítulos. El historial crece con el proyecto y consume tokens. La prueba de conexión sigue aislada.
