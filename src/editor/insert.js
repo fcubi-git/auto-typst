@@ -3,6 +3,35 @@ import { t } from '../i18n.js'
 const $ = (id) => document.getElementById(id)
 export const isImage = (path) => /\.(?:png|jpe?g|svg)$/i.test(path)
 
+export function imageSnippet(path) {
+  return '#image(' + JSON.stringify('/' + path) + ', width: 100%)'
+}
+
+export async function copyImageCode(path, editor) {
+  const dialog = $('image-copy')
+  const field = $('image-snippet')
+  const message = $('image-copy-state')
+  const code = imageSnippet(path)
+  field.value = code
+  message.textContent = ''
+  $('paste-image').onclick = () => {
+    dialog.close()
+    editor.pushUndoStop()
+    editor.executeEdits('image', [{ range: editor.getSelection(), text: code }])
+    editor.pushUndoStop()
+    editor.focus()
+  }
+  dialog.showModal()
+  try {
+    await navigator.clipboard.writeText(code)
+    message.textContent = t('Código copiado al portapapeles. Puedes pegarlo en cualquier archivo Typst del proyecto.')
+  } catch {
+    message.textContent = t('El navegador no permitió la copia. Copia el texto seleccionado o insértalo en el cursor.')
+    field.focus()
+    field.select()
+  }
+}
+
 export function imagePath(files, name) {
   const filename = name.normalize('NFC').replace(/[^\p{L}\p{N}._-]+/gu, '-')
   const base = filename.slice(0, filename.lastIndexOf('.')) || 'imagen'

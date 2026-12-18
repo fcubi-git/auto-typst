@@ -273,13 +273,13 @@
     </aside>
     <main inert data-start>
       <section id="tree">
+        <button id="current-project" title="Mis proyectos"></button>
         <h2>
-          Archivos
+          Carpeta raíz
           <button id="tree-upload" data-icon="Upload" title="Subir archivos…"></button>
           <button id="add-folder" data-icon="FolderPlus" title="Nueva carpeta"></button>
           <button id="add" data-icon="FilePlus2" title="Nuevo archivo"></button>
         </h2>
-        <button id="current-project" title="Mis proyectos"></button>
         <nav id="files"></nav>
       </section>
       <div class="split"></div>
@@ -469,7 +469,7 @@
       >
       <output>Cargando Typst…</output>
       <span id="release" title="Versión de Auto Typst"
-        >v37 · Archivista caótico 🗂️🌪️</span
+        >v38 · Fotógrafo invisible 📷👻</span
       >
       <span id="version"></span>
       <span id="position"></span>
@@ -1097,6 +1097,13 @@
         <p class="error" id="path-error"></p>
         <button class="primary">Crear archivo</button>
       </form>
+    </dialog>
+    <dialog id="image-copy" aria-labelledby="image-copy-title">
+      <h2 id="image-copy-title">Código Typst<button data-close title="Cerrar" data-icon="X"></button></h2>
+      <p id="image-copy-state" role="status"></p>
+      <textarea id="image-snippet" rows="3" readonly aria-label="Código Typst"></textarea>
+      <button id="paste-image" class="primary">Insertar en el cursor</button>
+      <button data-close>Cerrar</button>
     </dialog>
     <dialog id="delete-path">
       <h2>Eliminar</h2>

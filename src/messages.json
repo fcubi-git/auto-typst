@@ -1,4 +1,9 @@
 {
+  "Carpeta raíz": ["Root folder", "Carpeta arrel"],
+  "Código Typst": ["Typst code", "Codi Typst"],
+  "Copiar código Typst": ["Copy Typst code", "Copia el codi Typst"],
+  "Código copiado al portapapeles. Puedes pegarlo en cualquier archivo Typst del proyecto.": ["Code copied to the clipboard. Paste it into any Typst file in this project.", "Codi copiat al porta-retalls. Pots apegar-lo en qualsevol fitxer Typst del projecte."],
+  "El navegador no permitió la copia. Copia el texto seleccionado o insértalo en el cursor.": ["Clipboard access was blocked. Copy the selected text or insert it at the cursor.", "El navegador no ha permés la còpia. Copia el text seleccionat o inserix-lo al cursor."],
   "Primer archivo (opcional)": ["First file (optional)", "Primer fitxer (opcional)"],
   "Se eliminará del proyecto local. Revisa las referencias en el texto. GitHub conservará su copia.": ["This will be deleted locally. Check references in your text. GitHub will keep its copy.", "S’eliminarà del projecte local. Revisa les referències en el text. GitHub conservarà la còpia."],
   "Reintentos automáticos": ["Automatic retries", "Reintents automàtics"],

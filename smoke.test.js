@@ -862,3 +862,16 @@ test('ZIP conserva directorios vacíos anidados del árbol', async () => {
   assert.ok(result.folders.has('material/vacía'))
   assert.deepEqual([...result.keys()], ['main.typ'])
 })
+
+test('el código de imagen copiado compila desde una subcarpeta', async () => {
+  const {imageSnippet} = await import('./src/editor/insert.js')
+  const compile = await createLocalEngine()
+  const path = 'assets/dibujo 1.svg'
+  const result = await compile(new Map([
+    ['main.typ', '#include "capitulos/uno.typ"'],
+    ['capitulos/uno.typ', imageSnippet(path)],
+    [path, '<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12"><circle cx="6" cy="6" r="4"/></svg>'],
+  ]))
+  assert.deepEqual(result.diagnostics, [])
+  assert.ok(result.svg)
+})

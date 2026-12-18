@@ -2218,7 +2218,12 @@ dialog .secret-field input {
 #files .file-action { width:26px; padding:5px; flex:none; }
 #files .file-action svg { width:16px; height:16px; color:var(--muted); }
 #files .row button[data-path] { flex:1; min-width:0; }
-#files .include { right:28px; }
+#files .row .include { position:static; opacity:1; flex:none; background:transparent; }
+#files .row .include svg {color:var(--green)}
+#files .row .include:hover {background:var(--tint)}
+#files .row button[data-path] {display:block;text-overflow:ellipsis}
+#tree #current-project {padding:10px 8px; border-bottom:1px solid var(--line);border-radius:0}
+#image-snippet {font:14px/1.5 monospace;overflow-wrap:anywhere}
 #files details details { margin-left:12px; }
 #files .file-action:last-child:hover svg {color:#dc3648}
 #delete-confirm {background:#ae2034;color:white;padding:7px 14px}

@@ -5,7 +5,7 @@ import { t } from '../i18n.js'
 import * as monaco from 'monaco-editor/editor/editor.api.js'
 import EditorWorker from 'monaco-editor/editor/editor.worker.js?worker'
 import { decode } from '../fs/opfs-manager.js'
-import { isImage } from './insert.js'
+import { isImage, copyImageCode } from './insert.js'
 import { icon } from './icons.js'
 
 self.MonacoEnvironment = { getWorker: () => new EditorWorker() }
@@ -306,7 +306,7 @@ export function setup(project, change, report, include, compile) {
       const item = document.createElement('button')
       item.dataset.path = path
       item.classList.toggle('active', path === active)
-      item.append(icon(isImage(path) ? 'ImageIcon' : 'FileText'), name)
+      item.textContent = name
       item.title = path
       const row = document.createElement('div')
       row.className = 'row'
@@ -321,6 +321,10 @@ export function setup(project, change, report, include, compile) {
       if (isImage(path)) {
         item.title = t('Insertar ') + path
         item.onclick = () => ui.insertImage(path)
+        const copy = action('FileInput', t('Copiar código Typst') + ' · ' + path, () =>
+          copyImageCode(path, editor))
+        copy.className = 'include'
+        item.after(copy)
         continue
       }
       if (
@@ -354,7 +358,7 @@ export function setup(project, change, report, include, compile) {
         add.setAttribute('aria-label', add.title)
         add.append(icon('FileInput'))
         add.onclick = () => include(path)
-        row.append(add)
+        item.after(add)
       }
     }
   }
