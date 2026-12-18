@@ -1,6 +1,6 @@
 # Cómo retomar Auto Typst
 
-Actualizado el 18 de diciembre de 2026. La [app pública](https://auto-typst.perkycaramel32.chatgpt.site/) corresponde al código de aplicación del commit `ace7934`. La entrega se divide entre la rama `codex/vite-typst-smoke` (fases 0 y 1) y `codex/studio` (fases 2 a 4). Comprueba el estado de los PR antes de partir de `main`. El segundo cambio se construyó sobre el primero.
+Actualizado el 18 de diciembre de 2026. La [app pública](https://auto-typst.perkycaramel32.chatgpt.site/) corresponde al código de aplicación del commit `dc815ac`. La entrega se divide entre la rama `codex/vite-typst-smoke` (fases 0 y 1) y `codex/studio` (fases 2 a 4). Comprueba el estado de los PR antes de partir de `main`. El segundo cambio se construyó sobre el primero.
 
 ## Primeros diez minutos
 
@@ -224,3 +224,9 @@ Para verificar el chat se envían las reglas de Typst y se exige un código alea
 En Opciones → Modelo IA → Gemini → Guardar y diagnosticar se consulta el catálogo y se prueba texto simple, SSE, reglas Typst y JSON forzado. El botón «Probar modelo» sigue enviando solo un saludo. El catálogo no prueba la generación. Solo se verifica el modelo elegido si devuelve el código aleatorio en JSON en la prueba final. Si falla, se prueban hasta dos alternativas del catálogo, con prioridad para Flash. La selección se conserva. Los límites de cuota y bloqueos de credenciales detienen la secuencia.
 
 Las pruebas consumen cuota. No enviar el proyecto, claves en la URL ni mensajes de error crudos al informe. Un 503 sin más detalle no permite atribuir la causa a la cuota ni a CORS. Si el navegador no entrega respuesta HTTP, red y CORS pueden ser indistinguibles. Ejecutar `node --test gemini.test.js` para simular los casos. Sigue pendiente reproducir la incidencia del usuario con su diagnóstico real.
+
+## v34 · Camaleón monocromo 🦎⚫
+
+Guardar ya no llama al proveedor. Diagnosticar usa el formulario como borrador, sin sustituir el perfil activo. Para conservar el resultado de chat y adjuntos hay que cerrar el informe y guardar con la misma clave, proveedor, URL y modelo. «Actualizar modelos» solo consulta el catálogo. Se retiró «Probar modelo».
+
+Apariencia guarda los valores de tema, color, fuente y tamaño en localStorage bajo auto-typst.theme, .accent, .font y .fontSize. Los dos tipos de letra adicionales se empaquetan con Vite y solo afectan al editor. Las pestañas comparten una cuadrícula con desplazamiento interior. Pendiente verificar visualmente en pantalla pequeña. El servicio de previsualización no abrió el puerto en esta sesión.
