@@ -1,6 +1,6 @@
 # Cómo retomar Auto Typst
 
-Actualizado el 18 de diciembre de 2026. La [app pública](https://auto-typst.perkycaramel32.chatgpt.site/) corresponde al código de aplicación del commit `4ac91c6`. La entrega se divide entre la rama `codex/vite-typst-smoke` (fases 0 y 1) y `codex/studio` (fases 2 a 4). Comprueba el estado de los PR antes de partir de `main`. El segundo cambio se construyó sobre el primero.
+Actualizado el 18 de diciembre de 2026. La [app pública](https://auto-typst.perkycaramel32.chatgpt.site/) corresponde al código de aplicación del commit `05eeaba`. La entrega se divide entre la rama `codex/vite-typst-smoke` (fases 0 y 1) y `codex/studio` (fases 2 a 4). Comprueba el estado de los PR antes de partir de `main`. El segundo cambio se construyó sobre el primero.
 
 ## Primeros diez minutos
 
@@ -240,3 +240,7 @@ Archivo actual, Proyecto y conversiones de adjuntos incluyen compilationHistory 
 Opciones → Modelo IA guarda de 0 a 3 reintentos por perfil. Por defecto son tres además de la petición inicial. El chat conserva avisos y comprobaciones durante la conversación, fuera del contexto enviado al proveedor. Los fallos HTTP no desencadenan autocorrecciones.
 
 El registro de compilación solo conserva propuestas de IA fallidas. Antes de registrar una edición fallida se compara con el original por archivo y mensaje, sin línea, una vez por petición. Es una aproximación si se intercambian errores idénticos o cambia el diagnóstico en cascada. El Markdown conserva el formato de estado v1. Se ignoran al leer los tres grupos antiguos de edición manual. Se regenera al registrar el próximo fallo o borrar el historial. No se asignan modelos ficticios a fallos heredados. Las pruebas de Node y la simulación del chat no requieren claves reales.
+
+## v37 · Archivista caótico 🗂️🌪️
+
+El árbol y Proyecto permiten crear carpetas vacías y subir archivos. OPFS conserva directorios en files.folders y ZIP los incluye. El borrado confirmado es local, mantiene main.typ y no modifica las referencias Typst. GitHub no replica borrados ni carpetas vacías. La simulación de almacenamiento cubrió creación, reapertura, eliminación y comprobación del contenido antes de borrar recursivamente.
