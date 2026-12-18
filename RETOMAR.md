@@ -1,6 +1,6 @@
 # Cómo retomar Auto Typst
 
-Actualizado el 18 de diciembre de 2026. La [app pública](https://auto-typst.perkycaramel32.chatgpt.site/) corresponde al código de aplicación del commit `63c47a4`. La entrega se divide entre la rama `codex/vite-typst-smoke` (fases 0 y 1) y `codex/studio` (fases 2 a 4). Comprueba el estado de los PR antes de partir de `main`. El segundo cambio se construyó sobre el primero.
+Actualizado el 18 de diciembre de 2026. La [app pública](https://auto-typst.perkycaramel32.chatgpt.site/) corresponde al código de aplicación del commit `5305a24`. La entrega se divide entre la rama `codex/vite-typst-smoke` (fases 0 y 1) y `codex/studio` (fases 2 a 4). Comprueba el estado de los PR antes de partir de `main`. El segundo cambio se construyó sobre el primero.
 
 ## Primeros diez minutos
 
@@ -248,3 +248,7 @@ El árbol y Proyecto permiten crear carpetas vacías y subir archivos. OPFS cons
 ## v38 · Fotógrafo invisible 📷👻
 
 La flecha de imagen copia una llamada a image con ruta desde la raíz y ancho del 100 %. Si el portapapeles falla se selecciona el texto para copiar manualmente. El nombre sigue abriendo las opciones completas de imagen.
+
+## v39 · Nómada sedentario 🧳🛋️
+
+F2, clic derecho o pulsación larga sobre un nombre. Arrastrar archivos a otra carpeta o la raíz prepara el cambio para confirmar. Se protegen main.typ y el registro generado. OPFS copia primero y elimina el origen al final. No es una transacción atómica frente a un cierre inesperado. Se reabren los modelos movidos, que pierden su pila de deshacer. Se ajustan rutas literales comunes mediante patrones, no se resuelven expresiones dinámicas y GitHub conserva rutas anteriores.
