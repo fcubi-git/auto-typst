@@ -1,12 +1,12 @@
 # Cómo retomar Auto Typst
 
-Actualizado el 17 de diciembre de 2026. La [app pública](https://auto-typst.perkycaramel32.chatgpt.site/) corresponde al código de aplicación del commit `3ff01a6`. La entrega se divide entre la rama `codex/vite-typst-smoke` (fases 0 y 1) y `codex/studio` (fases 2 a 4). Comprueba el estado de los PR antes de partir de `main`. El segundo cambio se construyó sobre el primero.
+Actualizado el 17 de diciembre de 2026. La [app pública](https://auto-typst.perkycaramel32.chatgpt.site/) corresponde al código de aplicación del commit `ef26cd3`. La entrega se divide entre la rama `codex/vite-typst-smoke` (fases 0 y 1) y `codex/studio` (fases 2 a 4). Comprueba el estado de los PR antes de partir de `main`. El segundo cambio se construyó sobre el primero.
 
 ## Primeros diez minutos
 
 1. Lee [AGENTS.md](AGENTS.md). Conserva Vite, Vanilla JS ESM y el procesamiento local. Evita introducir un backend, Git dentro de la aplicación o proxies CORS.
 2. Usa Node 24, ejecuta `npm ci` y luego `npm run dev`. Abre la dirección que imprime Vite. OPFS requiere HTTPS o localhost.
-3. Ejecuta `npm test` y `npm run build`. En esta entrega pasaron 28 pruebas de Node. Vite avisa del tamaño del módulo de Monaco, que se carga por separado. El aviso no impide generar `dist/`.
+3. Ejecuta `npm test` y `npm run build`. En esta entrega pasaron 29 pruebas de Node. Vite avisa del tamaño del módulo de Monaco, que se carga por separado. El aviso no impide generar `dist/`.
 4. Instala Chromium con `npx playwright install chromium` y ejecuta `npm run test:e2e` después del build. Si ya hay Chromium del sistema, usa `CHROMIUM_PATH=/usr/bin/chromium npm run test:e2e`. En la versión 22 pasaron 16 pruebas seleccionadas de Chromium sobre IA, adjuntos y versión. En la versión 21 pasaron las 10 pruebas seleccionadas de Chromium sobre ortografía, editor, persistencia, PDF, IA y versión. La versión 20 pasó 26 pruebas de Chromium de interfaz, proyectos, IA y plantillas. La versión 14 pasó las 31 pruebas que tenía entonces. Los proveedores de IA y GitHub se simulan en estas pruebas.
 5. Para revisar el build manualmente usa `npm run preview`. No lo abras desde file://. Si Playwright espera al servidor sin arrancar, comprueba el puerto 4197 y el host. Vite llegó a escuchar en ::1 mientras la prueba consultaba 127.0.0.1. La configuración actual fija IPv4.
 
@@ -212,3 +212,9 @@ El diagnóstico consulta el catálogo y comprueba la generación de texto en par
 Las pruebas opcionales se hacen con archivos elegidos por el usuario o con la transcripción del navegador. Se pueden enviar varios archivos juntos en el diagnóstico. Solo se habilita el clip del chat después de confirmar la lectura o si ya se había verificado con la versión anterior. El chat sigue aceptando un archivo por turno. El informe de conexión excluye contenido, nombres de archivos, transcripción, respuestas y claves completas. La ruta de un proveedor genérico se oculta por precaución. El prompt de Avanzado sí puede contener el documento.
 
 Deuda técnica: Ollama y LM Studio, incluyendo permisos de acceso a la red local y orígenes permitidos. Mantener sin backend ni proxy. Las pruebas de navegador simulan los proveedores y el reconocimiento de voz.
+
+## v32 · Tortuga fugaz 🐢💨
+
+Opciones tiene tres pestañas. El engranaje general abre Apariencia y el del chat abre Modelo IA. El catálogo y la petición de prueba se ejecutan en paralelo. Una respuesta GET correcta no valida el POST. El diálogo mantiene disponibles el selector de archivos y el dictado mientras espera el POST. Solo se bloquean las pruebas opcionales durante el envío que inicia el usuario. Al cerrar se cancelan ambos procesos.
+
+Para verificar el chat se envían las reglas de Typst y se exige un código aleatorio en JSON, sin enviar el proyecto. El límite de diagnóstico es de 90 segundos. El chat de Gemini utiliza streamGenerateContent con SSE y un máximo de 240 segundos por petición. Un corte antes de STOP descarta la edición. Un timeout del chat retira la verificación, conserva la pregunta y deja detalles en Avanzado. El streaming no garantiza que Google acepte la clave o finalice un proyecto grande. Las pruebas automatizadas simulan Google y la voz del navegador.
