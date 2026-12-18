@@ -1,6 +1,6 @@
 # Cómo retomar Auto Typst
 
-Actualizado el 18 de diciembre de 2026. La [app pública](https://auto-typst.perkycaramel32.chatgpt.site/) corresponde al código de aplicación del commit `5305a24`. La entrega se divide entre la rama `codex/vite-typst-smoke` (fases 0 y 1) y `codex/studio` (fases 2 a 4). Comprueba el estado de los PR antes de partir de `main`. El segundo cambio se construyó sobre el primero.
+Actualizado el 19 de diciembre de 2026. La [app pública](https://auto-typst.perkycaramel32.chatgpt.site/) corresponde al código de aplicación del commit `e6899ab`. La entrega se divide entre la rama `codex/vite-typst-smoke` (fases 0 y 1) y `codex/studio` (fases 2 a 4). Comprueba el estado de los PR antes de partir de `main`. El segundo cambio se construyó sobre el primero.
 
 ## Primeros diez minutos
 
@@ -106,7 +106,7 @@ El guardado remoto está en Archivo → Guardar en GitHub. La versión hereda el
 
 - Las instrucciones estables están en `src/ai/typst-instructions.js`. Cada turno de edición las envía como instrucciones de sistema. El esquema por acción, el alcance y las correcciones siguen en `byok-agent.js`. Los ejemplos específicos de paquetes se eligen en `library.js`. Las pruebas de modelo y PDF usan peticiones independientes.
 - `foreignMarkup` comprueba fragmentos generados antes de compilar. Es una heurística. Puede confundir ejemplos literales con marcado y no cubre toda la gramática. Comparte con la compilación el máximo de tres reintentos. Al cambiar las instrucciones ejecuta `npm test` para compilar sus ejemplos.
-- `checkAttachments` en `chat.js` envía un PDF sintético y compara el número devuelto. Guarda el éxito en el perfil de la clave y modelo. Cancelar al cambiar de configuración evita aplicar resultados obsoletos. Un fallo de cuota, red o CORS también deja el clip desactivado. El botón no indica el motivo. El chat de texto sigue disponible.
+- Desde v40 no se envían archivos sintéticos para desbloquear el clip. Consulta la nota de v40.
 - `attachment.js` prepara el envío directo o la extracción local. PDF.js y SheetJS se importan bajo demanda. Revisar la licencia de ambos al actualizar. La entrada de texto puede ser cualquier archivo UTF-8. Los documentos escaneados requieren un proveedor que interprete el original. Los archivos comprimidos grandes pueden consumir memoria al extraerse.
 - Las pruebas de Chromium usan respuestas simuladas. El doble de proveedor lee el PDF de prueba y devuelve sus cifras. Verifica los dos destinos, los nombres duplicados, el rechazo sin reenvío automático y el fallo de la prueba con `npm run test:e2e -- -g adjuntos` después del build.
 
@@ -209,7 +209,7 @@ El diálogo de conexión se abre al guardar la configuración y desde Avanzado. 
 
 El diagnóstico consulta el catálogo y comprueba la generación de texto en paralelo. La prueba de sistema pide devolver en JSON un código aleatorio sin enviar el proyecto. El catálogo puede ser público o devolver modelos incompatibles con chat. El indicador de CORS solo confirma una respuesta accesible en esa operación. Ante un fallo de red sin respuesta hay que consultar la consola del navegador y la pestaña Red. La app conserva la configuración aunque falle y respeta la opción de recordar en el dispositivo.
 
-Las pruebas opcionales se hacen con archivos elegidos por el usuario o con la transcripción del navegador. Se pueden enviar varios archivos juntos en el diagnóstico. Solo se habilita el clip del chat después de confirmar la lectura o si ya se había verificado con la versión anterior. El chat sigue aceptando un archivo por turno. El informe de conexión excluye contenido, nombres de archivos, transcripción, respuestas y claves completas. La ruta de un proveedor genérico se oculta por precaución. El prompt de Avanzado sí puede contener el documento.
+Las pruebas opcionales se hacen con archivos elegidos por el usuario o con la transcripción del navegador. Se pueden enviar varios archivos juntos en el diagnóstico. La confirmación manual del clip se eliminó en v40. El chat sigue aceptando un archivo por turno. El informe de conexión excluye contenido, nombres de archivos, transcripción, respuestas y claves completas. La ruta de un proveedor genérico se oculta por precaución. El prompt de Avanzado sí puede contener el documento.
 
 Deuda técnica: Ollama y LM Studio, incluyendo permisos de acceso a la red local y orígenes permitidos. Mantener sin backend ni proxy. Las pruebas de navegador simulan los proveedores y el reconocimiento de voz.
 
@@ -252,3 +252,9 @@ La flecha de imagen copia una llamada a image con ruta desde la raíz y ancho de
 ## v39 · Nómada sedentario 🧳🛋️
 
 F2, clic derecho o pulsación larga sobre un nombre. Arrastrar archivos a otra carpeta o la raíz prepara el cambio para confirmar. Se protegen main.typ y el registro generado. OPFS copia primero y elimina el origen al final. No es una transacción atómica frente a un cierre inesperado. Se reabren los modelos movidos, que pierden su pila de deshacer. Se ajustan rutas literales comunes mediante patrones, no se resuelven expresiones dinámicas y GitHub conserva rutas anteriores.
+
+## v40 · Pulpo manco 🐙🩹
+
+Una clave configurada habilita el clip. Tanto las pruebas como los envíos reales registran automáticamente que hubo respuesta y el formato utilizado, sin evaluar la fidelidad de la lectura. No se hacen peticiones de prueba al guardar. El chat interpreta SVG como texto por defecto. Un modelo sin entrada visual puede trabajar con la estructura del SVG, pero no puede ver un JPEG por extracción de texto.
+
+Cada adjunto tiene un hilo de hasta ocho intercambios en memoria. Se reenvía el adjunto en cada consulta de ese hilo. Rechazar conserva el hilo. Al aceptar, quitar o sustituir el archivo se libera su contexto. El destino automático reconoce peticiones de inserción y las conversiones crean un archivo por defecto. El selector manual prevalece. El botón de insertar respuesta prepara texto literal con #text, compila localmente y permite aceptar o cancelar sin consumir otra petición. La prueba de Chromium en e2e/ai-files.spec.js simula Gemini y verifica el contenido de main.typ en el ZIP después de dos rechazos.
