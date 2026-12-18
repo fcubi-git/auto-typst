@@ -180,6 +180,11 @@ export function errorLog(project, refresh = () => {}, report = console.error) {
   }
   return {
     recordProposal,
+    removed() {
+      drafts = []
+      path = undefined
+      volatile = false
+    },
     get path() {
       return path
     },

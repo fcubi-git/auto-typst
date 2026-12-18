@@ -1,6 +1,7 @@
 import {
   createElement,
   FolderPlus,
+  Trash2,
   Upload,
   Paperclip,
   Mic,
@@ -66,6 +67,7 @@ const icons = {
   ChartSpline,
   Lightbulb,
   FolderPlus,
+  Trash2,
   Upload,
   Paperclip,
   Mic,

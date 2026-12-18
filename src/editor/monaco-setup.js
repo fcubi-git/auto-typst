@@ -235,11 +235,35 @@ export function setup(project, change, report, include, compile) {
     position()
     spell()
   }
+  function action(iconName, label, handler) {
+    const button = document.createElement('button')
+    button.className = 'file-action'
+    button.title = label
+    button.setAttribute('aria-label', label)
+    button.append(icon(iconName))
+    button.onclick = (event) => {
+      event.preventDefault()
+      event.stopPropagation()
+      handler()
+    }
+    return button
+  }
+  function forget(paths) {
+    if (paths.includes(active)) open('main.typ')
+    for (const path of paths) {
+      tabs.get(path)?.remove()
+      tabs.delete(path)
+      states.delete(path)
+      models.get(path)?.dispose()
+      models.delete(path)
+    }
+  }
   function tree(files = project.files) {
     const root = $('#files')
     root.replaceChildren()
     const dirs = new Map()
-    for (const [path, bytes] of [...files].sort(([a], [b]) =>
+    const folders = [...project.files.folders].map((path) => [path + '/', null])
+    for (const [path, bytes] of [...folders, ...files].sort(([a], [b]) =>
       a === 'main.typ' ? -1 : b === 'main.typ' ? 1 : a.localeCompare(b),
     )) {
       let parent = root,
@@ -252,13 +276,33 @@ export function setup(project, change, report, include, compile) {
           const folder = document.createElement('details')
           folder.open = true
           const label = document.createElement('summary')
-          label.textContent = part
+          const path = key.slice(0, -1)
+          const title = document.createElement('span')
+          title.textContent = part
+          title.title = path
+          label.append(
+            title,
+            action('Upload', t('Subir archivos…') + ' · ' + path, () =>
+              ui.upload(path),
+            ),
+            action('FilePlus2', t('Nuevo archivo') + ' · ' + path, () =>
+              ui.create(false, path),
+            ),
+            action('FolderPlus', t('Nueva carpeta') + ' · ' + path, () =>
+              ui.create(true, path),
+            ),
+            action('Trash2', t('Eliminar') + ' · ' + path, () =>
+              ui.remove(path, true),
+            ),
+          )
+
           folder.append(label)
           parent.append(folder)
           dirs.set(key, folder)
         }
         parent = dirs.get(key)
       }
+      if (!name) continue
       const item = document.createElement('button')
       item.dataset.path = path
       item.classList.toggle('active', path === active)
@@ -268,6 +312,12 @@ export function setup(project, change, report, include, compile) {
       row.className = 'row'
       row.append(item)
       parent.append(row)
+      if (path !== 'main.typ')
+        row.append(
+          action('Trash2', t('Eliminar') + ' · ' + path, () =>
+            ui.remove(path, false),
+          ),
+        )
       if (isImage(path)) {
         item.title = t('Insertar ') + path
         item.onclick = () => ui.insertImage(path)
@@ -334,7 +384,7 @@ export function setup(project, change, report, include, compile) {
     editor.revealPositionInCenter(position)
     const locked = [
       ...document.querySelectorAll(
-        '#menus,.ribbon,#add,#files .include,#files button:not([data-path$=".typ"]),#entrypoint,#download,#current-project,#locale,#saved,.settings',
+        '#menus,.ribbon,#add,#add-folder,#tree-upload,#files .include,#files button:not([data-path$=".typ"]),#entrypoint,#download,#current-project,#locale,#saved,.settings',
       ),
     ].filter((el) => !el.inert)
     for (const el of locked) el.inert = true
@@ -365,6 +415,7 @@ export function setup(project, change, report, include, compile) {
   const ui = {
     editor,
     stage,
+    forget,
     models,
     mark,
     tree,

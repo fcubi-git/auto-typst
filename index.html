@@ -45,6 +45,14 @@
               Guardar copia como…<kbd>Ctrl+Mayús+S</kbd>
             </button>
             <hr />
+            <button id="new-file" data-icon="FileText">Nuevo archivo</button>
+            <button id="folder" data-icon="FolderPlus">Nueva carpeta</button>
+            <button id="upload" data-icon="Upload">Subir archivos…</button>
+            <hr />
+            <button id="save-template" data-icon="BookOpen">
+              Guardar como plantilla…
+            </button>
+            <hr />
             <button id="load" data-icon="FolderUp">Importar ZIP</button>
             <button id="export" data-icon="Archive">Exportar ZIP</button>
             <button id="pdf" data-icon="FileDown">Descargar PDF</button>
@@ -62,14 +70,6 @@
               data-icon="Replace"
             >
               Reemplazar
-            </button>
-            <hr />
-            <button id="new-file" data-icon="FileText">Nuevo archivo</button>
-            <button id="folder" data-icon="FolderPlus">Nueva carpeta</button>
-            <button id="upload" data-icon="Upload">Subir archivos…</button>
-            <hr />
-            <button id="save-template" data-icon="BookOpen">
-              Guardar como plantilla…
             </button>
           </div>
         </details>
@@ -275,6 +275,8 @@
       <section id="tree">
         <h2>
           Archivos
+          <button id="tree-upload" data-icon="Upload" title="Subir archivos…"></button>
+          <button id="add-folder" data-icon="FolderPlus" title="Nueva carpeta"></button>
           <button id="add" data-icon="FilePlus2" title="Nuevo archivo"></button>
         </h2>
         <button id="current-project" title="Mis proyectos"></button>
@@ -467,7 +469,7 @@
       >
       <output>Cargando Typst…</output>
       <span id="release" title="Versión de Auto Typst"
-        >v36 · Caracol impaciente 🐌⏱️</span
+        >v37 · Archivista caótico 🗂️🌪️</span
       >
       <span id="version"></span>
       <span id="position"></span>
@@ -1095,6 +1097,14 @@
         <p class="error" id="path-error"></p>
         <button class="primary">Crear archivo</button>
       </form>
+    </dialog>
+    <dialog id="delete-path">
+      <h2>Eliminar</h2>
+      <strong id="delete-target"></strong>
+      <p id="delete-count"></p>
+      <p>Se eliminará del proyecto local. Revisa las referencias en el texto. GitHub conservará su copia.</p>
+      <button data-close>Cancelar</button>
+      <button id="delete-confirm">Eliminar</button>
     </dialog>
     <dialog id="settings">
       <h2>Opciones<button data-close title="Cerrar" data-icon="X"></button></h2>

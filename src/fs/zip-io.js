@@ -5,7 +5,14 @@ export async function unpack(file) {
   const zip = await JSZip.loadAsync(file)
   const files = new Map()
   for (const item of Object.values(zip.files)) {
-    if (item.dir) continue
+    if (item.dir) {
+      const folder = item.name.replace(/\/$/, '')
+      if (folder) {
+        validatePath(folder)
+        ;(files.folders ??= new Set()).add(folder)
+      }
+      continue
+    }
     validatePath(item.unsafeOriginalName ?? item.name)
     files.set(item.name, await item.async('uint8array'))
   }
@@ -15,6 +22,7 @@ export async function unpack(file) {
 export async function pack(files) {
   const { default: JSZip } = await import('jszip')
   const zip = new JSZip()
+  for (const folder of files.folders ?? []) zip.folder(folder)
   for (const [path, bytes] of files) zip.file(path, bytes)
   return zip.generateAsync({ type: 'blob' })
 }

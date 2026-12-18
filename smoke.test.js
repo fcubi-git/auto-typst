@@ -853,3 +853,12 @@ test('Gemini · fragmentos UTF-8, sin razonamiento ni ediciones parciales', asyn
   await assert.rejects(readGemini(new Response(event('parcial'))), /incompleta/)
   await assert.rejects(readGemini(new Response(event('a', 'MAX_TOKENS'))), /larga/)
 })
+
+test('ZIP conserva directorios vacíos anidados del árbol', async () => {
+  const {pack, unpack} = await import('./src/fs/zip-io.js')
+  const files = new Map([['main.typ', encode('Hola')]])
+  files.folders = new Set(['material/vacía'])
+  const result = await unpack(await (await pack(files)).arrayBuffer())
+  assert.ok(result.folders.has('material/vacía'))
+  assert.deepEqual([...result.keys()], ['main.typ'])
+})

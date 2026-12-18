@@ -25,7 +25,16 @@ async function write(dir, path, data) {
   await stream.close()
 }
 
+async function directory(dir, path, create = false) {
+  if (!path) return dir
+  validatePath(path)
+  for (const part of path.split('/'))
+    dir = await dir.getDirectoryHandle(part, { create })
+  return dir
+}
+
 async function read(dir, files, prefix = '') {
+  if (prefix && files) (files.folders ??= new Set()).add(prefix.slice(0, -1))
   let modified = 0
   for await (const [name, handle] of dir.entries()) {
     if (handle.kind === 'directory')
@@ -95,6 +104,8 @@ export async function openProject(seed, onEmpty) {
     checkTitle(state.projects, title)
     const id = crypto.randomUUID()
     const target = await root.getDirectoryHandle(id, { create: true })
+    for (const folder of next.folders ?? [])
+      await directory(target, folder, true)
     for (const [path, data] of next) await write(target, path, data)
     state.projects.push({ id, title })
     state.previous = dir?.name
@@ -115,6 +126,7 @@ export async function openProject(seed, onEmpty) {
   })
   previous = state.previous
   dir = await root.getDirectoryHandle(state.name)
+  files.folders = new Set()
   await read(dir, files)
   // Keep writes bound to this tab's directory until the page reloads.
   return {
@@ -160,6 +172,56 @@ export async function openProject(seed, onEmpty) {
           await persist({ ...state, name: id, previous: dir.name })
         }),
       ),
+    mkdir(path) {
+      validatePath(path)
+      return queue(() =>
+        locked(async () => {
+          if (
+            files.has(path) ||
+            files.folders.has(path) ||
+            [...files.keys()].some((p) => p.startsWith(path + '/'))
+          )
+            throw Error(t('Ruta inválida o duplicada'))
+          await directory(dir, path, true)
+          files.folders.add(path)
+        }),
+      )
+    },
+    remove(path, folder, confirmed) {
+      validatePath(path)
+      if (path === 'main.typ') throw Error(t('Falta main.typ en la raíz'))
+      return queue(() =>
+        locked(async () => {
+          if (dirty.size)
+            throw Error(t('Guarda una copia ZIP antes de continuar.'))
+          const parts = path.split('/')
+          const name = parts.pop()
+          const parentPath = parts.join('/')
+          const parent = await directory(dir, parentPath)
+          if (folder) {
+            const actual = new Map()
+            await read(
+              await parent.getDirectoryHandle(name),
+              actual,
+              path + '/',
+            )
+            if (
+              actual.size !== confirmed.length ||
+              confirmed.some((p) => !actual.has(p))
+            )
+              throw Error(
+                t('El proyecto cambió. Vuelve a solicitar la edición.'),
+              )
+          } else await parent.getFileHandle(name)
+          await parent.removeEntry(name, { recursive: folder })
+          for (const p of [...files.keys()])
+            if (folder ? p.startsWith(path + '/') : p === path) files.delete(p)
+          for (const p of files.folders)
+            if (p === path || p.startsWith(path + '/')) files.folders.delete(p)
+          if (parentPath) files.folders.add(parentPath)
+        }),
+      )
+    },
     create(path, data) {
       return this.createMany(new Map([[path, data]]))
     },

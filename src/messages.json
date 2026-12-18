@@ -1,4 +1,6 @@
 {
+  "Primer archivo (opcional)": ["First file (optional)", "Primer fitxer (opcional)"],
+  "Se eliminará del proyecto local. Revisa las referencias en el texto. GitHub conservará su copia.": ["This will be deleted locally. Check references in your text. GitHub will keep its copy.", "S’eliminarà del projecte local. Revisa les referències en el text. GitHub conservarà la còpia."],
   "Reintentos automáticos": ["Automatic retries", "Reintents automàtics"],
   "La primera comprobación es local. Cada reintento pide otra propuesta a la IA y consume cuota.": ["The first check runs locally. Each retry requests another AI proposal and uses quota.", "La primera comprovació és local. Cada reintent demana una altra proposta a la IA i consumix quota."],
   "Estoy comprobando por primera vez si el código Typst que propongo compila.": ["I’m checking whether my Typst code compiles for the first time.", "Estic comprovant per primera vegada si el codi Typst que propose compila."],

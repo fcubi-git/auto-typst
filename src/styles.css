@@ -2209,3 +2209,20 @@ dialog .secret-field input {
   color: #ffdda4;
 }
 #history .notice small { display:block; font-weight:700; margin-bottom:3px; }
+
+#tree h2 { gap:2px; padding:0 6px; }
+#tree h2 button { padding:5px; margin:0; }
+#tree #tree-upload { margin-left:auto; }
+#files summary { gap:2px; padding:4px 0; }
+#files summary span { flex:1; overflow:hidden; text-overflow:ellipsis; }
+#files .file-action { width:26px; padding:5px; flex:none; }
+#files .file-action svg { width:16px; height:16px; color:var(--muted); }
+#files .row button[data-path] { flex:1; min-width:0; }
+#files .include { right:28px; }
+#files details details { margin-left:12px; }
+#files .file-action:last-child:hover svg {color:#dc3648}
+#delete-confirm {background:#ae2034;color:white;padding:7px 14px}
+#delete-target {overflow-wrap:anywhere}
+#files summary .file-action {width:23px;padding:4px;}
+#files summary {flex-wrap:wrap}
+#files summary span {min-width:50px}

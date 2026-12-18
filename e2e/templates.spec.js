@@ -123,7 +123,7 @@ test('base compartida · compañero, caché y plantilla personal', async ({
   await expect(page.locator('#cards img')).toHaveCount(1)
   await expect(page.locator('.edit-base')).toBeHidden()
   await page.keyboard.press('Escape')
-  await page.click('#edit-menu > summary')
+  await page.click('#menu > summary')
   await page.click('#save-template')
   await page.fill('#template-name', 'Práctica 1')
   await expect(page.locator('#share-label')).toBeHidden()
@@ -234,7 +234,7 @@ test('publicar una plantilla nueva exige elegir la colección pública', async (
   page,
 }) => {
   const state = await start(page, 'fcubi-git')
-  await page.click('#edit-menu > summary')
+  await page.click('#menu > summary')
   await page.click('#save-template')
   await page.fill('#template-name', 'Práctica nueva')
   await expect(page.locator('#share-template')).not.toBeChecked()

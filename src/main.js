@@ -42,7 +42,8 @@ document.documentElement.classList.toggle(
 )
 const accents = document.querySelectorAll('#accents input')
 for (const input of accents) {
-  if (input.value === localStorage.getItem('auto-typst.accent')) input.checked = true
+  if (input.value === localStorage.getItem('auto-typst.accent'))
+    input.checked = true
   input.onchange = () => {
     document.documentElement.dataset.accent = input.value
     localStorage.setItem('auto-typst.accent', input.value)
@@ -167,25 +168,35 @@ function include(path) {
 }
 
 async function files() {
-  $('#upload').onclick = () => $('#uploads').click()
+  let prefix = ''
+  ui.upload = (folder = '') => {
+    prefix = folder ? folder + '/' : ''
+    $('#uploads').click()
+  }
+  $('#tree-upload').onclick = $('#upload').onclick = () => ui.upload()
+  $('#uploads').oncancel = () => {
+    prefix = ''
+  }
   $('#uploads').onchange = run(async (event) => {
     const uploads = [...event.target.files]
+    const base = prefix
+    prefix = ''
     event.target.value = ''
     if (!uploads.length) return
     const paths = new Set(project.files.keys())
     for (const file of uploads) {
-      validatePath(file.name)
+      validatePath(base + file.name)
       if (
-        paths.has(file.name) ||
-        [...paths].some((path) => path.startsWith(file.name + '/'))
+        paths.has(base + file.name) ||
+        [...paths].some((path) => path.startsWith(base + file.name + '/'))
       )
-        throw Error(t('Ruta inválida o duplicada') + ' · ' + file.name)
-      paths.add(file.name)
+        throw Error(t('Ruta inválida o duplicada') + ' · ' + base + file.name)
+      paths.add(base + file.name)
     }
     try {
       for (const file of uploads) {
         await project.create(
-          file.name,
+          base + file.name,
           new Uint8Array(await file.arrayBuffer()),
         )
         revision++
@@ -226,7 +237,7 @@ async function files() {
     copyToCloud(title)
   }
   $('#save-as').onclick = () => {
-    replace(new Map(project.files), project.title + ' — ' + t('Copia'))
+    replace(project.files, project.title + ' — ' + t('Copia'))
     $('#cloud-copy').hidden = false
     $('#proceed').textContent = t('Guardar solo aquí')
   }
@@ -251,7 +262,7 @@ async function files() {
   $('#backup').onclick = async () => {
     $('#proceed').disabled = true
     try {
-      download('auto-typst.zip', await pack(new Map(project.files)))
+      download('auto-typst.zip', await pack(project.files))
     } catch (e) {
       $('#backup-error').textContent = e.message
     } finally {
@@ -305,24 +316,80 @@ async function files() {
   })
   $('#new').onclick = () =>
     replace(new Map([['main.typ', encode(blankProject(locale))]]))
-  $('#folder').onclick = () => create(true)
+  ui.create = create
+  ui.remove = (path, folder) => {
+    const paths = [...project.files.keys()].filter((p) =>
+      folder ? p.startsWith(path + '/') : p === path,
+    )
+    const dialog = $('#delete-path')
+    $('#delete-target').textContent = path + (folder ? '/' : '')
+    $('#delete-count').textContent = t('Archivos') + ' · ' + paths.length
+    $('#delete-confirm').onclick = run(async () => {
+      if (!dialog.open || dialog.inert) return
+      dialog.inert = true
+      try {
+        await project.remove(path, folder, paths)
+        if (paths.includes(log.path)) log.removed()
+        ui.forget(paths)
+        ui.tree()
+        if (!$('#entrypoint').value) $('#entrypoint').value = 'main.typ'
+        switchDocument()
+      } finally {
+        dialog.inert = false
+        dialog.close()
+      }
+    })
+    dialog.showModal()
+  }
+  $('#add-folder').onclick = $('#folder').onclick = () => create(true)
   $('#new-file').onclick = $('#add').onclick = () => create(false)
-  function create(folder) {
+  function create(folder, parent = '') {
     $('#create-form').reset()
     $('#create-title').textContent = t(
       folder ? 'Nueva carpeta' : 'Nuevo archivo',
     )
     $('#folder-field').hidden = !folder
     $('#folder-name').required = folder
-    if (folder) $('#path').value = 'tema.typ'
+    $('#path').required = !folder
+    $('#path').placeholder = folder
+      ? t('Primer archivo (opcional)')
+      : 'capitulos/tema2.typ'
+    $('#create-form .primary').textContent = t(
+      folder ? 'Nueva carpeta' : 'Crear archivo',
+    )
+    const field = folder ? $('#folder-name') : $('#path')
+    field.value = parent ? parent + '/' : ''
+    $('#link').closest('label').hidden = folder
+    $('#path').oninput = () => {
+      $('#link').closest('label').hidden = folder && !$('#path').value.trim()
+    }
     $('#path-error').textContent = ''
     $('#create').showModal()
-    if (folder) $('#folder-name').focus()
+    field.focus()
+    field.setSelectionRange(field.value.length, field.value.length)
   }
   $('#create-form').onsubmit = async (e) => {
     e.preventDefault()
     try {
       let path = $('#path').value.trim()
+      if (!$('#folder-field').hidden) {
+        const name = $('#folder-name').value.trim()
+        validatePath(name)
+        if (
+          project.files.folders.has(name) ||
+          [...project.files.keys()].some(
+            (p) => p === name || p.startsWith(name + '/'),
+          )
+        )
+          throw Error(t('Ruta inválida o duplicada'))
+        if (!path) {
+          await project.mkdir(name)
+          revision++
+          ui.tree()
+          $('#create').close()
+          return
+        }
+      }
       if (!path.endsWith('.typ')) path += '.typ'
       if (!$('#folder-field').hidden)
         path = $('#folder-name').value.trim() + '/' + path
@@ -421,7 +488,15 @@ async function start() {
       render().catch(report)
     }
   }
-  chat(ui, project, compile, () => revision, createFromProposal, entrypoint, log)
+  chat(
+    ui,
+    project,
+    compile,
+    () => revision,
+    createFromProposal,
+    entrypoint,
+    log,
+  )
   document.querySelectorAll('[data-start]').forEach((el) => (el.inert = false))
   $('#version').textContent = 'WASM 0.7.0'
   $('#saved').textContent = t('Guardado local')
