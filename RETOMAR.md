@@ -1,6 +1,6 @@
 # Cómo retomar Auto Typst
 
-Actualizado el 18 de diciembre de 2026. La [app pública](https://auto-typst.perkycaramel32.chatgpt.site/) corresponde al código de aplicación del commit `7853684`. La entrega se divide entre la rama `codex/vite-typst-smoke` (fases 0 y 1) y `codex/studio` (fases 2 a 4). Comprueba el estado de los PR antes de partir de `main`. El segundo cambio se construyó sobre el primero.
+Actualizado el 18 de diciembre de 2026. La [app pública](https://auto-typst.perkycaramel32.chatgpt.site/) corresponde al código de aplicación del commit `4ac91c6`. La entrega se divide entre la rama `codex/vite-typst-smoke` (fases 0 y 1) y `codex/studio` (fases 2 a 4). Comprueba el estado de los PR antes de partir de `main`. El segundo cambio se construyó sobre el primero.
 
 ## Primeros diez minutos
 
@@ -234,3 +234,9 @@ Apariencia guarda los valores de tema, color, fuente y tamaño en localStorage b
 ## v35 · Elefante olvidadizo 🐘🧠
 
 Archivo actual, Proyecto y conversiones de adjuntos incluyen compilationHistory con frecuencias acumuladas y fallos de IA separados. Se genera desde el registro en memoria y se evita duplicar el Markdown. Los mensajes pueden incluir nombres de archivos de otros capítulos. El historial crece con el proyecto y consume tokens. La prueba de conexión sigue aislada.
+
+## v36 · Caracol impaciente 🐌⏱️
+
+Opciones → Modelo IA guarda de 0 a 3 reintentos por perfil. Por defecto son tres además de la petición inicial. El chat conserva avisos y comprobaciones durante la conversación, fuera del contexto enviado al proveedor. Los fallos HTTP no desencadenan autocorrecciones.
+
+El registro de compilación solo conserva propuestas de IA fallidas. Antes de registrar una edición fallida se compara con el original por archivo y mensaje, sin línea, una vez por petición. Es una aproximación si se intercambian errores idénticos o cambia el diagnóstico en cascada. El Markdown conserva el formato de estado v1. Se ignoran al leer los tres grupos antiguos de edición manual. Se regenera al registrar el próximo fallo o borrar el historial. No se asignan modelos ficticios a fallos heredados. Las pruebas de Node y la simulación del chat no requieren claves reales.
