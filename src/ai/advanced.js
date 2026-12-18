@@ -1,30 +1,30 @@
+import { providers } from './providers.js'
 import { t, locale } from '../i18n.js'
 import { typstInstructions } from './typst-instructions.js'
 import { credential } from '../session.js'
 const $ = (id) => document.getElementById(id)
-function clean(value, key) {
+export function clean(value, key) {
   let text = String(value)
   for (const secret of [
     key,
     credential('github')?.key,
-    ...['gemini', 'claude', 'openai', 'generic', 'deepseek'].map(
-      (p) => credential('ai.' + p)?.key,
-    ),
+    ...Object.keys(providers).map((p) => credential('ai.' + p)?.key),
   ])
     if (secret) text = text.replaceAll(secret, '[***]')
   return text.replace(/(?:AIza|AQ\.|github_pat_|ghp_|sk-)[\w.-]{10,}/g, '[***]')
 }
 export function advanced(current, retry) {
   let report = '',
-    prompt = '',
-    pdf = '',
-    checking = false
+    prompt = ''
   function refresh() {
     const config = current()
     $('ai-report').textContent = [
       report || clean(config?.model ?? '', config?.key),
-      'PDF · ' +
-        (config?.pdfVerified ? t('Verificado') : pdf || t('Sin verificar')),
+      t('Adjuntos') +
+        ' · ' +
+        (config?.fileTest || config?.pdfVerified
+          ? t('Verificado')
+          : t('Sin verificar')),
     ]
       .filter(Boolean)
       .join('\n')
@@ -33,9 +33,7 @@ export function advanced(current, retry) {
     $('retry-pdf').disabled =
       document.body.classList.contains('reviewing') ||
       !$('ai-progress').hidden ||
-      !config ||
-      checking ||
-      config.provider === 'deepseek'
+      !config
   }
   function reset() {
     report = prompt = ''
@@ -73,11 +71,6 @@ export function advanced(current, retry) {
       serial++
       reset()
     },
-    probe(value, busy = false) {
-      pdf = value
-      checking = busy
-      refresh()
-    },
     async track(config, text, editing, call) {
       $('debug-status').textContent = ''
       const id = ++serial
@@ -104,7 +97,13 @@ export function advanced(current, retry) {
           report = clean(
             [
               label,
-              info.http ? 'HTTP ' + info.http : '',
+              info.http
+                ? 'HTTP ' + info.http + ' · CORS ✓'
+                : info.timeout || outcome === t('Cancelado')
+                  ? ''
+                  : t(
+                      'Sin respuesta HTTP accesible. CORS, red o tiempo de espera sin determinar.',
+                    ),
               info.reason,
               /^[A-Z_]{2,64}$/.test(info.finish) ? info.finish : '',
               Math.round(performance.now() - start) + ' ms',
@@ -121,10 +120,13 @@ export function advanced(current, retry) {
   }
 }
 
-export function dictation(status) {
+export function dictation(
+  status,
+  button = $('dictate'),
+  input = $('prompt'),
+  change = () => {},
+) {
   const Speech = window.SpeechRecognition || window.webkitSpeechRecognition
-  const button = $('dictate'),
-    input = $('prompt')
   let active
   function stop() {
     const old = active
@@ -137,8 +139,10 @@ export function dictation(status) {
       active.stop()
       return
     }
+    change(false)
     if (!Speech) {
       status.textContent = t('Dictado no disponible en este navegador.')
+      change(null)
       return
     }
     if (!sessionStorage.getItem('auto-typst.voice')) {
@@ -167,27 +171,31 @@ export function dictation(status) {
           'end',
         )
         input.focus()
+        change(true)
       }
       voice.onerror = () => {
-        if (active === voice)
-          status.textContent = t(
-            'No se pudo dictar. Revisa el micrófono y sus permisos.',
-          )
+        if (active !== voice) return
+        status.textContent = t(
+          'No se pudo dictar. Revisa el micrófono y sus permisos.',
+        )
+        change(null)
       }
       voice.onend = () => {
         if (active === voice) {
+          if (status.textContent === t('Escuchando…')) status.textContent = ''
           active = null
           button.setAttribute('aria-pressed', 'false')
         }
       }
-      status.textContent = ''
-      voice.start()
+      status.textContent = t('Escuchando…')
       button.setAttribute('aria-pressed', 'true')
+      voice.start()
     } catch {
       stop()
       status.textContent = t(
         'No se pudo dictar. Revisa el micrófono y sus permisos.',
       )
+      change(null)
     }
   }
   return stop

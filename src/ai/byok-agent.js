@@ -7,24 +7,8 @@ import { libraryHint } from './library.js'
 import { t } from '../i18n.js'
 import { encode, decode } from '../fs/opfs-manager.js'
 
-export const providers = {
-  gemini: {
-    models: ['gemini-flash-latest', 'gemini-2.5-flash', 'gemini-2.5-pro'],
-  },
-  deepseek: {
-    url: 'https://api.deepseek.com/chat/completions',
-    models: ['deepseek-v4-flash', 'deepseek-v4-pro'],
-  },
-  claude: {
-    url: 'https://api.anthropic.com/v1/messages',
-    models: ['claude-sonnet-4-6', 'claude-haiku-4-5', 'claude-opus-4-6'],
-  },
-  openai: {
-    url: 'https://api.openai.com/v1/chat/completions',
-    models: ['gpt-5-mini', 'gpt-5.4-mini', 'gpt-5.4', 'gpt-4o-mini'],
-  },
-  generic: { models: [] },
-}
+import { providers, authHeaders } from './providers.js'
+export { providers }
 
 export function endpoint({ provider, model, url }) {
   if (!model.trim()) throw Error(t('Indica el modelo'))
@@ -57,13 +41,7 @@ export async function request(
 ) {
   if (!config.key) throw Error(t('Falta la clave'))
   const gemini = config.provider === 'gemini'
-  const headers = { 'Content-Type': 'application/json' }
-  if (gemini) headers['x-goog-api-key'] = config.key
-  else if (config.provider === 'claude') {
-    headers['x-api-key'] = config.key
-    headers['anthropic-version'] = '2023-06-01'
-    headers['anthropic-dangerous-direct-browser-access'] = 'true'
-  } else headers.Authorization = 'Bearer ' + config.key
+  const headers = { 'Content-Type': 'application/json', ...authHeaders(config) }
   const body = gemini
     ? {
         contents: [{ parts: [{ text: prompt }] }],
@@ -76,13 +54,17 @@ export async function request(
     body.stream = true
     body.response_format = { type: 'json_object' }
   }
-  if (editing) {
-    if (gemini)
-      body.systemInstruction = { parts: [{ text: typstInstructions }] }
-    else if (config.provider === 'claude') body.system = typstInstructions
-    else body.messages.unshift({ role: 'system', content: typstInstructions })
+  if (editing || trace?.system) {
+    const rules = editing ? typstInstructions : trace.system
+    if (gemini) body.systemInstruction = { parts: [{ text: rules }] }
+    else if (config.provider === 'claude') body.system = rules
+    else body.messages.unshift({ role: 'system', content: rules })
   }
-  if (attachment?.data) attachBody(body, config.provider, attachment)
+  const parts = Array.isArray(attachment)
+    ? [...attachment].reverse()
+    : [attachment]
+  for (const part of parts)
+    if (part?.data) attachBody(body, config.provider, part)
   const url = endpoint(config)
   const timeout = AbortSignal.timeout(deep ? 240000 : 60000)
   let data, streamed
@@ -110,6 +92,7 @@ export async function request(
     else data = await response.json()
   } catch (error) {
     if (signal?.aborted) throw error
+    if (timeout.aborted && trace) trace.timeout = true
     if (timeout.aborted || error.name === 'TimeoutError')
       throw Error(t('Tiempo de espera agotado. Prueba un modelo más rápido.'))
     if (error instanceof TypeError) {
@@ -145,7 +128,12 @@ export async function request(
     throw Error(t('Gemini ha bloqueado esta solicitud.'))
   if (!text) throw Error(t('Respuesta vacía del proveedor'))
   try {
-    return JSON.parse(text.trim().replace(/^```(?:json)?\s*|\s*```$/g, ''))
+    if (trace) trace.generated = true
+    const parsed = JSON.parse(
+      text.trim().replace(/^```(?:json)?\s*|\s*```$/g, ''),
+    )
+    if (trace) trace.json = true
+    return parsed
   } catch {
     if (deep || /^\s*\{/.test(text))
       throw Error(
@@ -334,9 +322,18 @@ export async function propose({
       ? { path, source: original }
       : { path, before, selected, after }
   if (!attachment)
-    await enrichContext(context, files, path, multi || selection.context === 'project')
+    await enrichContext(
+      context,
+      files,
+      path,
+      multi || selection.context === 'project',
+    )
   if (log && !attachment) {
-    const errors = log.context(files, path, multi || selection.context === 'project')
+    const errors = log.context(
+      files,
+      path,
+      multi || selection.context === 'project',
+    )
     if (errors.length) context.compilationErrors = errors
   }
   const prompt = attachment

@@ -1,3 +1,4 @@
+import { connectAI } from './connect.js'
 import { test, expect } from '@playwright/test'
 import JSZip from 'jszip'
 import { readFile } from 'node:fs/promises'
@@ -106,7 +107,7 @@ async function ai(page) {
   await page.click('aside .settings')
   await page.click('#ai-options summary')
   await page.fill('#key', key)
-  await page.click('#settings-form .primary')
+  await connectAI(page)
 }
 test('GitHub · alta, edición incremental, reanudación, colisión y permisos', async ({
   page,
@@ -538,7 +539,7 @@ test('ojos · alternar claves y token sin mezclar proveedores', async ({
   await page.selectOption('#provider', 'deepseek')
   await page.fill('#key', key)
   await check('key', key)
-  await page.click('#settings-form .primary')
+  await connectAI(page)
   await page.click('#byok')
   await check('key', key)
   await expect(page.locator('#key')).toHaveValue('')

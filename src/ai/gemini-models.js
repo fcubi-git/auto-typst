@@ -3,7 +3,7 @@ import { t } from '../i18n.js'
 export const geminiBase =
   'https://generativelanguage.googleapis.com/v1beta/models'
 
-export async function listGeminiModels(key, signal) {
+export async function listGeminiModels(key, signal, trace = {}) {
   const ids = new Set()
   const pages = new Set()
   const timeout = AbortSignal.any([signal, AbortSignal.timeout(20000)])
@@ -15,6 +15,7 @@ export async function listGeminiModels(key, signal) {
     const url = new URL(geminiBase)
     url.searchParams.set('pageSize', '1000')
     if (token) url.searchParams.set('pageToken', token)
+    delete trace.http
     const response = await fetch(url, {
       headers: { 'x-goog-api-key': key },
       cache: 'no-store',
@@ -23,9 +24,11 @@ export async function listGeminiModels(key, signal) {
       referrerPolicy: 'origin',
       signal: timeout,
     }).catch(() => {
+      trace.timeout = timeout.aborted && !signal.aborted
       throw Error(t('No se pudo conectar con Google.'))
     })
-    if (!response.ok) throw await geminiError(response)
+    trace.http = response.status
+    if (!response.ok) throw await geminiError(response, trace)
     const data = await response.json().catch(() => null)
     if (!Array.isArray(data?.models))
       throw Error(t('No se pudo completar la lista de modelos.'))

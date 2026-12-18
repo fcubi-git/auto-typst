@@ -2,7 +2,7 @@ import { t } from '../i18n.js'
 
 export function direct(provider, file) {
   return (
-    ['gemini', 'claude', 'openai', 'generic'].includes(provider) &&
+    provider !== 'deepseek' &&
     (provider !== 'claude' ||
       file.type === 'application/pdf' ||
       file.type.startsWith('image/'))
@@ -25,7 +25,8 @@ export function attachBody(body, provider, { data, mime, name }) {
         ? { type: 'image_url', image_url: { url } }
         : { type: 'file', file: { filename: name, file_data: url } }
   const message = body.messages.at(-1)
-  message.content = [part, { type: 'text', text: message.content }]
+  if (Array.isArray(message.content)) message.content.unshift(part)
+  else message.content = [part, { type: 'text', text: message.content }]
 }
 async function pdfText(bytes) {
   const pdf = await import('pdfjs-dist')

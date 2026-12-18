@@ -1,3 +1,4 @@
+import { connectAI } from './connect.js'
 import { test, expect } from '@playwright/test'
 import JSZip from 'jszip'
 import { readFile } from 'node:fs/promises'
@@ -104,7 +105,7 @@ test('BYOK simulado, selección, deshacer y reintento en el capítulo activo', a
   })
   const save = async () => {
     await page.fill('#key', 'mock')
-    await page.click('#settings-form .primary')
+    await connectAI(page)
   }
   await page.click('#chat .settings')
   await save()
@@ -475,7 +476,7 @@ test('perfiles de IA y URL genérica', async ({ page }) => {
     const model = generic ? 'custom' : await page.inputValue('#models')
     expect(model).toBeTruthy()
     await page.fill('#key', 'mock')
-    await page.click('#settings-form .primary')
+    await connectAI(page)
     await page.fill('#prompt', 'Título')
     await page.click('#send')
     await page.click('#reject')
@@ -507,7 +508,7 @@ test('la IA respeta los dos lados de una selección, el cursor y el final del ca
   await page.click('[data-panel=chat]')
   await page.click('#chat .settings')
   await page.fill('#key', 'mock')
-  await page.click('#settings-form .primary')
+  await connectAI(page)
   await page.click('#files button:text("tema1.typ")')
   await endOfFile(page)
   const intro = 'Inicio remoto\n\n' + 'Párrafo.\n'.repeat(20)
@@ -563,7 +564,7 @@ test('chat con memoria, Intro y Mayús + Intro sin modificar el documento', asyn
   await page.click('[data-panel=chat]')
   await page.click('#chat .settings')
   await page.fill('#key', 'mock')
-  await page.click('#settings-form .primary')
+  await connectAI(page)
   await page.fill('#prompt', 'Hola')
   await page.press('#prompt', 'Shift+Enter')
   await expect(page.locator('#prompt')).toHaveValue('Hola\n')
@@ -781,7 +782,7 @@ test('galería de partitura y sugerencia editable de atajos con validación', as
   await page.click('[data-panel=chat]')
   await page.click('#chat .settings')
   await page.fill('#key', 'mock')
-  await page.click('#settings-form .primary')
+  await connectAI(page)
   await page.fill('#prompt', 'Para 1º de ESO.')
   await page.click('#ideas')
   await expect(page.locator('#idea-list button')).toHaveCount(10)
@@ -998,9 +999,9 @@ test('Gemini · catálogo paginado con clave temporal, filtros y conservación d
   await page.click('#refresh-models')
   await expect(page.locator('#model-status')).toContainText('recibidos: 2')
   expect(calls[1].searchParams.get('pageToken')).toBe('next+page')
-  await expect(page.locator('#models option')).toHaveCount(3)
+  await expect(page.locator('#models option')).toHaveCount(6)
   await page.selectOption('#models', 'gemini-test-chat')
-  await page.click('#settings-form .primary')
+  await connectAI(page)
   await page.click('#byok')
   await expect(page.locator('#key')).toHaveValue('')
   await expect(page.locator('#models')).toHaveValue('gemini-test-chat')
@@ -1014,7 +1015,7 @@ test('Gemini · catálogo paginado con clave temporal, filtros y conservación d
   await page.click('#refresh-models')
   await expect(page.locator('#model-status')).toContainText('manual')
   await expect(page.locator('#model')).toHaveValue('gemini-privado')
-  await page.click('#settings-form .primary')
+  await connectAI(page)
   await expect(page.locator('#byok')).toContainText('gemini-privado')
   expect(await page.evaluate(() => JSON.stringify(localStorage))).not.toContain(
     key,
@@ -1048,7 +1049,7 @@ test('IA · claves independientes, recarga, prueba de Gemini y olvido selectivo'
   await page.selectOption('#provider', 'deepseek')
   await expect(page.locator('#ai-remember')).not.toBeChecked()
   await page.fill('#key', deep)
-  await page.click('#settings-form .primary')
+  await connectAI(page)
   await page.click('#byok')
   await page.selectOption('#provider', 'gemini')
   await expect(page.locator('#key-state')).toContainText('guardada')
@@ -1058,7 +1059,7 @@ test('IA · claves independientes, recarga, prueba de Gemini y olvido selectivo'
     deep,
   )
   await page.check('#ai-remember')
-  await page.click('#settings-form .primary')
+  await connectAI(page)
   page.once('dialog', (d) => d.accept())
   await page.reload()
   await expect(page.locator('#byok')).toContainText('deepseek')
@@ -1133,7 +1134,7 @@ test('IA · espera visible, cancelación y diagnóstico sin mostrar la clave', a
   await page.click('[data-panel=chat]')
   await page.click('#chat .settings')
   await page.fill('#key', 'secret-mock')
-  await page.click('#settings-form .primary')
+  await connectAI(page)
   await page.fill('#prompt', 'Hola')
   await page.click('#send')
   await expect.poll(() => count).toBe(1)
@@ -1286,7 +1287,7 @@ test('avanzado · dictado, respuesta de Gemini y copia sin credenciales', async 
   await page.click('[data-panel=chat]')
   await page.click('#chat .settings')
   await page.fill('#key', 'mock-credencial')
-  await page.click('#settings-form .primary')
+  await connectAI(page)
   page.once('dialog', (d) => d.accept())
   await page.click('#dictate')
   await expect(page.locator('#prompt')).toHaveValue('Dibuja un circuito')

@@ -1,6 +1,7 @@
 import { secretField } from '../editor/secret-field.js'
 import { direct, prepare } from './attachment.js'
-import { listGeminiModels } from './gemini-models.js'
+import { listModels, modelOptions } from './providers.js'
+import { connection, prefix } from './connection.js'
 import { advanced, dictation } from './advanced.js'
 import { setupIdeas } from './ideas.js'
 import { credential, setCredential, onLogout, remembered } from '../session.js'
@@ -60,7 +61,10 @@ export function chat(
   const stopVoice = dictation(status)
   const debug = advanced(
     () => config,
-    () => checkAttachments(config, true),
+    () => {
+      $('ai-debug').close()
+      diagnostics.run(config)
+    },
   )
   const mobile = document.createElement('div')
   mobile.id = 'mobile-review'
@@ -96,6 +100,7 @@ export function chat(
     $('destination').value = 'new'
     $('delivery').value =
       file &&
+      config?.fileTest?.mode !== 'text' &&
       direct(config?.provider, file) &&
       (file.type === 'application/pdf' || file.type.startsWith('image/'))
         ? 'original'
@@ -130,7 +135,7 @@ export function chat(
     for (const id of ['attach', 'detach', 'destination', 'delivery'])
       $(id).disabled = busy
     $('attach').disabled = $('attachment').disabled =
-      busy || !!pending || !config?.pdfVerified
+      busy || !!pending || !(config?.fileTest || config?.pdfVerified)
     const original = $('delivery').options[1]
     original.disabled = !file || !direct(config?.provider, file)
     if (original.disabled) $('delivery').value = 'text'
@@ -140,7 +145,9 @@ export function chat(
     $('ai-progress').hidden = !busy
     $('send').hidden = busy
     $('byok').textContent = config
-      ? t('IA · ') + config.model
+      ? t('IA · ') +
+        config.model +
+        (config.verified ? '' : ' · ' + t('Sin verificar'))
       : t('IA desactivada')
     $('prompt').disabled = $('send').disabled = !config || busy || !!pending
     $('clear-chat').disabled = busy || !!pending
@@ -172,9 +179,14 @@ export function chat(
                 'Se envían el archivo activo, metadatos de imágenes del proyecto y conversación. Hasta 3 reintentos con coste.',
               )
             : t('Sin clave, los archivos permanecen en este dispositivo.')
-    if (config && !file) $('scope').textContent += ' ' + t(
-      $('ai-context').value === 'project' ? 'Historial de compilación' : 'Incluye hasta 8 errores del contexto.',
-    )
+    if (config && !file)
+      $('scope').textContent +=
+        ' ' +
+        t(
+          $('ai-context').value === 'project'
+            ? 'Historial de compilación'
+            : 'Incluye hasta 8 errores del contexto.',
+        )
   }
   $('ai-mode').addEventListener('change', () => {
     if ($('ai-mode').value === 'project') $('ai-context').value = 'project'
@@ -186,7 +198,19 @@ export function chat(
       $('ai-mode').dispatchEvent(new Event('change'))
     } else update()
   }
-  let lookup, catalog, draftCatalog
+  let lookup, draftCatalog
+  const catalogs = new Map()
+  const diagnostics = connection(
+    (profile, changes) => {
+      if (profile !== config) return
+      const kind = 'ai.' + profile.provider
+      const persist = remembered(kind)
+      Object.assign(config, changes)
+      setCredential(kind, config, persist)
+      update()
+    },
+    (provider, ids) => catalogs.set(provider, ids),
+  )
   const select = $('models')
   const refresh = $('refresh-models')
   const modelStatus = $('model-status')
@@ -204,11 +228,14 @@ export function chat(
     const saved = reusable()
     const permanent = remembered('ai.' + $('provider').value)
     $('key').required = !saved
-    $('key').placeholder = saved ? t('Usar la clave actual') : ''
+    $('key').placeholder = saved ? prefix(saved.key) : ''
     $('key-state').hidden = !saved || !!$('key').value
     $('key-state').textContent = permanent
       ? t('Clave guardada en este navegador')
       : t('Clave disponible hasta recargar')
+    if (saved)
+      $('key-state').textContent +=
+        ' · ' + t(saved.verified ? 'Verificado' : 'Sin verificar')
   }
   $('url').oninput = () => {
     maskKey()
@@ -221,9 +248,11 @@ export function chat(
     modelStatus.textContent = ''
     modelStatus.classList.remove('error')
   }
-  function populate(models, current) {
+  function populate(current) {
+    const options = modelOptions($('provider').value, draftCatalog ?? [])
+    const models = options.map((option) => option.id)
     select.replaceChildren(
-      ...models.map((id) => new Option(id, id)),
+      ...options.map(({ id, label }) => new Option(label, id)),
       new Option(t('Otro modelo…'), ''),
     )
     select.value =
@@ -236,6 +265,12 @@ export function chat(
     select.onchange()
   }
   select.onchange = () => {
+    const provider = $('provider').value
+    $('endpoint-preview').textContent =
+      provider === 'generic'
+        ? ''
+        : (providers[provider].url ??
+          providers[provider].catalog + '/…:generateContent')
     $('custom-model').hidden = $('model').disabled = !!select.value
   }
   $('key').oninput = () => {
@@ -243,13 +278,13 @@ export function chat(
     stopLookup()
     if (draftCatalog) {
       draftCatalog = null
-      populate(providers.gemini.models, select.value || $('model').value.trim())
+      populate(select.value || $('model').value.trim())
     }
   }
   refresh.onclick = testGemini.onclick = async (event) => {
     stopLookup()
     const provider = $('provider').value
-    if (provider !== 'gemini' && provider !== 'deepseek') return
+    if (provider === 'generic') return
     const key = inputKey()
     if (!key) {
       modelStatus.textContent = t('Introduce la clave')
@@ -259,9 +294,7 @@ export function chat(
     lookup = new AbortController()
     const { signal } = lookup
     testGemini.disabled = refresh.disabled = true
-    modelStatus.textContent = t(
-      provider === 'deepseek' ? 'Probando DeepSeek…' : 'Consultando a Google…',
-    )
+    modelStatus.textContent = t('Comprobando…')
     try {
       if (event.currentTarget === testGemini) {
         const model = select.value || $('model').value.trim()
@@ -275,7 +308,7 @@ export function chat(
           modelStatus.textContent = t('El modelo ha respondido correctamente.')
         return
       }
-      const models = await listGeminiModels(key, signal)
+      const models = await listModels({ provider, key }, signal)
       if (signal.aborted || !$('settings').open) return
       const current = select.value || $('model').value.trim()
       const missing = current && !models.includes(current)
@@ -283,7 +316,6 @@ export function chat(
       const useCatalog =
         missing && !profile() && current === 'gemini-flash-latest'
       populate(
-        models,
         useCatalog
           ? (models.find((m) => m.includes('flash')) ?? models[0])
           : current || null,
@@ -314,8 +346,9 @@ export function chat(
     $('key').value = ''
     $('ai-remember').checked = remembered('ai.' + provider)
     $('forget').disabled = !saved
-    $('gemini-catalog').hidden = !['gemini', 'deepseek'].includes(provider)
-    refresh.hidden = provider !== 'gemini'
+    $('gemini-catalog').hidden = generic
+    $('model-legend').hidden = generic
+    refresh.hidden = generic
     if (provider === 'gemini')
       modelStatus.textContent = t(
         'Consulta el catálogo de Google con tu clave. No se envía el documento.',
@@ -325,8 +358,8 @@ export function chat(
     $('url').value = generic ? (saved?.url ?? '') : ''
     select.parentElement.hidden = generic
     keyState()
-    draftCatalog = provider === 'gemini' ? catalog : null
-    populate(draftCatalog ?? providers[provider].models, saved?.model)
+    draftCatalog = catalogs.get(provider) ?? null
+    populate(saved?.model)
   }
   $('provider').onchange = () => choose($('provider').value)
   for (const button of document.querySelectorAll('.settings')) {
@@ -342,61 +375,6 @@ export function chat(
     stopLookup()
     $('key').value = ''
   }
-  let probe
-  async function checkAttachments(profile, force = false) {
-    probe?.abort()
-    debug.probe('')
-    if (
-      !profile ||
-      profile.provider === 'deepseek' ||
-      (profile.pdfVerified && !force)
-    )
-      return
-    const kind = 'ai.' + profile.provider
-    const persist = remembered(kind)
-    if (force) {
-      config = profile = { ...profile, pdfVerified: false }
-      setCredential(kind, config, persist)
-      update()
-    }
-    debug.probe(t('Comprobando…'), true)
-    probe = new AbortController()
-    const { signal } = probe
-    try {
-      const code = String(
-        100000 + (crypto.getRandomValues(new Uint32Array(1))[0] % 900000),
-      )
-      const { pdf } = await compile(
-        new Map([['main.typ', '#set text(size: 30pt)\n' + code]]),
-        'pdf',
-      )
-      if (signal.aborted || !pdf) return
-      const sample = await prepare(
-        new File([pdf], 'test.pdf', { type: 'application/pdf' }),
-        true,
-      )
-      const result = await request(
-        profile,
-        'Lee el número de seis cifras del PDF y responde solo en JSON {"answer":"número"}',
-        signal,
-        undefined,
-        sample,
-      )
-      if (
-        signal.aborted ||
-        config !== profile ||
-        String(result.answer).trim() !== code
-      )
-        return
-      config = { ...profile, pdfVerified: true }
-      setCredential(kind, config, persist)
-      update()
-    } catch {
-      // A failed probe must not block text chat.
-    } finally {
-      if (!signal.aborted) debug.probe('')
-    }
-  }
   $('settings-form').onsubmit = (event) => {
     maskKey()
     event.preventDefault()
@@ -408,21 +386,24 @@ export function chat(
       endpoint(next)
       const saved = credential('ai.' + next.provider)
       if (
-        saved?.pdfVerified &&
-        saved.key === next.key &&
+        saved?.key === next.key &&
         saved.model === next.model &&
         saved.url === next.url
-      )
-        next.pdfVerified = true
+      ) {
+        next.fileTest = saved.fileTest
+        next.pdfVerified = saved.pdfVerified
+      }
+      next.verified = false
       setCredential('ai', next, $('ai-remember').checked)
       turns.clear()
-      if (next.provider === 'gemini') catalog = draftCatalog
+      if (draftCatalog) catalogs.set(next.provider, draftCatalog)
+      else catalogs.delete(next.provider)
       stopVoice()
       config = next
       setFile()
-      checkAttachments(config)
       $('settings').close()
       update()
+      diagnostics.run(config)
     } catch (error) {
       $('config-error').textContent = String(error)
     }
@@ -433,13 +414,13 @@ export function chat(
     controller?.abort()
     stopLookup()
     turns.clear()
-    catalog = draftCatalog = null
-    probe?.abort()
+    catalogs.clear()
+    draftCatalog = null
+    diagnostics.reset()
     pending?.restore()
     config = pending = null
     stopVoice()
     debug.reset()
-    debug.probe('')
     setFile()
     $('key').value = $('prompt').value = ''
     $('history').replaceChildren()
@@ -452,7 +433,7 @@ export function chat(
   $('forget').onclick = () => {
     const provider = $('provider').value
     setCredential('ai.' + provider, null, false)
-    if (provider === 'gemini') catalog = null
+    catalogs.delete(provider)
     if (provider === config?.provider) reset()
     else choose(provider)
   }
@@ -530,7 +511,9 @@ export function chat(
           return compile(...args)
         },
         ask: (prompt, attempt) => {
-          const retry = attempt ? t('Corrigiendo con IA') + ' ' + attempt + '/3 · ' : ''
+          const retry = attempt
+            ? t('Corrigiendo con IA') + ' ' + attempt + '/3 · '
+            : ''
           $('ai-stage').textContent = retry + t('Esperando respuesta…')
           return debug.track(config, prompt, true, (trace) =>
             request(
@@ -539,7 +522,8 @@ export function chat(
               signal,
               (size) => {
                 if (!signal.aborted)
-                  $('ai-stage').textContent = retry + t('Recibiendo…') + ' ' + size
+                  $('ai-stage').textContent =
+                    retry + t('Recibiendo…') + ' ' + size
               },
               attachment,
               true,
@@ -718,7 +702,6 @@ export function chat(
     try {
       config = credential('ai')
       if (config) endpoint(config)
-      checkAttachments(config)
     } catch (e) {
       config = null
       status.textContent = String(e)

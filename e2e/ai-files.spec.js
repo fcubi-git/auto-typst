@@ -1,3 +1,4 @@
+import { connectAI } from './connect.js'
 import { test, expect } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
 import JSZip from 'jszip'
@@ -7,7 +8,7 @@ async function connect(page) {
   await page.click('#chat .settings')
   await page.selectOption('#provider', 'deepseek')
   await page.fill('#key', 'mock')
-  await page.click('#settings-form .primary')
+  await connectAI(page)
 }
 async function send(page, text) {
   await page.fill('#prompt', text)
@@ -149,7 +150,7 @@ test('DeepSeek · probar modelo, error de red y reenvío sin perder la pregunta'
   await page.fill('#key', 'mock')
   await page.click('#test-gemini')
   await expect(page.locator('#model-status')).toContainText('correctamente')
-  await page.click('#settings-form .primary')
+  await connectAI(page)
   await send(page, 'Mi pregunta')
   await expect(page.locator('#reply')).toContainText('Conexión interrumpida')
   await expect(page.locator('#prompt')).toHaveValue('Mi pregunta')
@@ -170,7 +171,7 @@ async function readCode(base64) {
     .map((i) => i.str)
     .join('')
     .trim()
-  expect(answer).toMatch(/^\d{6}$/)
+  expect(answer).toContain('Circuitos')
 
   await doc.destroy()
   return answer
@@ -209,7 +210,16 @@ test('adjuntos · conversión aislada, extracción y destino explícito', async 
       },
     })
   })
-  await page.click('#settings-form .primary')
+  await connectAI(page, true)
+  await page.setInputFiles('#connection-files', {
+    name: 'real.pdf',
+    mimeType: 'application/pdf',
+    buffer: pdf,
+  })
+  await page.click('#connection-send')
+  await expect(page.locator('#connection-result')).toContainText('Circuitos')
+  await page.click('#connection-confirm')
+  await page.click('#connection-close')
   await expect(page.locator('#attach')).toBeEnabled()
   const { utils, write } = await import('@e965/xlsx')
   const book = utils.book_new()
@@ -276,12 +286,17 @@ test('adjuntos · conversión aislada, extracción y destino explícito', async 
   expect(await result.file('main.typ').async('string')).toContain('Circuitos')
 })
 
-test('adjuntos · prueba PDF con código y rechazo del original sin reenvío', async ({
+test('adjuntos · prueba PDF elegido y rechazo del original sin reenvío', async ({
   page,
 }) => {
   await page.click('[data-panel=chat]')
   await page.click('#chat .settings')
   await page.selectOption('#provider', 'gemini')
+  await page.fill('#key', 'mock')
+  await page.keyboard.press('Escape')
+  const pdf = await readFile(await (await download(page, 'download')).path())
+  await page.click('#pdf-close')
+  await page.click('#chat .settings')
   await page.fill('#key', 'mock')
   let calls = 0
   await page.route(
@@ -302,7 +317,16 @@ test('adjuntos · prueba PDF con código y rechazo del original sin reenvío', a
       })
     },
   )
-  await page.click('#settings-form .primary')
+  await connectAI(page, true)
+  await page.setInputFiles('#connection-files', {
+    name: 'real.pdf',
+    mimeType: 'application/pdf',
+    buffer: pdf,
+  })
+  await page.click('#connection-send')
+  await expect(page.locator('#connection-result')).toContainText('Circuitos')
+  await page.click('#connection-confirm')
+  await page.click('#connection-close')
   await expect(page.locator('#attach')).toBeEnabled()
   await page.setInputFiles('#attachment', {
     name: 'prueba.pdf',
@@ -336,8 +360,16 @@ test('adjuntos · una prueba fallida desactiva el clip y conserva el chat', asyn
   await page.selectOption('#provider', 'gemini')
   await page.fill('#key', 'mock')
   const answer = page.waitForResponse((r) => r.status() === 415)
-  await page.click('#settings-form .primary')
+  await connectAI(page, true)
+  await page.setInputFiles('#connection-files', {
+    name: 'real.pdf',
+    mimeType: 'application/pdf',
+    buffer: Buffer.from('%PDF-'),
+  })
+  await page.click('#connection-send')
   await answer
+  await expect(page.locator('#connection-report')).toContainText('415')
+  await page.click('#connection-close')
   await expect(page.locator('#attach')).toBeDisabled()
   await expect(page.locator('#reply')).toBeEmpty()
   await send(page, 'Saludos')

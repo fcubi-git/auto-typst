@@ -1,12 +1,11 @@
+import { providers } from './ai/providers.js'
 import { t } from './i18n.js'
 
 const $ = (id) => document.getElementById(id)
 const prefix = 'auto-typst.session.'
 const legacy = 'auto-typst.byok'
 const logoutKey = prefix + 'logout'
-const profiles = ['gemini', 'deepseek', 'claude', 'openai', 'generic'].map(
-  (id) => 'ai.' + id,
-)
+const profiles = Object.keys(providers).map((id) => 'ai.' + id)
 const kinds = ['github', ...profiles]
 const selectedKey = prefix + 'selected'
 let selected

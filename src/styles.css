@@ -2026,3 +2026,57 @@ dialog .secret-field input {
   padding: 8px;
   color: var(--green);
 }
+
+#connection {
+  width: min(610px, 96vw);
+  max-height: 92dvh;
+  overflow: auto;
+}
+#connection h2, #connection .actions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+#connection-state {
+  color: var(--green);
+  font-weight: 600;
+}
+#connection progress, #connection textarea {
+  width: 100%;
+  accent-color: var(--green);
+}
+#connection-report, #connection-result {
+  background: var(--soft);
+  padding: 12px;
+  font: 13px/1.55 monospace;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  max-height: 32vh;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+#connection-tests {
+  min-width: 0;
+  border-top: 1px solid var(--line);
+  margin: 14px 0;
+  padding-top: 8px;
+}
+#connection-tests legend {
+  font-weight: 600;
+  padding-right: 10px;
+}
+#connection-tests .actions {
+  justify-content: start;
+  margin: 8px 0;
+}
+#connection-speech[aria-pressed=true] {
+  background: #ad243d;
+  color: white;
+}
+#connection small, #endpoint-preview, #model-legend {
+  display: block;
+  overflow-wrap: anywhere;
+}
+#connection-names { overflow-wrap: anywhere }

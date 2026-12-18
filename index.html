@@ -467,7 +467,7 @@
       >
       <output>Cargando Typst…</output>
       <span id="release" title="Versión de Auto Typst"
-        >v30 · Memoria despistada 🧠🙃</span
+        >v31 · Oráculo indeciso 🔮🤷</span
       >
       <span id="version"></span>
       <span id="position"></span>
@@ -766,15 +766,49 @@
         </div>
       </form>
     </dialog>
+    <dialog id="connection" aria-labelledby="connection-title">
+      <h2><span id="connection-title">Diagnóstico de IA</span><button data-close title="Cerrar" data-icon="X"></button></h2>
+      <p id="connection-state" role="status"></p>
+      <progress id="connection-progress" max="2" value="0"></progress>
+      <pre id="connection-report" tabindex="0"></pre>
+      <div class="actions">
+        <button id="connection-copy" class="primary">Copiar informe</button>
+        <button id="connection-md">Descargar MD</button>
+        <button id="connection-model">Cambiar modelo</button>
+      </div>
+      <small id="connection-feedback" role="status"></small>
+      <fieldset id="connection-tests">
+        <legend>Pruebas opcionales</legend>
+        <small>Los archivos o el texto dictado se envían al proveedor al pulsar «Enviar prueba». Puede consumir cuota.</small>
+        <div class="actions">
+          <button id="connection-upload"><i data-icon="Paperclip"></i>Probar archivos</button>
+          <button id="connection-speech" aria-pressed="false"><i data-icon="Mic"></i>Probar dictado</button>
+        </div>
+        <input hidden type="file" id="connection-files" multiple />
+        <div id="connection-selection" hidden>
+          <p id="connection-names"></p>
+          <select id="connection-format" aria-label="Enviar como">
+            <option value="original">Enviar archivo original</option>
+            <option value="text">Extraer texto en el navegador</option>
+          </select>
+        </div>
+        <textarea id="connection-words" rows="2" hidden aria-label="Dictado"></textarea>
+        <small id="connection-voice" role="status"></small>
+        <button id="connection-send" hidden>Enviar prueba</button>
+        <p id="connection-result" hidden></p>
+        <button id="connection-confirm" hidden>Confirmar lectura correcta</button>
+      </fieldset>
+      <div class="actions"><button id="connection-cancel">Cancelar</button><button data-close id="connection-close">Cerrar</button></div>
+    </dialog>
     <dialog id="ai-debug">
       <h2>Avanzado<button data-close data-icon="X" title="Cerrar"></button></h2>
       <pre id="ai-report"></pre>
       <div class="actions">
         <button id="copy-report">Copiar diagnóstico</button
-        ><button id="retry-pdf">Comprobar PDF</button>
+        ><button id="retry-pdf">Diagnóstico de IA</button>
       </div>
       <small
-        >La prueba usa un PDF generado localmente y puede consumir cuota.</small
+        >La prueba envía un saludo sin el documento y puede consumir cuota.</small
       >
       <details>
         <summary>Prompt completo</summary>
@@ -1103,6 +1137,13 @@
                 <option value="deepseek">DeepSeek</option>
                 <option value="claude">Claude (Anthropic)</option>
                 <option value="openai">ChatGPT (OpenAI)</option>
+                <option value="qwen">Qwen · Alibaba International</option>
+                <option value="openrouter">OpenRouter</option>
+                <option value="grok">Grok · xAI</option>
+                <option value="mistral">Mistral AI</option>
+                <option value="groq">Groq</option>
+                <option value="cerebras">Cerebras</option>
+                <option value="github">GitHub Models</option>
                 <option value="generic">Proveedor genérico</option>
               </select></label
             >
@@ -1123,8 +1164,7 @@
                 autocomplete="off"
             /></label>
             <small
-              >Al conectar se comprueba la lectura de un PDF de prueba sin tus
-              archivos. Puede consumir cuota.</small
+              >Al guardar se consultan los modelos y se prueba el chat sin enviar tu proyecto. Puede consumir cuota.</small
             >
             <small id="key-state" hidden></small>
             <div id="gemini-catalog" hidden>
@@ -1139,6 +1179,8 @@
               <small id="model-status" role="status"></small>
             </div>
             <label>Modelo<select id="models"></select></label>
+            <small id="model-legend">★ Sugerido · ☁ Catálogo del proveedor</small>
+            <small id="endpoint-preview"></small>
             <label id="custom-model"
               >Identificador del modelo<input
                 id="model"
@@ -1154,7 +1196,7 @@
               >Guarda la clave de este proveedor sin cifrar. Sin marcar, solo se
               conserva hasta recargar o cerrar.</small
             >
-            <button class="primary">Guardar</button
+            <button class="primary">Guardar y diagnosticar</button
             ><button type="button" id="forget">Borrar clave</button>
           </fieldset>
         </form>

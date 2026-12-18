@@ -1,3 +1,4 @@
+import { connectAI } from './connect.js'
 import { test, expect } from '@playwright/test'
 
 async function open(page) {
@@ -169,7 +170,7 @@ test('IA de proyecto · revisión conjunta, rechazo, aceptación y deshacer', as
   await page.click('[data-panel=chat]')
   await page.click('#chat .settings')
   await page.fill('#key', 'mock')
-  await page.click('#settings-form .primary')
+  await connectAI(page)
   await expect(page.locator('#ai-context')).toHaveValue('file')
   await page.selectOption('#ai-context', 'project')
   await expect(page.locator('#ai-mode')).toHaveValue('cursor')

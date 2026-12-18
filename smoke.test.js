@@ -757,3 +757,39 @@ test('historial · límites, vigencia, aislamiento, persistencia y borrado', asy
   log.clear()
   assert.equal(open('a').data.flat().length, 0)
 })
+
+import { providers as aiProviders, modelOptions, authHeaders } from './src/ai/providers.js'
+import { attachBody } from './src/ai/attachment.js'
+
+test('IA · orígenes, credenciales y modelos de los proveedores', () => {
+  assert.equal(Object.keys(aiProviders).length, 12)
+  for (const [provider, definition] of Object.entries(aiProviders)) {
+    if (provider === 'generic') continue
+    const [model] = definition.models
+    assert.ok(model)
+    assert.equal(new URL(definition.catalog).protocol, 'https:')
+    const merged = modelOptions(provider, [model, 'remote/model', 'remote/model'])
+    assert.equal(merged.length, definition.models.length + 1)
+    assert.equal(merged[0].label, '★ ☁ ' + model)
+    assert.equal(merged.at(-1).label, '☁ remote/model')
+    const headers = authHeaders({provider, key:'fixture'})
+    if (provider === 'gemini') assert.equal(headers['x-goog-api-key'], 'fixture')
+    else if (provider === 'claude') assert.equal(headers['x-api-key'], 'fixture')
+    else assert.equal(headers.Authorization, 'Bearer fixture')
+  }
+})
+
+test('IA · varios adjuntos preservan el texto y el orden del envío', () => {
+  for (const provider of ['openai', 'claude', 'gemini']) {
+    const body = provider === 'gemini'
+      ? {contents:[{parts:[{text:'prompt'}]}]}
+      : {messages:[{content:'prompt'}]}
+    for (const data of ['Yg==','YQ=='])
+      attachBody(body, provider, { data, mime:'image/png', name:'test.png' })
+    const parts = body.messages?.[0].content ?? body.contents[0].parts
+    assert.equal(parts.length, 3)
+    assert.match(JSON.stringify(parts[0]), /YQ==/)
+    assert.match(JSON.stringify(parts[1]), /Yg==/)
+    assert.equal(parts[2].text, 'prompt')
+  }
+})
