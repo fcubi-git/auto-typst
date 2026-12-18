@@ -136,6 +136,18 @@ export function errorLog(project, revision, refresh = () => {}, report = console
     get path() { return path },
     get volatile() { return volatile },
     clear() { data = empty(); legacy = []; save() },
+    history() {
+      if (!data.some(group => group.length)) return undefined
+      const [active, recent, older, failed] = data
+      return {
+        current: version === revision() ? active : [],
+        pendingRecheck: version === revision() ? [] : active,
+        recentlyFixed: recent,
+        previouslyFixed: older,
+        failedDrafts: failed,
+        frequencies: frequencies(data),
+      }
+    },
     context(files, file, projectScope) {
       return [0,1,3].flatMap(i => data[i].filter(row =>
         projectScope ? files.has(row.file) : row.file === file

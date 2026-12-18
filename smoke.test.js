@@ -733,7 +733,10 @@ test('historial · límites, vigencia, aislamiento, persistencia y borrado', asy
       ask: async prompt => {
         const doc = JSON.parse(prompt.split('\nDocumento: ')[1])
         assert.equal(doc.compilationErrors[0].message, 'unclosed')
-        assert.equal(prompt.includes('chapter-only'), context === 'project')
+        assert.equal(doc.compilationHistory.failedDrafts[0].message, 'chapter-only')
+        assert.equal(doc.compilationHistory.frequencies[0].count, 1)
+        assert.equal(!!doc.references?.['capitulos/tema1.typ'], context === 'project')
+        assert.ok(!prompt.includes('<!-- estado '))
         if (context === 'project') assert.equal(doc.compilationErrors[1].status, 'failed_draft')
         return { answer: 'ok' }
       },
@@ -748,6 +751,17 @@ test('historial · límites, vigencia, aislamiento, persistencia y borrado', asy
   }
   const resumed = open('a')
   assert.equal(resumed.data[1].length, 10)
+  assert.equal(resumed.history().frequencies[0].count, 61)
+  await propose({
+    log: resumed, files, current: () => true, instruction: 'Resume',
+    selection: { path: 'main.typ', action: 'create', before: '', selected: '', after: '' },
+    attachment: { name: 'tema.md', text: '# Tema' },
+    ask: async prompt => {
+      assert.match(prompt, /"frequencies":.*"count":61/)
+      assert.doesNotMatch(prompt, /Impedancia inductiva/)
+      return { answer: 'ok' }
+    },
+  })
   assert.equal(resumed.data[2][0].count, 51)
   assert.equal('line' in resumed.data[2][0], false)
   resumed.record([chapter], true)

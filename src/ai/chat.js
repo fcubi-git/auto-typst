@@ -168,7 +168,7 @@ export function chat(
     $('scope').textContent =
       file && config
         ? t(
-            'Se envía el adjunto al proveedor, sin el proyecto ni el historial. Hasta 3 reintentos con coste.',
+            'Se envía el adjunto al proveedor, sin los demás documentos. Hasta 3 reintentos con coste.',
           )
         : config && $('ai-context').value === 'project'
           ? t(
@@ -179,14 +179,7 @@ export function chat(
                 'Se envían el archivo activo, metadatos de imágenes del proyecto y conversación. Hasta 3 reintentos con coste.',
               )
             : t('Sin clave, los archivos permanecen en este dispositivo.')
-    if (config && !file)
-      $('scope').textContent +=
-        ' ' +
-        t(
-          $('ai-context').value === 'project'
-            ? 'Historial de compilación'
-            : 'Incluye hasta 8 errores del contexto.',
-        )
+    if (config) $('scope').textContent += ' ' + t('Incluye el historial de errores de todo el proyecto.')
   }
   $('ai-mode').addEventListener('change', () => {
     if ($('ai-mode').value === 'project') $('ai-context').value = 'project'
