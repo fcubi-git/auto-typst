@@ -150,11 +150,17 @@ test('DeepSeek · guardar sin consultar, error de red y reenvío sin perder la p
   await page.click('#settings-form .primary')
   expect(calls).toBe(0)
   await send(page, 'Mi pregunta')
-  await expect(page.locator('#history .notice').last()).toContainText('Conexión interrumpida')
+  await expect(page.locator('#history .notice').last()).toContainText(
+    'Conexión interrumpida',
+  )
   await expect(page.locator('#prompt')).toHaveValue('Mi pregunta')
   await page.click('#send')
-  await expect(page.locator('#history .notice').last()).toContainText('Saldo insuficiente')
-  await expect(page.locator('#history .notice').last()).not.toContainText('git-secret')
+  await expect(page.locator('#history .notice').last()).toContainText(
+    'Saldo insuficiente',
+  )
+  await expect(page.locator('#history .notice').last()).not.toContainText(
+    'git-secret',
+  )
   await page.click('#send')
   await expect(page.locator('#history .answer')).toHaveText('OK')
   await expect(page.locator('#history .notice')).toHaveCount(2)
@@ -217,7 +223,7 @@ test('adjuntos · conversión aislada, extracción y destino explícito', async 
   })
   await page.click('#connection-send')
   await expect(page.locator('#connection-result')).toContainText('Circuitos')
-  await page.click('#connection-confirm')
+  await expect(page.locator('#connection-result')).toBeVisible()
   await page.click('#connection-close')
   await page.click('#settings-form .primary')
   await expect(page.locator('#attach')).toBeEnabled()
@@ -246,7 +252,7 @@ test('adjuntos · conversión aislada, extracción y destino explícito', async 
       mimeType: 'application/octet-stream',
       buffer,
     })
-    await expect(page.locator('#destination')).toHaveValue('new')
+    await expect(page.locator('#destination')).toHaveValue('auto')
     await expect(page.locator('#ai-mode')).toBeHidden()
     await page.selectOption('#delivery', 'text')
     await send(page, 'Convierte este archivo a Typst')
@@ -325,7 +331,7 @@ test('adjuntos · prueba PDF elegido y rechazo del original sin reenvío', async
   })
   await page.click('#connection-send')
   await expect(page.locator('#connection-result')).toContainText('Circuitos')
-  await page.click('#connection-confirm')
+  await expect(page.locator('#connection-result')).toBeVisible()
   await page.click('#connection-close')
   await page.click('#settings-form .primary')
   await expect(page.locator('#attach')).toBeEnabled()
@@ -343,7 +349,7 @@ test('adjuntos · prueba PDF elegido y rechazo del original sin reenvío', async
   await expect(page.locator('#ai-mode')).toBeVisible()
 })
 
-test('adjuntos · una prueba fallida desactiva el clip y conserva el chat', async ({
+test('adjuntos · una prueba fallida permite probar otro formato y conserva el chat', async ({
   page,
 }) => {
   await page.route('https://generativelanguage.googleapis.com/**', (r) => {
@@ -372,8 +378,61 @@ test('adjuntos · una prueba fallida desactiva el clip y conserva el chat', asyn
   await expect(page.locator('#connection-report')).toContainText('415')
   await page.click('#connection-close')
   await page.click('#settings-form .primary')
-  await expect(page.locator('#attach')).toBeDisabled()
+  await expect(page.locator('#attach')).toBeEnabled()
   await expect(page.locator('#reply')).toBeEmpty()
   await send(page, 'Saludos')
   await expect(page.locator('#history .answer')).toContainText('Hola')
+})
+
+test('adjuntos · recordar el SVG tras rechazar e insertar la respuesta sin otra llamada', async ({
+  page,
+}) => {
+  const calls = []
+  const answer = 'Un gato con orejas #rosa y ojos de $5.'
+  await page.route('https://generativelanguage.googleapis.com/**', (route) => {
+    const prompt = route.request().postDataJSON().contents[0].parts[0].text
+    calls.push(prompt)
+    const result = calls.length === 1 ? { answer } : { source: 'Un gato.' }
+    return route.fulfill({
+      json: {
+        candidates: [
+          { content: { parts: [{ text: JSON.stringify(result) }] } },
+        ],
+      },
+    })
+  })
+  await page.click('[data-panel=chat]')
+  await page.click('#chat .settings')
+  await page.selectOption('#provider', 'gemini')
+  await page.fill('#key', 'mock')
+  await page.click('#settings-form .primary')
+  await expect(page.locator('#attach')).toBeEnabled()
+  await page.setInputFiles('#attachment', {
+    name: 'gato.svg',
+    mimeType: 'image/svg+xml',
+    buffer: Buffer.from('<svg><title>Mi gato</title></svg>'),
+  })
+  await send(page, 'Describe la imagen')
+  await expect(page.locator('.insert-response')).toBeVisible()
+  expect(calls[0]).toContain('Mi gato')
+  for (const prompt of [
+    'insertarlo en el punto actual',
+    'inserta la descripción donde está el cursor',
+  ]) {
+    await send(page, prompt)
+    await expect(page.locator('#diff summary')).toContainText('main.typ')
+    expect(calls.at(-1)).toContain(answer)
+    expect(calls.at(-1)).not.toContain('Circuitos')
+    await page.click('#reject')
+  }
+  await page.click('.insert-response')
+  await expect(page.locator('#diff')).toContainText(answer)
+  await page.click('#accept')
+  await expect(page.locator('#attached')).toBeHidden()
+  expect(calls).toHaveLength(3)
+  const zip = await JSZip.loadAsync(
+    await readFile(await (await download(page, 'export')).path()),
+  )
+  expect(await zip.file('main.typ').async('string')).toContain(answer)
+  expect(zip.file('gato.typ')).toBeNull()
 })

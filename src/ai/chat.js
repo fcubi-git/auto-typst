@@ -1,5 +1,5 @@
 import { secretField } from '../editor/secret-field.js'
-import { direct, prepare } from './attachment.js'
+import { direct, prepare, destination } from './attachment.js'
 import { listModels, modelOptions } from './providers.js'
 import { connection, prefix } from './connection.js'
 import { advanced, clean, dictation } from './advanced.js'
@@ -27,6 +27,7 @@ function log(message, type = 'answer', label) {
   p.append(message)
   $('history').append(p)
   $('messages').scrollTop = $('messages').scrollHeight
+  return p
 }
 
 function proposalStep(step, number) {
@@ -136,13 +137,21 @@ export function chat(
   }
   let file
   function setFile(next) {
+    if (file) turns.delete(file)
+    for (const button of $('history').querySelectorAll('.insert-response'))
+      button.remove()
     file = next
     $('attachment').value = ''
     $('attachment-name').textContent = file?.name || ''
-    $('destination').value = 'new'
+    $('destination').value = 'auto'
     $('delivery').value =
       file &&
-      config?.fileTest?.mode !== 'text' &&
+      file.type !== 'image/svg+xml' &&
+      !/\.svg$/i.test(file.name) &&
+      !(
+        config?.fileTest?.mode === 'text' &&
+        config.fileTest.types?.includes(file.type)
+      ) &&
       direct(config?.provider, file) &&
       (file.type === 'application/pdf' || file.type.startsWith('image/'))
         ? 'original'
@@ -169,6 +178,8 @@ export function chat(
     pending,
     busy = false
   function update() {
+    for (const button of $('history').querySelectorAll('.insert-response'))
+      button.disabled = busy || !!pending
     $('attached').hidden = !file
     $('ai-mode').hidden = !!file
     $('context-label').hidden = !!file
@@ -177,7 +188,7 @@ export function chat(
     for (const id of ['attach', 'detach', 'destination', 'delivery'])
       $(id).disabled = busy
     $('attach').disabled = $('attachment').disabled =
-      busy || !!pending || !(config?.fileTest || config?.pdfVerified)
+      busy || !!pending || !config?.key
     const original = $('delivery').options[1]
     original.disabled = !file || !direct(config?.provider, file)
     if (original.disabled) $('delivery').value = 'text'
@@ -209,7 +220,7 @@ export function chat(
       : t('Usa el engranaje para conectar tu proveedor de IA.')
     $('scope').textContent =
       file && config
-        ? t('Se envía el adjunto al proveedor, sin los demás documentos.')
+        ? t('Se envían el adjunto y su conversación, sin los demás documentos.')
         : config && $('ai-context').value === 'project'
           ? t(
               'Se envían todos los archivos de texto (incluidos SVG), metadatos de imágenes y conversación.',
@@ -512,17 +523,27 @@ export function chat(
     controller?.abort()
     status.textContent = t('Solicitud detenida.')
   }
-  $('ask').onsubmit = async (event) => {
+  $('ask').onsubmit = (event) => {
     event.preventDefault()
-    const instruction = $('prompt').value.trim()
+    return submit()
+  }
+  async function submit(literal) {
+    const instruction = literal
+      ? t('Insertar respuesta en el cursor')
+      : $('prompt').value.trim()
     if (!instruction || busy || !config || pending) return
     stopVoice()
     const selection = capture()
     selection.context = $('ai-context').value
     if (file) {
-      selection.action = $('destination').value === 'new' ? 'create' : 'cursor'
+      const target = literal
+        ? 'cursor'
+        : destination($('destination').value, instruction)
+      selection.action = target === 'new' ? 'create' : 'cursor'
       selection.label =
-        file.name + ' · ' + $('destination').selectedOptions[0].text
+        file.name +
+        ' · ' +
+        $('destination').querySelector('option[value=' + target + ']').text
       if (selection.action === 'cursor') {
         const model = ui.editor.getModel()
         const pos = ui.editor.getPosition()
@@ -539,16 +560,16 @@ export function chat(
       }
     }
     const version = revision()
-    const maxRetries = retryLimit(config.maxRetries)
+    const maxRetries = literal ? 0 : retryLimit(config.maxRetries)
     controller = new AbortController()
     const { signal } = controller
     busy = true
     update()
     log(instruction, 'question', selection.label)
-    $('prompt').value = ''
+    if (!literal) $('prompt').value = ''
     status.classList.remove('error')
     const thread = file
-      ? Symbol()
+      ? file
       : selection.context === 'project'
         ? 'project'
         : selection.path
@@ -556,9 +577,11 @@ export function chat(
     status.textContent = ''
     $('ai-stage').textContent = t('Pensando…')
     try {
-      const attachment = file
-        ? await prepare(file, $('delivery').value === 'original')
-        : undefined
+      const attachment = literal
+        ? { name: file.name }
+        : file
+          ? await prepare(file, $('delivery').value === 'original')
+          : undefined
       if (signal.aborted) return
       const {
         answer,
@@ -571,7 +594,7 @@ export function chat(
         local,
       } = await propose({
         attachment,
-        log: compilationLog,
+        log: literal ? undefined : compilationLog,
         origin: {
           provider: config.provider,
           model: clean(config.model, config.key),
@@ -589,6 +612,8 @@ export function chat(
           return compile(...args)
         },
         ask: (prompt, attempt) => {
+          if (literal)
+            return { source: '#text(' + JSON.stringify(literal) + ')' }
           const retry = attempt
             ? t('Corrigiendo con IA') + ' ' + attempt + '/' + maxRetries + ' · '
             : ''
@@ -609,7 +634,7 @@ export function chat(
           }, 1000)
           return debug.track(current, prompt, true, async (trace) => {
             try {
-              return await request(
+              const result = await request(
                 config,
                 prompt,
                 signal,
@@ -623,6 +648,15 @@ export function chat(
                 true,
                 trace,
               )
+              if (attachment && !signal.aborted && !attempt)
+                saveStatus(current, {
+                  fileTest: {
+                    mode: attachment.data ? 'original' : 'text',
+                    count: 1,
+                    types: [thread.type || 'application/octet-stream'],
+                  },
+                })
+              return result
             } catch (error) {
               if (
                 !signal.aborted &&
@@ -639,14 +673,21 @@ export function chat(
       })
       if (signal.aborted) return
       if (answer) {
-        if (!attachment)
-          turns.set(
-            thread,
-            [...history, { user: instruction, assistant: answer }].slice(-8),
-          )
-        log(answer, 'answer')
+        turns.set(
+          thread,
+          [...history, { user: instruction, assistant: answer }].slice(-8),
+        )
+        const bubble = log(answer, 'answer')
+        if (attachment) {
+          const insert = document.createElement('button')
+          insert.type = 'button'
+          insert.className = 'insert-response'
+          insert.textContent = t('Insertar respuesta en el cursor')
+          insert.onclick = () => submit(answer)
+          bubble.append(document.createElement('br'), insert)
+        }
         status.textContent = ''
-        $('prompt').value = ''
+        if (!literal) $('prompt').value = ''
         return
       }
       $('diff').replaceChildren()
@@ -698,13 +739,13 @@ export function chat(
           ? t('Archivos nuevos. El original se conserva.')
           : t('Compilación correcta. Revisa los cambios.')
       $('accept').textContent = t('Aceptar')
-      $('prompt').value = ''
+      if (!literal) $('prompt').value = ''
     } catch (error) {
       if (!signal.aborted) {
         status.textContent = ''
         notice(error.message)
       }
-      if (config) $('prompt').value = instruction
+      if (config && !literal) $('prompt').value = instruction
     } finally {
       busy = false
       update()
@@ -720,10 +761,10 @@ export function chat(
         $('prompt').focus()
     }
   }
-  function finish(message, failed = false) {
+  function finish(message, failed = false, rejected = false) {
     pending.restore()
     const path = pending.thread
-    if (!failed && typeof path === 'string')
+    if (!failed && !rejected)
       turns.set(
         path,
         [
@@ -732,7 +773,7 @@ export function chat(
         ].slice(-8),
       )
     pending = null
-    if (file) setFile()
+    if (file && !failed && !rejected) setFile()
     const archive = document.createElement('div')
     archive.className = 'archived-diff'
     for (const detail of [...$('diff').children]) {
@@ -747,7 +788,7 @@ export function chat(
     $('messages').scrollTop = $('messages').scrollHeight
   }
   $('reject').onclick = () =>
-    finish(t('Propuesta rechazada. Archivos sin cambios.'))
+    finish(t('Propuesta rechazada. Archivos sin cambios.'), false, true)
   $('accept').onclick = async () => {
     if (!pending || busy) return
     pending.restore()

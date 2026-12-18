@@ -117,7 +117,7 @@ test('diagnóstico · dos archivos, dictado y sistema aislados del informe', asy
     })),
   )
   await page.click('#connection-send')
-  await page.click('#connection-confirm')
+  await expect(page.locator('#connection-result')).toBeVisible()
   page.once('dialog', (d) => d.accept())
   await page.click('#connection-speech')
   await expect(page.locator('#connection-words')).toHaveValue('Palabra privada')
@@ -125,7 +125,7 @@ test('diagnóstico · dos archivos, dictado y sistema aislados del informe', asy
   await page.click('#connection-send')
   await expect(page.locator('#connection-result')).toHaveText('OK')
   await expect(report).not.toContainText(/privad|credencial/)
-  await expect(report).toContainText('Lectura confirmada')
+  await expect(report).toContainText('Adjuntos × 2')
   await page.click('#connection-close')
   await page.click('#settings-form .primary')
   await page.click('[data-panel=chat]')

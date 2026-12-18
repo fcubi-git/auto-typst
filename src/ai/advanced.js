@@ -23,7 +23,7 @@ export function advanced(current, retry) {
       t('Adjuntos') +
         ' · ' +
         (config?.fileTest || config?.pdfVerified
-          ? t('Verificado')
+          ? t('Envío con respuesta')
           : t('Sin verificar')),
     ]
       .filter(Boolean)

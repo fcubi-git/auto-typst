@@ -55,7 +55,6 @@ export function connection(save, storeModels) {
     controller,
     profile,
     lines,
-    pending,
     speaking = false
   function add(text) {
     lines.push(clean(text, profile.key))
@@ -68,12 +67,10 @@ export function connection(save, storeModels) {
     el('progress').hidden = !check
   }
   function clearTrial() {
-    pending = null
     trial.textContent = ''
     el('selection').hidden =
       words.hidden =
       el('result').hidden =
-      el('confirm').hidden =
       el('send').hidden =
         true
     el('voice').textContent = words.value = el('result').textContent = ''
@@ -161,22 +158,7 @@ export function connection(save, storeModels) {
     el('selection').hidden = el('send').hidden = false
   }
   el('format').onchange = () => {
-    pending = null
-    el('confirm').hidden = el('result').hidden = true
-  }
-  el('confirm').onclick = () => {
-    if (!pending) return
-    save(profile, { fileTest: pending })
-    add(
-      '✓ ' +
-        t('Lectura confirmada') +
-        ' · ' +
-        pending.mode +
-        ' × ' +
-        pending.count,
-    )
-    pending = null
-    el('confirm').hidden = true
+    el('result').hidden = true
   }
   el('send').onclick = async () => {
     stop()
@@ -200,9 +182,8 @@ export function connection(save, storeModels) {
     controller = new AbortController()
     const { signal } = controller
     const trace = {}
-    pending = null
     working(true)
-    el('confirm').hidden = el('result').hidden = true
+    el('result').hidden = true
     trial.textContent = t('Comprobando…')
     const start = performance.now()
     let sent = false
@@ -235,12 +216,13 @@ export function connection(save, storeModels) {
       el('result').textContent = clean(result.answer, profile.key)
       el('result').hidden = false
       if (!voice) {
-        pending = {
-          mode: native ? 'original' : 'text',
-          count: chosen.length,
-          types,
-        }
-        el('confirm').hidden = false
+        save(profile, {
+          fileTest: {
+            mode: native ? 'original' : 'text',
+            count: chosen.length,
+            types,
+          },
+        })
       }
       trial.textContent = voice
         ? t('El modelo ha respondido correctamente.')

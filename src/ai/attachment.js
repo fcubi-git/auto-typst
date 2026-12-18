@@ -1,5 +1,21 @@
 import { t } from '../i18n.js'
 
+export function destination(choice, instruction) {
+  if (choice !== 'auto') return choice
+  const text = instruction.normalize('NFD').replace(/\p{M}/gu, '')
+  if (
+    /\b(?:(?:nuevo|nou|new) (?:archivo|documento|fitxer|document|file)|(?:archivo|documento|fitxer|document) (?:nuevo|nou|aparte))\b/i.test(
+      text,
+    )
+  )
+    return 'new'
+  return /\b(?:cursor|punto actual|punt actual|current (?:point|position)|insert\w*|insereix\w*|pega\w*|paste|aqui|aci|here)\b/iu.test(
+    text,
+  )
+    ? 'cursor'
+    : 'new'
+}
+
 export function direct(provider, file) {
   return (
     provider !== 'deepseek' &&
