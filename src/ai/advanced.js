@@ -104,6 +104,7 @@ export function advanced(current, retry) {
                   : t(
                       'Sin respuesta HTTP accesible. CORS, red o tiempo de espera sin determinar.',
                     ),
+              info.method,
               info.reason,
               /^[A-Z_]{2,64}$/.test(info.finish) ? info.finish : '',
               Math.round(performance.now() - start) + ' ms',

@@ -105,7 +105,7 @@ async function connect(page, remember = false) {
 }
 async function ai(page) {
   await page.click('aside .settings')
-  await page.click('#ai-options summary')
+  await page.click('#tab-ai')
   await page.fill('#key', key)
   await connectAI(page)
 }
@@ -319,7 +319,7 @@ test('Mis proyectos · abrir una carpeta, guardar cambios y crear una copia inde
   await start(page)
   await page.click('#options')
   await expect(page.locator('#credits')).toContainText('F. Cubí')
-  await page.click('#gh-options summary')
+  await page.click('#tab-github')
   await page.fill('#github-defaults [name=repo]', repo)
   await page.fill('#github-defaults [name=branch]', 'main')
   await page.fill('#github-defaults [name=root]', 'clase')

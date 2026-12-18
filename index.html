@@ -467,7 +467,7 @@
       >
       <output>Cargando Typst…</output>
       <span id="release" title="Versión de Auto Typst"
-        >v31 · Oráculo indeciso 🔮🤷</span
+        >v32 · Tortuga fugaz 🐢💨</span
       >
       <span id="version"></span>
       <span id="position"></span>
@@ -795,6 +795,7 @@
         <textarea id="connection-words" rows="2" hidden aria-label="Dictado"></textarea>
         <small id="connection-voice" role="status"></small>
         <button id="connection-send" hidden>Enviar prueba</button>
+        <small id="connection-trial" role="status"></small>
         <p id="connection-result" hidden></p>
         <button id="connection-confirm" hidden>Confirmar lectura correcta</button>
       </fieldset>
@@ -1097,16 +1098,19 @@
     </dialog>
     <dialog id="settings">
       <h2>Opciones<button data-close title="Cerrar" data-icon="X"></button></h2>
-      <section id="appearance">
-        <h3>Apariencia</h3>
+      <nav role="tablist" aria-label="Opciones">
+        <button role="tab" id="tab-appearance" aria-controls="appearance">Apariencia</button>
+        <button role="tab" id="tab-github" aria-controls="gh-options">GitHub</button>
+        <button role="tab" id="tab-ai" aria-controls="ai-options">Modelo IA</button>
+      </nav>
+      <section role="tabpanel" id="appearance" aria-labelledby="tab-appearance">
         <label
           ><span>Modo oscuro</span
           ><input id="dark" type="checkbox" role="switch"
         /></label>
         <small>La hoja conserva los colores del documento.</small>
       </section>
-      <details id="gh-options">
-        <summary>GitHub<i data-icon="ChevronDown"></i></summary>
+      <section role="tabpanel" id="gh-options" aria-labelledby="tab-github" hidden>
         <form id="github-defaults">
           <small
             >Destino sugerido para proyectos sin vincular. Usa un repositorio
@@ -1126,9 +1130,8 @@
           <button class="primary">Guardar</button>
           <p role="status"></p>
         </form>
-      </details>
-      <details id="ai-options">
-        <summary>Configuración de IA<i data-icon="ChevronDown"></i></summary>
+      </section>
+      <section role="tabpanel" id="ai-options" aria-labelledby="tab-ai" hidden>
         <form id="settings-form">
           <fieldset id="controls">
             <label
@@ -1201,7 +1204,7 @@
           </fieldset>
         </form>
         <p id="config-error" class="error" role="alert"></p>
-      </details>
+      </section>
       <div id="credits">
         <span><span>Versión</span> <span id="release-credit"></span></span
         ><span><span>Autor</span> · F. Cubí</span>

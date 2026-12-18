@@ -1,3 +1,4 @@
+import { typstInstructions } from './typst-instructions.js'
 import { t } from '../i18n.js'
 import { download } from '../fs/zip-io.js'
 import { endpoint, request } from './byok-agent.js'
@@ -44,7 +45,10 @@ export function connection(save, storeModels) {
   const files = el('files')
   const state = el('state')
   const report = el('report')
-  let controller,
+  const trial = el('trial')
+  let check,
+    timer,
+    controller,
     profile,
     lines,
     pending,
@@ -55,12 +59,13 @@ export function connection(save, storeModels) {
     report.scrollTop = report.scrollHeight
   }
   function working(active) {
-    el('tests').disabled = el('model').disabled = active
-    el('cancel').hidden = !active
-    el('progress').hidden = !active
+    el('tests').disabled = active
+    el('cancel').hidden = !active && !check
+    el('progress').hidden = !check
   }
   function clearTrial() {
     pending = null
+    trial.textContent = ''
     el('selection').hidden =
       words.hidden =
       el('result').hidden =
@@ -84,6 +89,9 @@ export function connection(save, storeModels) {
   })
   function cancel() {
     controller?.abort()
+    check?.abort()
+    check = null
+    clearInterval(timer)
     stop()
     working(false)
   }
@@ -98,16 +106,19 @@ export function connection(save, storeModels) {
   dialog.onclose = reset
   el('cancel').onclick = () => {
     cancel()
-    state.textContent = t('Cancelado')
+    trial.textContent = state.textContent = t('Cancelado')
     add('— ' + t('Cancelado'))
   }
   el('model').onclick = () => {
     dialog.close()
     document.querySelector('#chat .settings').click()
   }
+  function snapshot() {
+    return report.textContent + (check ? '\n' + state.textContent : '')
+  }
   el('copy').onclick = async () => {
     try {
-      await navigator.clipboard.writeText(report.textContent)
+      await navigator.clipboard.writeText(snapshot())
       el('feedback').textContent = t('Copiado')
     } catch {
       const range = document.createRange()
@@ -122,10 +133,7 @@ export function connection(save, storeModels) {
     download(
       'auto-typst-ia.md',
       new Blob(
-        [
-          '# Auto Typst\n\n    ' +
-            report.textContent.replaceAll('\n', '\n    '),
-        ],
+        ['# Auto Typst\n\n    ' + snapshot().replaceAll('\n', '\n    ')],
         { type: 'text/markdown' },
       ),
     )
@@ -188,9 +196,8 @@ export function connection(save, storeModels) {
     const trace = {}
     pending = null
     working(true)
-    el('progress').removeAttribute('value')
     el('confirm').hidden = el('result').hidden = true
-    state.textContent = t('Comprobando…')
+    trial.textContent = t('Comprobando…')
     const start = performance.now()
     let sent = false
     try {
@@ -229,7 +236,7 @@ export function connection(save, storeModels) {
         }
         el('confirm').hidden = false
       }
-      state.textContent = voice
+      trial.textContent = voice
         ? t('El modelo ha respondido correctamente.')
         : t('Comprueba la lectura de todos los archivos.')
       add(
@@ -240,14 +247,14 @@ export function connection(save, storeModels) {
           ' · ' +
           Math.round(performance.now() - start) +
           ' ms · ' +
-          state.textContent,
+          trial.textContent,
       )
     } catch (error) {
       if (!signal.aborted) {
-        state.textContent = sent
+        trial.textContent = sent
           ? outcome(trace, error)
           : t('No se pudo preparar el archivo.')
-        add('✗ ' + label + ' · ' + state.textContent)
+        add('✗ ' + label + ' · ' + trial.textContent)
       }
     } finally {
       if (!signal.aborted) working(false)
@@ -256,19 +263,19 @@ export function connection(save, storeModels) {
 
   async function run(config) {
     profile = config
-    controller = new AbortController()
-    const { signal } = controller
+    check = new AbortController()
+    const { signal } = check
     lines = []
     clearTrial()
-    working(true)
+    working(false)
     el('progress').value = 0
     state.textContent = t('Comprobando…')
     dialog.showModal()
-    const url = new URL(endpoint(config))
+    const url = new URL(endpoint(config, true))
     const target =
       config.provider === 'generic'
         ? url.origin + '/…'
-        : url.origin + url.pathname
+        : url.origin + url.pathname + url.search
     add(
       document.getElementById('release').textContent.trim() +
         ' · ' +
@@ -286,8 +293,23 @@ export function connection(save, storeModels) {
     )
     const catalog = providers[config.provider].catalog
     const start = performance.now()
-    const finish = () => {
+    const waiting = new Set(['GET', 'POST'])
+    const tick = () => {
+      state.textContent =
+        t('Esperando respuesta…') +
+        ' ' +
+        [...waiting].join(' + ') +
+        ' · ' +
+        Math.floor((performance.now() - start) / 1000) +
+        ' s'
+    }
+    tick()
+    timer = setInterval(tick, 1000)
+    const finish = (method) => {
+      if (signal.aborted) return
+      waiting.delete(method)
       el('progress').value++
+      if (waiting.size) tick()
     }
     const lookup = async () => {
       if (!catalog) {
@@ -323,6 +345,8 @@ export function connection(save, storeModels) {
     )
     const trace = {
       system:
+        typstInstructions +
+        '\n' +
         'Devuelve únicamente JSON con el campo answer igual a la cadena "' +
         code +
         '".',
@@ -340,7 +364,7 @@ export function connection(save, storeModels) {
           trace,
         )
         if (signal.aborted) return
-        verified = !!trace.generated
+        verified = !!trace.json && String(result?.answer) === code
         add(
           '✓ POST · ' +
             outcome(trace) +
@@ -369,15 +393,20 @@ export function connection(save, storeModels) {
       }
     }
     await Promise.all([
-      lookup().finally(() => !signal.aborted && finish()),
-      generate().finally(() => !signal.aborted && finish()),
+      lookup().finally(() => finish('GET')),
+      generate().finally(() => finish('POST')),
     ])
     if (signal.aborted) return
-    working(false)
+    clearInterval(timer)
+    check = null
+    working(el('tests').disabled)
     state.textContent =
-      t(verified ? 'Verificado' : 'Sin verificar') + ' · ' + prefix(config.key)
-    add(t('Autenticación') + ' · ' + state.textContent)
-    add('— ' + t('Pruebas opcionales') + ' —')
+      t('Prueba de chat') +
+      ' · ' +
+      t(verified ? 'Verificado' : 'Sin verificar') +
+      ' · ' +
+      prefix(config.key)
+    add(state.textContent)
     save(config, { verified })
   }
   return { run, reset }

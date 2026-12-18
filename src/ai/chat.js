@@ -200,16 +200,16 @@ export function chat(
   }
   let lookup, draftCatalog
   const catalogs = new Map()
-  const diagnostics = connection(
-    (profile, changes) => {
-      if (profile !== config) return
-      const kind = 'ai.' + profile.provider
-      const persist = remembered(kind)
-      Object.assign(config, changes)
-      setCredential(kind, config, persist)
-      update()
-    },
-    (provider, ids) => catalogs.set(provider, ids),
+  function saveStatus(profile, changes) {
+    if (profile !== config) return
+    const kind = 'ai.' + profile.provider
+    const persist = remembered(kind)
+    Object.assign(config, changes)
+    setCredential(kind, config, persist)
+    update()
+  }
+  const diagnostics = connection(saveStatus, (provider, ids) =>
+    catalogs.set(provider, ids),
   )
   const select = $('models')
   const refresh = $('refresh-models')
@@ -270,7 +270,7 @@ export function chat(
       provider === 'generic'
         ? ''
         : (providers[provider].url ??
-          providers[provider].catalog + '/…:generateContent')
+          providers[provider].catalog + '/…:streamGenerateContent?alt=sse')
     $('custom-model').hidden = $('model').disabled = !!select.value
   }
   $('key').oninput = () => {
@@ -362,9 +362,35 @@ export function chat(
     populate(saved?.model)
   }
   $('provider').onchange = () => choose($('provider').value)
+  const tabs = Array.from(document.querySelectorAll('#settings [role=tab]'))
+  function showTab(tab) {
+    if (tab.id !== 'tab-ai') maskKey()
+    for (const item of tabs) {
+      const selected = tab === item
+      item.tabIndex = selected ? 0 : -1
+      item.setAttribute('aria-selected', String(selected))
+      $(item.getAttribute('aria-controls')).hidden = !selected
+    }
+  }
+  tabs.forEach((tab, index) => {
+    tab.onclick = () => showTab(tab)
+    tab.onkeydown = (event) => {
+      const next = {
+        ArrowRight: index + 1,
+        ArrowLeft: index - 1,
+        Home: 0,
+        End: tabs.length - 1,
+      }[event.key]
+      if (typeof next !== 'number') return
+      event.preventDefault()
+      const target = tabs[(next + tabs.length) % tabs.length]
+      showTab(target)
+      target.focus()
+    }
+  })
   for (const button of document.querySelectorAll('.settings')) {
     button.onclick = () => {
-      $('ai-options').open = button.id !== 'options'
+      showTab($(button.id === 'options' ? 'tab-appearance' : 'tab-ai'))
       $('settings-form').reset()
       $('provider').value = config?.provider ?? 'gemini'
       choose($('provider').value)
@@ -515,21 +541,47 @@ export function chat(
             ? t('Corrigiendo con IA') + ' ' + attempt + '/3 · '
             : ''
           $('ai-stage').textContent = retry + t('Esperando respuesta…')
-          return debug.track(config, prompt, true, (trace) =>
-            request(
-              config,
-              prompt,
-              signal,
-              (size) => {
-                if (!signal.aborted)
-                  $('ai-stage').textContent =
-                    retry + t('Recibiendo…') + ' ' + size
-              },
-              attachment,
-              true,
-              trace,
-            ),
-          )
+          const current = config
+          const start = performance.now()
+          let received = 0
+          const timer = setInterval(() => {
+            if (!signal.aborted)
+              $('ai-stage').textContent =
+                retry +
+                (received
+                  ? t('Recibiendo…') + ' ' + received
+                  : t('Esperando respuesta…')) +
+                ' · ' +
+                Math.floor((performance.now() - start) / 1000) +
+                ' s'
+          }, 1000)
+          return debug.track(current, prompt, true, async (trace) => {
+            try {
+              return await request(
+                config,
+                prompt,
+                signal,
+                (size) => {
+                  received = size
+                  if (!signal.aborted)
+                    $('ai-stage').textContent =
+                      retry + t('Recibiendo…') + ' ' + size
+                },
+                attachment,
+                true,
+                trace,
+              )
+            } catch (error) {
+              if (
+                !signal.aborted &&
+                (trace.timeout || [401, 403, 404, 429].includes(trace.http))
+              )
+                saveStatus(current, { verified: false })
+              throw error
+            } finally {
+              clearInterval(timer)
+            }
+          })
         },
         current: () => !signal.aborted && revision() === version,
       })

@@ -793,3 +793,29 @@ test('IA · varios adjuntos preservan el texto y el orden del envío', () => {
     assert.equal(parts[2].text, 'prompt')
   }
 })
+
+import { readGemini } from './src/ai/gemini-stream.js'
+
+test('Gemini · fragmentos UTF-8, sin razonamiento ni ediciones parciales', async () => {
+  function event(text, finishReason) {
+    const parts = [{ thought: true, text: 'omitido' }, { text }]
+    return 'data: ' + JSON.stringify({
+      candidates: [{ content: { parts }, finishReason }],
+    }) + '\r\n\r\n'
+  }
+  const bytes = new TextEncoder().encode(
+    ': keep-alive\r\n\r\n' + event('á') + event('β', 'STOP'),
+  )
+  const response = new Response(new ReadableStream({
+    start(controller) {
+      for (const byte of bytes) controller.enqueue(Uint8Array.of(byte))
+      controller.close()
+    },
+  }))
+  const progress = []
+  const result = await readGemini(response, n => progress.push(n))
+  assert.equal(result.candidates[0].content.parts[0].text, 'áβ')
+  assert.deepEqual(progress, [1, 2])
+  await assert.rejects(readGemini(new Response(event('parcial'))), /incompleta/)
+  await assert.rejects(readGemini(new Response(event('a', 'MAX_TOKENS'))), /larga/)
+})

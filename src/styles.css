@@ -1197,8 +1197,7 @@ dialog button + button {
 #new-project summary i:last-child {
   margin-left: auto;
 }
-#new-project[open] summary i:last-child,
-#settings details[open] summary i {
+#new-project[open] summary i:last-child {
   transform: rotate(180deg);
 }
 #new-project[open] summary {
@@ -1212,26 +1211,31 @@ dialog button + button {
   max-height: calc(100dvh - 65px);
   overflow: auto;
 }
-#appearance {
-  padding: 14px 0 0;
-}
-#appearance h3 {
-  margin: 0 0 9px;
-  font-size: 14px;
-  color: var(--green);
-}
-#appearance label,
-#settings details summary {
+#settings { width: min(475px, 96vw); }
+#settings [role=tablist] {
   display: flex;
-  justify-content: space-between;
-  align-items: center;
+  padding: 4px;
+  background: var(--soft);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  gap: 3px;
+  margin-bottom: 16px;
 }
-#settings details summary {
+#settings [role=tab] {
+  margin: 0;
+  flex: 1;
+  padding: 8px 3px;
+  justify-content: center;
   font-weight: 600;
-  padding: 14px 0;
-  border-top: 1px solid var(--line);
-  border-radius: 0;
+  font-size: 13px;
 }
+#settings [aria-selected=true] { color: white; background: #086441; }
+#appearance label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+#connection-trial { font-weight: 600; }
 #dark {
   appearance: none;
   cursor: pointer;

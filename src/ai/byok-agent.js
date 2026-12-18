@@ -1,3 +1,4 @@
+import { readGemini } from './gemini-stream.js'
 import { typstInstructions, foreignMarkup } from './typst-instructions.js'
 import { attachBody } from './attachment.js'
 import { deepSeekFailure, readDeepSeek } from './deepseek.js'
@@ -10,10 +11,15 @@ import { encode, decode } from '../fs/opfs-manager.js'
 import { providers, authHeaders } from './providers.js'
 export { providers }
 
-export function endpoint({ provider, model, url }) {
+export function endpoint({ provider, model, url }, stream = false) {
   if (!model.trim()) throw Error(t('Indica el modelo'))
   if (provider === 'gemini')
-    return geminiBase + '/' + encodeURIComponent(model) + ':generateContent'
+    return (
+      geminiBase +
+      '/' +
+      encodeURIComponent(model) +
+      (stream ? ':streamGenerateContent?alt=sse' : ':generateContent')
+    )
   if (provider !== 'generic') {
     if (!providers[provider]?.url) throw Error(t('Proveedor desconocido'))
     return providers[provider].url
@@ -65,8 +71,11 @@ export async function request(
     : [attachment]
   for (const part of parts)
     if (part?.data) attachBody(body, config.provider, part)
-  const url = endpoint(config)
-  const timeout = AbortSignal.timeout(deep ? 240000 : 60000)
+  const url = endpoint(config, gemini)
+  const timeout = AbortSignal.timeout(
+    trace?.system ? 90000 : deep || gemini ? 240000 : 60000,
+  )
+  if (trace && gemini) trace.method = 'streamGenerateContent'
   let data, streamed
   try {
     const response = await fetch(url, {
@@ -89,6 +98,11 @@ export async function request(
     if (!response.ok && deep) throw deepSeekFailure(response.status)
     if (!response.ok) throw Error(t('Proveedor HTTP ') + response.status)
     if (deep) streamed = await readDeepSeek(response, progress)
+    else if (
+      gemini &&
+      response.headers.get('content-type')?.includes('text/event-stream')
+    )
+      data = await readGemini(response, progress)
     else data = await response.json()
   } catch (error) {
     if (signal?.aborted) throw error

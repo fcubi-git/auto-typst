@@ -123,3 +123,165 @@ test('diagnóstico · dos archivos, dictado y sistema aislados del informe', asy
   await page.click('[data-panel=chat]')
   await expect(page.locator('#attach')).toBeEnabled()
 })
+
+test('Gemini · catálogo disponible y POST pendiente no bloquean archivos ni dictado', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    window.SpeechRecognition = class {
+      start() {
+        this.onresult({
+          resultIndex: 0,
+          results: [[{ transcript: 'Prueba de voz' }]],
+        })
+        this.onend()
+      }
+      abort() {}
+    }
+  })
+  let release
+  const pause = new Promise((resolve) => {
+    release = resolve
+  })
+  await page.route(
+    'https://generativelanguage.googleapis.com/**',
+    async (route) => {
+      const req = route.request()
+      if (req.method() === 'GET')
+        return route.fulfill({
+          json: {
+            models: [
+              {
+                name: 'models/gemini-flash-latest',
+                supportedGenerationMethods: ['generateContent'],
+              },
+            ],
+          },
+        })
+      const body = req.postDataJSON()
+      const answer =
+        body.systemInstruction?.parts[0].text.match(/\d{6}/)?.[0] ?? 'OK'
+      if (body.systemInstruction) await pause
+      return route.fulfill({
+        json: {
+          candidates: [
+            { content: { parts: [{ text: JSON.stringify({ answer }) }] } },
+          ],
+        },
+      })
+    },
+  )
+  await page.goto('/')
+  await expect(page.locator('output')).toContainText('ms')
+  await page.click('#byok')
+  await page.fill('#key', 'mock-credencial')
+  await page.click('#settings-form .primary')
+  try {
+    await expect(page.locator('#connection-report')).toContainText(
+      'Modelo incluido',
+    )
+    await expect(page.locator('#connection-upload')).toBeEnabled({
+      timeout: 1500,
+    })
+    await expect(page.locator('#connection-speech')).toBeEnabled()
+    const picker = page.waitForEvent('filechooser')
+    await page.click('#connection-upload')
+    await (
+      await picker
+    ).setFiles({
+      name: 'prueba.txt',
+      mimeType: 'text/plain',
+      buffer: Buffer.from('abc'),
+    })
+    await page.click('#connection-send')
+    await expect(page.locator('#connection-result')).toHaveText('OK')
+    page.once('dialog', (d) => d.accept())
+    await page.click('#connection-speech')
+    await expect(page.locator('#connection-words')).toHaveValue('Prueba de voz')
+    await page.click('#connection-send')
+    await expect(page.locator('#connection-report')).toContainText(
+      '✓ Dictado · HTTP 200',
+    )
+    await expect(page.locator('#connection-state')).toContainText('POST')
+  } finally {
+    release()
+  }
+  await expect(page.locator('#connection-state')).toContainText('Verificado')
+})
+
+test('pestañas de opciones y Gemini · un chat agotado retira la verificación', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    const timeout = AbortSignal.timeout.bind(AbortSignal)
+    AbortSignal.timeout = (ms) => timeout(ms === 240000 ? 200 : ms)
+  })
+  let streaming = false
+  await page.route(
+    'https://generativelanguage.googleapis.com/**',
+    async (route) => {
+      const req = route.request()
+      if (req.method() === 'GET') return route.abort()
+      streaming = req.url().endsWith(':streamGenerateContent?alt=sse')
+      const body = req.postDataJSON()
+      const system = body.systemInstruction.parts[0].text
+      if (!system.includes('campo answer igual')) return
+      const code = system.match(/\d{6}/)[0]
+      const chunk = {
+        candidates: [
+          {
+            content: { parts: [{ text: JSON.stringify({ answer: code }) }] },
+            finishReason: 'STOP',
+          },
+        ],
+      }
+      return route.fulfill({
+        contentType: 'text/event-stream',
+        body: 'data: ' + JSON.stringify(chunk) + '\n\n',
+      })
+    },
+  )
+  await page.goto('/')
+  await expect(page.locator('output')).toContainText('ms')
+  await page.click('#options')
+  await expect(page.locator('#appearance')).toBeVisible()
+  await page.click('#tab-github')
+  await expect(page.locator('#github-defaults')).toBeVisible()
+  await expect(page.locator('#appearance')).toBeHidden()
+  await page.press('#tab-github', 'ArrowRight')
+  await expect(page.locator('#settings-form')).toBeVisible()
+  await expect(page.locator('#github-defaults')).toBeHidden()
+  await page.fill('#key', 'mock-credencial')
+  await page.click('#settings-form .primary')
+  await expect(page.locator('#connection-state')).toContainText('Verificado')
+  expect(streaming).toBe(true)
+  await page.click('#connection-close')
+  await page.click('[data-panel=chat]')
+  await page.fill('#prompt', 'Mi pregunta')
+  await page.click('#send')
+  await expect(page.locator('#reply')).toContainText('Tiempo de espera')
+  await expect(page.locator('#byok')).toContainText('Sin verificar')
+  await expect(page.locator('#prompt')).toHaveValue('Mi pregunta')
+})
+
+test('Gemini · recibir JSON equivocado no verifica el chat', async ({
+  page,
+}) => {
+  await page.route('https://generativelanguage.googleapis.com/**', (route) =>
+    route.request().method() === 'GET'
+      ? route.abort()
+      : route.fulfill({
+          json: {
+            candidates: [
+              { content: { parts: [{ text: '{"answer":"incorrecto"}' }] } },
+            ],
+          },
+        }),
+  )
+  await page.goto('/')
+  await expect(page.locator('output')).toContainText('ms')
+  await page.click('#byok')
+  await page.fill('#key', 'mock-credencial')
+  await page.click('#settings-form .primary')
+  await expect(page.locator('#connection-state')).toContainText('Sin verificar')
+})
