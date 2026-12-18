@@ -56,10 +56,51 @@ export async function listGeminiModels(key, signal, trace = {}) {
 export async function geminiError(response, trace) {
   const { status } = response
   const data = await response.json().catch(() => null)
-  const error = data?.error
-  const reason = error?.details?.find?.((item) => item.reason)?.reason
-  if (trace && /^[A-Z0-9_]{2,64}$/.test(reason)) trace.reason = reason
+  return describeGeminiError(
+    status,
+    data?.error,
+    trace,
+    response.headers.get('retry-after'),
+  )
+}
+
+export function describeGeminiError(status, error, trace, retry) {
+  const reason = error?.details?.find?.((item) => item?.reason)?.reason
+  const details = Array.isArray(error?.details) ? error.details : []
+  const delay = retry || details.find((item) => item?.retryDelay)?.retryDelay
+  const codes = [error?.status, reason].filter((code) =>
+    [
+      'INVALID_ARGUMENT',
+      'PERMISSION_DENIED',
+      'UNAUTHENTICATED',
+      'NOT_FOUND',
+      'FAILED_PRECONDITION',
+      'RESOURCE_EXHAUSTED',
+      'INTERNAL',
+      'UNAVAILABLE',
+      'DEADLINE_EXCEEDED',
+      'API_KEY_HTTP_REFERRER_BLOCKED',
+      'API_KEY_INVALID',
+      'API_KEY_EXPIRED',
+      'API_KEY_SERVICE_BLOCKED',
+      'SERVICE_DISABLED',
+      'BILLING_DISABLED',
+      'RATE_LIMIT_EXCEEDED',
+      'QUOTA_EXCEEDED',
+    ].includes(code),
+  )
+  if (typeof delay === 'string' && /^\d{1,7}(?:\.\d+)?s?$/.test(delay))
+    codes.push('Retry-After ' + parseFloat(delay) + ' s')
+  if (trace) trace.reason = codes.join(' · ')
   const msg = error?.message ?? ''
+  if (trace)
+    trace.blocked =
+      codes.some((c) =>
+        /API_KEY|BILLING_DISABLED|SERVICE_DISABLED|RESOURCE_EXHAUSTED|PERMISSION_DENIED/.test(
+          c,
+        ),
+      ) ||
+      /leaked|reported as compromised|api key (not valid|expired)/i.test(msg)
   let label
   if (/leaked|reported as compromised/i.test(msg))
     label =
@@ -89,6 +130,8 @@ export async function geminiError(response, trace) {
   else if (status === 400)
     label =
       'Google rechazó la petición. Revisa la clave y la compatibilidad del modelo.'
+  else if (status === 503 && /high demand|overload|capacity/i.test(msg))
+    label = 'Google indica saturación del modelo. Reintenta más tarde.'
   else if (status >= 500) label = 'Gemini no está disponible temporalmente.'
   else label = 'No se pudo conectar con Google.'
   return Error('Gemini · HTTP ' + status + ' · ' + t(label))

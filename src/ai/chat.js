@@ -346,6 +346,7 @@ export function chat(
     $('key').value = ''
     $('ai-remember').checked = remembered('ai.' + provider)
     $('forget').disabled = !saved
+    $('gemini-notice').hidden = provider !== 'gemini'
     $('gemini-catalog').hidden = generic
     $('model-legend').hidden = generic
     refresh.hidden = generic

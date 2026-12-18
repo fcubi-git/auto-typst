@@ -1,7 +1,8 @@
+import { describeGeminiError } from './gemini-models.js'
 import { t } from '../i18n.js'
 
 // Keep incomplete events across TCP chunks. Never apply truncated edits.
-export async function readGemini(response, progress) {
+export async function readGemini(response, progress, trace) {
   const reader = response.body.pipeThrough(new TextDecoderStream()).getReader()
   let buffer = '',
     text = '',
@@ -15,8 +16,11 @@ export async function readGemini(response, progress) {
       .join('\n')
     if (!payload || payload === '[DONE]') return
     const chunk = JSON.parse(payload)
-    if (chunk.error)
-      throw Error(t('Proveedor HTTP ') + (Number(chunk.error.code) || 500))
+    if (chunk.error) {
+      const code = Number(chunk.error.code) || 500
+      if (trace) trace.streamError = code
+      throw describeGeminiError(code, chunk.error, trace)
+    }
     promptFeedback = chunk.promptFeedback ?? promptFeedback
     const candidate = chunk.candidates?.[0]
     if (!candidate) return

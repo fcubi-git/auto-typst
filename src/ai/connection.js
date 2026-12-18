@@ -1,3 +1,4 @@
+import { checkGemini } from './gemini-check.js'
 import { typstInstructions } from './typst-instructions.js'
 import { t } from '../i18n.js'
 import { download } from '../fs/zip-io.js'
@@ -12,7 +13,10 @@ export const prefix = (key) =>
 
 function outcome(trace, error) {
   if (trace.timeout || error?.name === 'TimeoutError')
-    return t('Tiempo de espera agotado. Prueba un modelo más rápido.')
+    return (
+      (trace.http ? 'HTTP ' + trace.http + ' · CORS ✓ · ' : '') +
+      t('Tiempo de espera agotado. Prueba un modelo más rápido.')
+    )
   const hint = {
     400: 'Revisa la clave, el modelo y el formato.',
     401: 'Clave rechazada.',
@@ -268,6 +272,8 @@ export function connection(save, storeModels) {
     lines = []
     clearTrial()
     working(false)
+    const gemini = config.provider === 'gemini'
+    el('progress').max = gemini ? 5 : 2
     el('progress').value = 0
     state.textContent = t('Comprobando…')
     dialog.showModal()
@@ -282,7 +288,7 @@ export function connection(save, storeModels) {
         new Date().toISOString(),
     )
     add(config.provider + ' · ' + config.model + ' · ' + prefix(config.key))
-    add(location.origin + '\nPOST ' + target)
+    add(location.origin + (gemini ? '' : '\nPOST ' + target))
     add(
       'Content-Type: application/json · ' +
         (config.provider === 'gemini'
@@ -294,11 +300,13 @@ export function connection(save, storeModels) {
     const catalog = providers[config.provider].catalog
     const start = performance.now()
     const waiting = new Set(['GET', 'POST'])
+    let stage = ''
     const tick = () => {
       state.textContent =
         t('Esperando respuesta…') +
         ' ' +
         [...waiting].join(' + ') +
+        stage +
         ' · ' +
         Math.floor((performance.now() - start) / 1000) +
         ' s'
@@ -335,6 +343,7 @@ export function connection(save, storeModels) {
                 : 'Modelo ausente del catálogo',
             ),
         )
+        return ids
       } catch (error) {
         if (!signal.aborted)
           add('✗ GET ' + catalog + ' · ' + outcome(trace, error))
@@ -351,12 +360,34 @@ export function connection(save, storeModels) {
         code +
         '".',
     }
+    const prompt =
+      'Diagnóstico Auto Typst. Devuelve en JSON el código de las instrucciones del sistema.'
+    const catalogReady = lookup().finally(() => finish('GET'))
     let verified = false
     const generate = async () => {
+      if (gemini) {
+        let steps = 0
+        verified = await checkGemini(
+          config,
+          signal,
+          catalogReady,
+          { system: trace.system, prompt, code },
+          (label) => {
+            stage = ' · ' + label
+            if (steps++) el('progress').value++
+            if (steps > 4) el('progress').max++
+            tick()
+          },
+          add,
+          outcome,
+        )
+        stage = ''
+        return
+      }
       try {
         const result = await request(
           config,
-          'Diagnóstico Auto Typst. Devuelve en JSON el código de las instrucciones del sistema.',
+          prompt,
           signal,
           undefined,
           undefined,
@@ -393,9 +424,11 @@ export function connection(save, storeModels) {
       }
     }
     await Promise.all([
-      lookup().finally(() => finish('GET')),
+      catalogReady,
       generate().finally(() => finish('POST')),
-    ])
+    ]).catch((error) => {
+      if (!signal.aborted) throw error
+    })
     if (signal.aborted) return
     clearInterval(timer)
     check = null

@@ -1,4 +1,11 @@
 {
+  "Gemini realiza hasta 4 pruebas y, si falla, puede probar otros 2 modelos sin cambiar tu selección.": ["Gemini runs up to 4 tests and may try 2 other models on failure without changing your selection.", "Gemini fa fins a 4 proves i, si falla, pot provar 2 models més sense canviar la selecció."],
+  "Google indica saturación del modelo. Reintenta más tarde.": ["Google reports the model is overloaded. Try again later.", "Google indica que el model està saturat. Torna-ho a provar més tard."],
+  "El texto simple funcionó, pero falló la petición con streaming.": ["Plain text worked, but the streaming request failed.", "El text simple ha funcionat, però ha fallat la petició amb streaming."],
+  "Texto simple": ["Plain text", "Text simple"],
+  "Alternativa": ["Alternative", "Alternativa"],
+  "Puedes seleccionar este modelo en «Cambiar modelo»": ["Select this model under “Change model”", "Pots seleccionar este model en «Canvia el model»"],
+  "Respuesta distinta de la esperada": ["Unexpected response", "Resposta diferent de l’esperada"],
   "Modelo IA": ["AI model", "Model d’IA"],
   "Prueba de chat": ["Chat test", "Prova de xat"],
   "Diagnóstico de IA": ["AI diagnostics", "Diagnòstic d’IA"],

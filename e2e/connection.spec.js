@@ -224,6 +224,10 @@ test('pestañas de opciones y Gemini · un chat agotado retira la verificación'
       if (req.method() === 'GET') return route.abort()
       streaming = req.url().endsWith(':streamGenerateContent?alt=sse')
       const body = req.postDataJSON()
+      if (!body.systemInstruction)
+        return route.fulfill({
+          json: { candidates: [{ content: { parts: [{ text: 'OK' }] } }] },
+        })
       const system = body.systemInstruction.parts[0].text
       if (!system.includes('campo answer igual')) return
       const code = system.match(/\d{6}/)[0]

@@ -71,11 +71,14 @@ export async function request(
     : [attachment]
   for (const part of parts)
     if (part?.data) attachBody(body, config.provider, part)
-  const url = endpoint(config, gemini)
+  const streaming = gemini && !trace?.plainHTTP
+  if (gemini && trace?.plainText) delete body.generationConfig
+  const url = endpoint(config, streaming)
   const timeout = AbortSignal.timeout(
-    trace?.system ? 90000 : deep || gemini ? 240000 : 60000,
+    trace?.limitMs ?? (trace?.system ? 90000 : deep || gemini ? 240000 : 60000),
   )
-  if (trace && gemini) trace.method = 'streamGenerateContent'
+  if (trace && gemini)
+    trace.method = streaming ? 'streamGenerateContent' : 'generateContent'
   let data, streamed
   try {
     const response = await fetch(url, {
@@ -87,7 +90,12 @@ export async function request(
       referrerPolicy: gemini ? 'origin' : 'no-referrer',
       signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
     })
-    if (trace) trace.http = response.status
+    if (trace) {
+      trace.http = response.status
+      trace.sse = !!response.headers
+        .get('content-type')
+        ?.includes('text/event-stream')
+    }
     if (!response.ok && gemini) throw await geminiError(response, trace)
     if (attachment?.data && [400, 413, 415, 422].includes(response.status))
       throw Error(
@@ -102,7 +110,7 @@ export async function request(
       gemini &&
       response.headers.get('content-type')?.includes('text/event-stream')
     )
-      data = await readGemini(response, progress)
+      data = await readGemini(response, progress, trace)
     else data = await response.json()
   } catch (error) {
     if (signal?.aborted) throw error
@@ -143,6 +151,7 @@ export async function request(
   if (!text) throw Error(t('Respuesta vacía del proveedor'))
   try {
     if (trace) trace.generated = true
+    if (gemini && trace?.plainText) return { answer: text.trim() }
     const parsed = JSON.parse(
       text.trim().replace(/^```(?:json)?\s*|\s*```$/g, ''),
     )
