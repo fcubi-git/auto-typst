@@ -1,0 +1,502 @@
+import 'monaco-editor/features/codicon/register.js'
+import 'monaco-editor/editor/contrib/find/browser/findController.js'
+import './typst-language.js'
+import { t } from '../i18n.js'
+import * as monaco from 'monaco-editor/editor/editor.api.js'
+import EditorWorker from 'monaco-editor/editor/editor.worker.js?worker'
+import { decode } from '../fs/opfs-manager.js'
+import { isImage, copyImageCode } from './insert.js'
+import { icon } from './icons.js'
+
+self.MonacoEnvironment = { getWorker: () => new EditorWorker() }
+const $ = (s) => document.querySelector(s)
+export function setup(project, change, report, include, compile) {
+  const dark = $('#dark')
+  dark.checked = document.documentElement.classList.contains('dark')
+  const theme = () => (dark.checked ? 'studio-dark' : 'studio')
+  dark.onchange = () => {
+    document.documentElement.classList.toggle('dark', dark.checked)
+    monaco.editor.setTheme(theme())
+    localStorage.setItem('auto-typst.theme', dark.checked ? 'dark' : 'light')
+  }
+  const family = $('#editor-font')
+  const size = $('#editor-size')
+  const sample = $('#editor-sample')
+  const fonts = {
+    default: 'Consolas, "Liberation Mono", monospace',
+    jetbrains: '"JetBrains Mono", monospace',
+    source: '"Source Code Pro", monospace',
+  }
+  for (let px = 10; px <= 32; px++) size.add(new Option(px + ' px', String(px)))
+  family.value = localStorage.getItem('auto-typst.font') || 'default'
+  size.value = localStorage.getItem('auto-typst.fontSize') || '14'
+  if (!family.value) family.value = 'default'
+  if (!size.value) size.value = '14'
+  function typography() {
+    const fontSize = Number(size.value)
+    const fontFamily = fonts[family.value]
+    sample.style.fontFamily = fontFamily
+    sample.style.fontSize = size.value + 'px'
+    if (family.value !== 'default')
+      document.fonts
+        .load(fontSize + 'px ' + fontFamily)
+        .then(() => monaco.editor.remeasureFonts())
+        .catch(report)
+    return { fontSize, fontFamily, lineHeight: Math.round(fontSize * 1.62) }
+  }
+  const editor = monaco.editor.create($('#editor'), {
+    model: null,
+    theme: theme(),
+    matchBrackets: 'always',
+    bracketPairColorization: { enabled: true },
+    automaticLayout: true,
+    minimap: { enabled: false },
+    wordWrap: 'on',
+    ...typography(),
+    autoIndent: 'none',
+    renderLineHighlight: 'none',
+    folding: false,
+    lineDecorationsWidth: 12,
+    overviewRulerLanes: 0,
+    hideCursorInOverviewRuler: true,
+    scrollbar: { verticalScrollbarSize: 8 },
+    wordWrapBreakAfterCharacters: ' \t-',
+
+    lineNumbersMinChars: 3,
+    scrollBeyondLastLine: false,
+    padding: { top: 14 },
+    unicodeHighlight: { ambiguousCharacters: false },
+  })
+  family.onchange = size.onchange = () => {
+    editor.updateOptions(typography())
+    localStorage.setItem('auto-typst.font', family.value)
+    localStorage.setItem('auto-typst.fontSize', size.value)
+  }
+  const models = new Map(),
+    tabs = new Map(),
+    states = new Map()
+  const worker = new Worker(
+    new URL('../spellcheck/hunspell.worker.js', import.meta.url),
+    { type: 'module' },
+  )
+  let active,
+    request = 0,
+    timeout
+  let wordCount = 0
+  function position() {
+    const pos = editor.getPosition()
+    if (pos)
+      $('#position').textContent =
+        'Ln ' +
+        pos.lineNumber +
+        ' · Col ' +
+        pos.column +
+        ' · ' +
+        wordCount +
+        t(' palabras')
+  }
+  editor.onDidChangeCursorPosition(position)
+
+  const showProblems = (open) => {
+    $('#issues').hidden = !open
+    $('#diagnostics').setAttribute('aria-expanded', open)
+  }
+  $('#diagnostics').onclick = () => showProblems($('#issues').hidden)
+  let hadErrors = false
+  function problems() {
+    const issues = $('#issues')
+    issues.replaceChildren()
+    const counts = { error: 0, warning: 0, info: 0 }
+    for (const [file, model] of models) {
+      for (const marker of monaco.editor.getModelMarkers({
+        resource: model.uri,
+      })) {
+        const {
+          severity,
+          startLineNumber: line,
+          startColumn: col,
+          message,
+        } = marker
+        const button = document.createElement('button')
+        button.className =
+          severity === 8 ? 'error' : severity === 4 ? 'warning' : 'info'
+        counts[button.className]++
+        button.textContent = file + ':' + line + ':' + col + '  ' + message
+        button.onclick = () => {
+          open(file)
+          editor.setPosition({ lineNumber: line, column: col })
+          editor.revealLineInCenter(line)
+          editor.focus()
+        }
+        issues.append(button)
+      }
+    }
+    $('#counts').textContent =
+      counts.error +
+      t(' errores · ') +
+      counts.warning +
+      t(' avisos · ') +
+      counts.info +
+      t(' ortografía')
+    if (!issues.children.length) issues.textContent = t('Sin problemas')
+    if (counts.error && !hadErrors) showProblems(true)
+    hadErrors = !!counts.error
+  }
+  function mark(diagnostics) {
+    for (const [file, model] of models) {
+      const entries = diagnostics.filter(
+        (d) => d.file === file && d.severity !== 'hint',
+      )
+      monaco.editor.setModelMarkers(
+        model,
+        'typst',
+        entries.map((d) => ({
+          severity: d.severity === 'error' ? 8 : 4,
+          message: d.message,
+          startLineNumber: d.line || 1,
+          startColumn: d.column || 1,
+          endLineNumber: d.line || 1,
+          endColumn: (d.column || 1) + 1,
+        })),
+      )
+    }
+    problems()
+    for (const d of diagnostics)
+      if (!models.has(d.file))
+        $('#issues').append('\n' + d.file + ' ' + d.message)
+  }
+  function spell() {
+    clearTimeout(timeout)
+    const id = ++request
+    const lang = $('#lang').value
+    timeout = setTimeout(async () => {
+      try {
+        const files = new Map([[active, editor.getValue()]])
+        const tokens = await compile(files, 'words', active)
+        if (id !== request) return
+        wordCount = tokens.length
+        position()
+        if (lang !== 'Off') worker.postMessage({ id, lang, tokens })
+      } catch (error) {
+        if (id === request) report(error)
+      }
+    }, 300)
+  }
+  $('#lang').value = localStorage.getItem('auto-typst.dictionary') || 'Off'
+  $('#lang').onchange = () => {
+    localStorage.setItem('auto-typst.dictionary', $('#lang').value)
+    for (const model of models.values())
+      monaco.editor.setModelMarkers(model, 'spellcheck', [])
+    problems()
+    spell()
+  }
+  worker.onerror = (e) => report(e.message)
+  worker.onmessage = ({ data: { id, errors, error } }) => {
+    if (id !== request) return
+    if (error) return report(error)
+    const model = editor.getModel()
+    monaco.editor.setModelMarkers(
+      model,
+      'spellcheck',
+      errors.map(({ word, offset }) => {
+        const { lineNumber, column } = model.getPositionAt(offset)
+        return {
+          severity: 2,
+          startLineNumber: lineNumber,
+          endLineNumber: lineNumber,
+          startColumn: column,
+          endColumn: column + word.length,
+          message: t('Revisar «') + word + '»',
+        }
+      }),
+    )
+    problems()
+  }
+  function open(path) {
+    if ($('#workspace').hidden) $('[data-panel=workspace]').click()
+    if (active) states.set(active, editor.saveViewState())
+    active = path
+    if (!tabs.has(path)) {
+      const tab = document.createElement('button')
+      tab.append(icon('FileText'), path.split('/').pop())
+      tab.title = path
+      tab.onclick = () => open(path)
+      tabs.set(path, tab)
+      $('#tabs').append(tab)
+    }
+    for (const [name, tab] of tabs)
+      tab.classList.toggle('active', name === path)
+    for (const button of document.querySelectorAll('#files [data-path]'))
+      button.classList.toggle('active', button.dataset.path === path)
+    tabs.get(path).scrollIntoView({ block: 'nearest', inline: 'nearest' })
+    editor.setModel(models.get(path))
+    if (states.has(path)) editor.restoreViewState(states.get(path))
+    wordCount = 0
+    position()
+    spell()
+  }
+  function action(iconName, label, handler) {
+    const button = document.createElement('button')
+    button.className = 'file-action'
+    button.title = label
+    button.setAttribute('aria-label', label)
+    button.append(icon(iconName))
+    button.onclick = (event) => {
+      event.preventDefault()
+      event.stopPropagation()
+      handler()
+    }
+    return button
+  }
+  function forget(paths) {
+    if (paths.includes(active)) open('main.typ')
+    for (const path of paths) {
+      tabs.get(path)?.remove()
+      tabs.delete(path)
+      states.delete(path)
+      models.get(path)?.dispose()
+      models.delete(path)
+    }
+  }
+  let syncingPaths = false
+  function tree(files = project.files) {
+    const root = $('#files')
+    const collapsed = new Set(
+      [...root.querySelectorAll('details:not([open])>summary')].map(
+        (n) => n.dataset.folder,
+      ),
+    )
+    $('#root-folder').setAttribute('aria-pressed', 'true')
+    const menu = $('#file-actions')
+    menu.hidePopover()
+    root.replaceChildren()
+    const dirs = new Map()
+    const folders = [...project.files.folders].map((path) => [path + '/', null])
+    for (const [path, bytes] of [...folders, ...files].sort(([a], [b]) =>
+      a === 'main.typ' ? -1 : b === 'main.typ' ? 1 : a.localeCompare(b),
+    )) {
+      let parent = root,
+        key = ''
+      const parts = path.split('/')
+      const name = parts.pop()
+      for (const part of parts) {
+        key += part + '/'
+        if (!dirs.has(key)) {
+          const folder = document.createElement('details')
+          folder.open = !collapsed.has(key.slice(0, -1))
+          const label = document.createElement('summary')
+          const path = key.slice(0, -1)
+          const title = document.createElement('span')
+          title.textContent = part
+          label.dataset.folder = path
+          title.title = path + ' · F2'
+          label.append(
+            title,
+            action('Trash2', t('Eliminar') + ' · ' + path, () =>
+              ui.remove(path, true),
+            ),
+          )
+
+          folder.append(label)
+          parent.insertBefore(folder, parent.querySelector(':scope > .row'))
+          dirs.set(key, folder)
+        }
+        parent = dirs.get(key)
+      }
+      if (!name) continue
+      const item = document.createElement('button')
+      item.dataset.path = path
+      item.draggable = path !== 'main.typ'
+      if (item.draggable) item.setAttribute('aria-keyshortcuts', 'F2')
+      item.classList.toggle('active', path === active)
+      item.textContent = name
+      item.title = path
+      const row = document.createElement('div')
+      row.className = 'row'
+      row.append(item)
+      parent.append(row)
+      if (path !== 'main.typ')
+        row.append(
+          action('Trash2', t('Eliminar') + ' · ' + path, () =>
+            ui.remove(path, false),
+          ),
+        )
+      if (isImage(path)) {
+        item.title = t('Insertar ') + path
+        item.onclick = () => ui.insertImage(path)
+        const copy = action(
+          'FileInput',
+          t('Copiar código Typst') + ' · ' + path,
+          () => copyImageCode(path, editor),
+        )
+        copy.className = 'include'
+        item.after(copy)
+        continue
+      }
+      if (
+        /^errores-typst(-\d+)?\.md$/.test(path) &&
+        decode(bytes).startsWith('<!-- Auto Typst · historial v1')
+      ) {
+        item.onclick = () => $('#show-errors').click()
+        continue
+      }
+      if (!path.endsWith('.typ')) {
+        item.onclick = () => item.focus()
+        continue
+      }
+      if (!models.has(path)) {
+        const model = monaco.editor.createModel(
+          decode(bytes),
+          'typst',
+          monaco.Uri.from({ scheme: 'file', path: '/' + path }),
+        )
+        models.set(path, model)
+        model.onDidChangeContent(() => {
+          if (!syncingPaths) change(path, model.getValue())
+          if (path === active) spell()
+        })
+      }
+      item.onclick = () => open(path)
+      item.after(
+        action('Eye', t('Abrir en vista previa') + ' · ' + path, () =>
+          ui.previewFile(path),
+        ),
+      )
+      if (path !== 'main.typ') {
+        const add = document.createElement('button')
+        add.className = 'include'
+        add.title = t('Incluir ') + path + t(' en main.typ')
+        add.setAttribute('aria-label', add.title)
+        add.append(icon('FileInput'))
+        add.onclick = () => include(path)
+        item.after(add)
+      }
+    }
+    for (const row of root.querySelectorAll('.row')) {
+      const [item, ...actions] = row.children
+      if (!actions.length) continue
+      actions.forEach((action) => action.remove())
+      const more = document.createElement('button')
+      more.className = 'file-action'
+      more.textContent = '···'
+      more.title = t('Opciones') + ' · ' + item.dataset.path
+      more.setAttribute('aria-haspopup', 'true')
+      more.onclick = () => {
+        menu.replaceChildren()
+        for (const action of actions) {
+          const button = document.createElement('button')
+          button.append(
+            action.firstElementChild.cloneNode(true),
+            action.title.split(' · ')[0],
+          )
+          button.onclick = () => {
+            menu.hidePopover()
+            action.click()
+          }
+          menu.append(button)
+        }
+        const rect = more.getBoundingClientRect()
+        menu.showPopover()
+        menu.style.left =
+          Math.max(4, Math.min(innerWidth - menu.offsetWidth - 5, rect.left)) +
+          'px'
+        menu.style.top =
+          Math.min(innerHeight - menu.offsetHeight - 5, rect.bottom + 3) + 'px'
+      }
+      row.append(more)
+    }
+  }
+  // Keep the original models and their undo stacks untouched until acceptance.
+  function stage(drafts, focus) {
+    const original = new Map(models),
+      prior = active,
+      view = editor.saveViewState()
+    const files = new Map(project.files)
+    const previousTabs = new Set(tabs.keys())
+    const staged = []
+    for (const [path, text] of drafts) {
+      const model = monaco.editor.createModel(text, 'typst')
+      models.set(path, model)
+      staged.push(model)
+      files.set(path, text)
+    }
+    editor.updateOptions({ readOnly: true })
+    tree(files)
+    open(focus)
+    const before = original.get(focus)?.getValue() ?? ''
+    const after = models.get(focus).getValue()
+    let index = 0
+    while (index < before.length && before[index] === after[index]) index++
+    const position = models.get(focus).getPositionAt(index)
+    editor.setPosition(position)
+    editor.revealPositionInCenter(position)
+    const locked = [
+      ...document.querySelectorAll(
+        '#menus,.ribbon,#add,#add-folder,#tree-upload,#files .include,#files button:not([data-path$=".typ"]),#entrypoint,#entry-label,#download,#current-project,#locale,#saved,.settings',
+      ),
+    ].filter((el) => !el.inert)
+    for (const el of locked) el.inert = true
+    document.body.classList.add('reviewing')
+    let done = false
+    return () => {
+      if (done) return
+      done = true
+      document.body.classList.remove('reviewing')
+      for (const el of locked) el.inert = false
+      models.clear()
+      for (const [path, model] of original) models.set(path, model)
+      tree()
+      open(prior)
+      editor.restoreViewState(view)
+      for (const [path, tab] of tabs)
+        if (!previousTabs.has(path)) {
+          tab.remove()
+          tabs.delete(path)
+          states.delete(path)
+        }
+      for (const model of staged) model.dispose()
+      editor.updateOptions({ readOnly: false })
+    }
+  }
+  tree()
+  open('main.typ')
+  const ui = {
+    editor,
+    stage,
+    forget,
+    relocate({ moved, edits }) {
+      const current = moved.get(active) ?? active
+      const reopened = [...tabs.keys()].filter((p) => moved.has(p))
+      const view = editor.saveViewState()
+      forget([...moved.keys()])
+      ui.tree()
+      syncingPaths = true
+      try {
+        for (const [path, bytes] of edits) {
+          if (moved.has(path)) continue
+          const model = models.get(path)
+          model.pushStackElement()
+          model.pushEditOperations(
+            [],
+            [{ range: model.getFullModelRange(), text: decode(bytes) }],
+            () => null,
+          )
+          model.pushStackElement()
+        }
+      } finally {
+        syncingPaths = false
+      }
+      for (const path of reopened) open(moved.get(path))
+      open(current)
+      editor.restoreViewState(view)
+    },
+    models,
+    mark,
+    tree,
+    open,
+    get active() {
+      return active
+    },
+  }
+  return ui
+}

@@ -1,0 +1,1100 @@
+{
+  "Proyecto sin vínculo con GitHub": ["Project not linked to GitHub", "Projecte sense vincle amb GitHub"],
+  "Información del vínculo": ["Link details", "Informació del vincle"],
+  "Contraer carpetas": ["Collapse folders", "Replega les carpetes"],
+  "Abrir en vista previa": ["Open in preview", "Obri en previsualització"],
+  "Interfaz": ["Interface", "Interfície"],
+  "Opciones de envío": ["Send options", "Opcions d’enviament"],
+  "Guardar en GitHub…": ["Save to GitHub…", "Guarda en GitHub…"],
+  "Abrir desde GitHub…": ["Open from GitHub…", "Obri des de GitHub…"],
+  "Envío con respuesta": ["Response received", "Enviament amb resposta"],
+  "Según la petición": ["Follow request", "Segons la petició"],
+  "Insertar respuesta en el cursor": ["Insert response at cursor", "Insereix la resposta al cursor"],
+  "Se envían el adjunto y su conversación, sin los demás documentos.": ["The attachment and its conversation are sent without other documents.", "S’envien l’adjunt i la seua conversa, sense els altres documents."],
+  "F2 o clic derecho para renombrar. Arrastra un archivo para moverlo.": ["F2 or right-click to rename. Drag a file to move it.", "F2 o clic dret per a canviar el nom. Arrossega un fitxer per a moure’l."],
+  "Renombrar o mover": ["Rename or move", "Canvia el nom o mou"],
+  "Nuevo nombre": ["New name", "Nom nou"],
+  "Carpeta de destino": ["Destination folder", "Carpeta de destinació"],
+  "Conserva la extensión del archivo Typst.": ["Keep the Typst file extension.", "Conserva l’extensió del fitxer Typst."],
+  "Se actualizarán las rutas directas en Typst. Revisa las rutas con variables. GitHub conservará la ruta anterior.": ["Literal Typst paths will be updated. Check paths with variables. GitHub will keep the old path.", "S’actualitzaran les rutes directes en Typst. Revisa les rutes amb variables. GitHub conservarà la ruta anterior."],
+  "Carpeta raíz": ["Root folder", "Carpeta arrel"],
+  "Código Typst": ["Typst code", "Codi Typst"],
+  "Copiar código Typst": ["Copy Typst code", "Copia el codi Typst"],
+  "Código copiado al portapapeles. Puedes pegarlo en cualquier archivo Typst del proyecto.": ["Code copied to the clipboard. Paste it into any Typst file in this project.", "Codi copiat al porta-retalls. Pots apegar-lo en qualsevol fitxer Typst del projecte."],
+  "El navegador no permitió la copia. Copia el texto seleccionado o insértalo en el cursor.": ["Clipboard access was blocked. Copy the selected text or insert it at the cursor.", "El navegador no ha permés la còpia. Copia el text seleccionat o inserix-lo al cursor."],
+  "Primer archivo (opcional)": ["First file (optional)", "Primer fitxer (opcional)"],
+  "Se eliminará del proyecto local. Revisa las referencias en el texto. GitHub conservará su copia.": ["This will be deleted locally. Check references in your text. GitHub will keep its copy.", "S’eliminarà del projecte local. Revisa les referències en el text. GitHub conservarà la còpia."],
+  "Reintentos automáticos": ["Automatic retries", "Reintents automàtics"],
+  "La primera comprobación es local. Cada reintento pide otra propuesta a la IA y consume cuota.": ["The first check runs locally. Each retry requests another AI proposal and uses quota.", "La primera comprovació és local. Cada reintent demana una altra proposta a la IA i consumix quota."],
+  "Estoy comprobando por primera vez si el código Typst que propongo compila.": ["I’m checking whether my Typst code compiles for the first time.", "Estic comprovant per primera vegada si el codi Typst que propose compila."],
+  "Estoy comprobando el código Typst por segunda vez.": ["I’m checking the Typst code for the second time.", "Estic comprovant el codi Typst per segona vegada."],
+  "Estoy comprobando el código Typst por tercera vez.": ["I’m checking the Typst code for the third time.", "Estic comprovant el codi Typst per tercera vegada."],
+  "Estoy comprobando el código Typst por cuarta vez.": ["I’m checking the Typst code for the fourth time.", "Estic comprovant el codi Typst per quarta vegada."],
+  "La propuesta no compila. Voy a rehacerla a partir de los errores de compilación.": ["The proposal didn’t compile. I’ll revise it using the compiler errors.", "La proposta no compila. La refaré a partir dels errors de compilació."],
+  "He usado LaTeX o Markdown. Voy a convertirlo a Typst.": ["I used LaTeX or Markdown. I’ll convert it to Typst.", "He usat LaTeX o Markdown. Ho convertiré a Typst."],
+  "No he podido generar una propuesta válida. Inténtalo de otra forma.": ["I couldn’t generate a valid proposal. Try a different approach.", "No he pogut generar una proposta vàlida. Intenta-ho d’una altra manera."],
+  "Color de la interfaz": ["Interface color", "Color de la interfície"],
+  "Verde": ["Green", "Verd"],
+  "Rojo pastel": ["Pastel red", "Roig pastel"],
+  "Azul fuerte": ["Deep blue", "Blau intens"],
+  "Violeta": ["Violet", "Violeta"],
+  "Fuente del editor": ["Editor font", "Tipus de lletra de l’editor"],
+  "Predeterminada": ["Default", "Predeterminada"],
+  "Tamaño": ["Size", "Mida"],
+  "Diagnosticar": ["Run diagnostics", "Diagnostica"],
+  "Diagnosticar prueba la conexión sin guardar ni enviar tu proyecto. Puede consumir cuota.": ["Diagnostics test the connection without saving settings or sending your project. This may use quota.", "El diagnòstic prova la connexió sense guardar la configuració ni enviar el projecte. Pot consumir quota."],
+  "Gemini realiza hasta 4 pruebas y, si falla, puede probar otros 2 modelos sin cambiar tu selección.": ["Gemini runs up to 4 tests and may try 2 other models on failure without changing your selection.", "Gemini fa fins a 4 proves i, si falla, pot provar 2 models més sense canviar la selecció."],
+  "Google indica saturación del modelo. Reintenta más tarde.": ["Google reports the model is overloaded. Try again later.", "Google indica que el model està saturat. Torna-ho a provar més tard."],
+  "El texto simple funcionó, pero falló la petición con streaming.": ["Plain text worked, but the streaming request failed.", "El text simple ha funcionat, però ha fallat la petició amb streaming."],
+  "Texto simple": ["Plain text", "Text simple"],
+  "Alternativa": ["Alternative", "Alternativa"],
+  "Puedes seleccionar este modelo en «Cambiar modelo»": ["Select this model under “Change model”", "Pots seleccionar este model en «Canvia el model»"],
+  "Respuesta distinta de la esperada": ["Unexpected response", "Resposta diferent de l’esperada"],
+  "Modelo IA": ["AI model", "Model d’IA"],
+  "Prueba de chat": ["Chat test", "Prova de xat"],
+  "Diagnóstico de IA": ["AI diagnostics", "Diagnòstic d’IA"],
+  "Copiar informe": ["Copy report", "Copia l’informe"],
+  "Descargar MD": ["Download MD", "Baixa MD"],
+  "Cambiar modelo": ["Change model", "Canvia el model"],
+  "Pruebas opcionales": ["Optional tests", "Proves opcionals"],
+  "Los archivos o el texto dictado se envían al proveedor al pulsar «Enviar prueba». Puede consumir cuota.": ["Files or dictated text are sent to the provider when you press “Send test”. This may use quota.", "En prémer «Envia la prova» s’envien els fitxers o el text dictat al proveïdor. Pot consumir quota."],
+  "Probar archivos": ["Test files", "Prova fitxers"],
+  "Probar dictado": ["Test dictation", "Prova el dictat"],
+  "Dictado": ["Dictation", "Dictat"],
+  "Enviar prueba": ["Send test", "Envia la prova"],
+  "Al guardar se consultan los modelos y se prueba el chat sin enviar tu proyecto. Puede consumir cuota.": ["Saving checks the model list and tests chat without your project. This may use quota.", "En guardar es consulten els models i es prova el xat sense enviar el projecte. Pot consumir quota."],
+  "★ Sugerido · ☁ Catálogo del proveedor": ["★ Suggested · ☁ Provider catalog", "★ Suggerit · ☁ Catàleg del proveïdor"],
+  "Guardar y diagnosticar": ["Save and diagnose", "Guarda i diagnostica"],
+  "Adjuntos": ["Attachments", "Adjunts"],
+  "Sin respuesta HTTP accesible. CORS, red o tiempo de espera sin determinar.": ["No accessible HTTP response. CORS, network or timeout undetermined.", "Sense resposta HTTP accessible. CORS, xarxa o temps d’espera sense determinar."],
+  "Revisa la clave, el modelo y el formato.": ["Check the key, model and format.", "Revisa la clau, el model i el format."],
+  "Clave rechazada.": ["Key rejected.", "Clau rebutjada."],
+  "Revisa el saldo.": ["Check balance.", "Revisa el saldo."],
+  "Revisa permisos, restricciones y región.": ["Check permissions, restrictions and region.", "Revisa els permisos, les restriccions i la regió."],
+  "Revisa la URL y el modelo.": ["Check the URL and model.", "Revisa l’URL i el model."],
+  "Reduce el tamaño del envío.": ["Reduce the request size.", "Reduïx la mida de l’enviament."],
+  "Formato rechazado.": ["Format rejected.", "Format rebutjat."],
+  "Revisa cuota y frecuencia.": ["Check quota and rate limits.", "Revisa la quota i la freqüència."],
+  "Texto reconocido": ["Text recognized", "Text reconegut"],
+  "Comprueba la lectura de todos los archivos.": ["Check that all files were read correctly.", "Comprova la lectura de tots els fitxers."],
+  "No se pudo preparar el archivo.": ["Could not prepare the file.", "No s’ha pogut preparar el fitxer."],
+  "Catálogo manual": ["Manual catalog", "Catàleg manual"],
+  "Modelo incluido": ["Model listed", "Model inclòs"],
+  "Modelo ausente del catálogo": ["Model missing from catalog", "Model absent del catàleg"],
+  "Generación de texto": ["Text generation", "Generació de text"],
+  "Instrucciones de sistema": ["System instructions", "Instruccions de sistema"],
+  "Autenticación": ["Authentication", "Autenticació"],
+  "Escuchando…": ["Listening…", "Escoltant…"],
+  "Sin comprobar": ["Untested", "Sense comprovar"],
+  "Errores actuales": ["Current errors", "Errors actuals"],
+  "Últimos errores corregidos": ["Recently fixed errors", "Últims errors corregits"],
+  "Errores anteriores resueltos": ["Older resolved errors", "Errors anteriors resolts"],
+  "Propuestas fallidas de IA": ["Failed AI proposals", "Propostes fallides d’IA"],
+  "Frecuencia acumulada del proyecto": ["Project totals by error type", "Freqüència acumulada del projecte"],
+  "Historial de compilación": ["Compilation history", "Historial de compilació"],
+  "Historial": ["History", "Historial"],
+  "Solo se registran errores de compilación de propuestas de IA, con proveedor y modelo. El historial se guarda en Markdown. Se incluye en el ZIP, en GitHub y en todos los contextos de IA.": ["Only compilation errors in AI proposals are recorded, with provider and model. The Markdown history is included in ZIP, GitHub and all AI contexts.", "Només es registren errors de compilació de propostes d’IA, amb proveïdor i model. L’historial es guarda en Markdown. i s’inclou en el ZIP, GitHub i tots els contextos d’IA."],
+  "No se pudo acceder al historial local.": ["Local history unavailable.", "No s’ha pogut accedir a l’historial local."],
+  "Sin errores registrados.": ["No errors recorded.", "Sense errors registrats."],
+  "Borrar historial": ["Clear history", "Esborra l’historial"],
+  "Propuesta de IA": ["AI draft", "Proposta d’IA"],
+  "Anteriormente": ["Previous", "Anterior"],
+  "Corrigiendo con IA": ["AI correction", "Corregint amb IA"],
+  "Incluye los fallos de propuestas de IA del proyecto.": ["Includes failed AI proposals’ diagnostics for this project.", "Inclou els errors de les propostes d’IA del projecte."],
+  "Mostrar clave": ["Show key", "Mostra la clau"],
+  "Ocultar clave": ["Hide key", "Amaga la clau"],
+  "Avanzado": ["Advanced", "Avançat"],
+  "Copiar diagnóstico": ["Copy diagnostics", "Copia el diagnòstic"],
+  "Prompt completo": ["Full prompt", "Prompt complet"],
+  "Copiar prompt": ["Copy prompt", "Copia el prompt"],
+  "Comprobar PDF": ["Test PDF", "Comprova PDF"],
+  "La prueba usa un PDF generado localmente y puede consumir cuota.": ["The test uses a locally generated PDF and may consume quota.", "La prova usa un PDF generat localment i pot consumir quota."],
+  "Puede incluir el documento, el historial y datos personales. Revisa el texto antes de compartirlo.": ["May include the document, history and personal data. Review before sharing.", "Pot incloure el document, l’historial i dades personals. Revisa el text abans de compartir-lo."],
+  "Verificado": ["Verified", "Verificat"],
+  "Sin verificar": ["Unverified", "Sense verificar"],
+  "Usa Ctrl+C para copiar.": ["Use Ctrl+C to copy.", "Usa Ctrl+C per a copiar."],
+  "Comprobando…": ["Checking…", "Comprovant…"],
+  "Copiado": ["Copied", "Copiat"],
+  "Cancelado": ["Cancelled", "Cancel·lat"],
+  "Cancelar cambio": ["Cancel change", "Cancel·la el canvi"],
+  "Dictar instrucción": ["Dictate instruction", "Dicta la instrucció"],
+  "Dictado no disponible en este navegador.": ["Dictation is unavailable in this browser.", "El dictat no està disponible en este navegador."],
+  "El navegador puede enviar audio a su servicio de reconocimiento de voz. ¿Activar el dictado?": ["Your browser may send audio to its speech recognition service. Enable dictation?", "El navegador pot enviar àudio al servici de reconeixement de veu. Vols activar el dictat?"],
+  "No se pudo dictar. Revisa el micrófono y sus permisos.": ["Dictation failed. Check your microphone and permissions.", "No s’ha pogut dictar. Revisa el micròfon i els permisos."],
+  "Contexto": ["Context", "Context"],
+  "Archivo actual": ["Current file", "Fitxer actual"],
+  "Proyecto": ["Project", "Projecte"],
+  "Nuevo": ["New", "Nou"],
+  "Abrir…": ["Open…", "Obri…"],
+  "Guardar copia como…": ["Save a copy as…", "Guarda una còpia com a…"],
+  "Ctrl+Mayús+S": ["Ctrl+Shift+S", "Ctrl+Maj+S"],
+  "Buscar proyecto…": ["Search projects…", "Busca un projecte…"],
+  "Guardar solo aquí": ["Save locally only", "Guarda només ací"],
+  "La copia necesita otra carpeta.": ["Choose another folder for the copy.", "La còpia necessita una altra carpeta."],
+  "La propuesta contiene LaTeX o Markdown. No se aplicaron cambios.": ["The proposal contains LaTeX or Markdown. No changes were made.", "La proposta conté LaTeX o Markdown. No s’han aplicat canvis."],
+  "Adjuntar archivo": ["Attach file", "Adjunta un fitxer"],
+  "Adjuntar": ["Attach", "Adjunta"],
+  "Quitar adjunto": ["Remove attachment", "Lleva l'adjunt"],
+  "Enviar como": ["Send as", "Envia com a"],
+  "Extraer texto en el navegador": ["Extract text in the browser", "Extrau el text al navegador"],
+  "Enviar archivo original": ["Send original file", "Envia el fitxer original"],
+  "Destino del adjunto": ["Attachment destination", "Destinació de l'adjunt"],
+  "Nuevo archivo .typ": ["New .typ file", "Fitxer .typ nou"],
+  "Convierte este archivo a Typst…": ["Convert this file to Typst…", "Converteix este fitxer a Typst…"],
+  "El adjunto supera los 20 MB.": ["The attachment exceeds 20 MB.", "L'adjunt supera els 20 MB."],
+  "No se pudo extraer texto. Prueba el envío original con un modelo compatible.": ["Could not extract text. Try sending the original with a compatible model.", "No s'ha pogut extraure text. Prova a enviar l'original amb un model compatible."],
+  "El texto supera los 200 000 caracteres. Divide el documento.": ["Text exceeds 200,000 characters. Split the document.", "El text supera els 200 000 caràcters. Dividix el document."],
+  "Solicitud con adjunto rechazada. Prueba extraer texto o cambiar de modelo. HTTP ": ["Attachment request rejected. Try extracting text or switching models. HTTP ", "Sol·licitud amb adjunt rebutjada. Prova a extraure text o a canviar de model. HTTP "],
+  "Al conectar se comprueba la lectura de un PDF de prueba sin tus archivos. Puede consumir cuota.": ["Connecting tests PDF reading without your files. This may use quota.", "En connectar es comprova la lectura d’un PDF de prova sense els teus fitxers. Pot consumir quota."],
+  "Plantilla": ["Template", "Plantilla"],
+  "Proyecto en blanco": ["Blank project", "Projecte en blanc"],
+  "Opciones": ["Options", "Opcions"],
+  "Apariencia": ["Appearance", "Aparença"],
+  "Modo oscuro": ["Dark mode", "Mode fosc"],
+  "La hoja conserva los colores del documento.": [
+    "The page keeps the document colours.",
+    "El full conserva els colors del document."
+  ],
+  "Compilando…": ["Compiling…", "Compilant…"],
+  "Ver propuesta": ["View proposal", "Mostra la proposta"],
+  "Vista previa de la propuesta": [
+    "Proposal preview",
+    "Vista prèvia de la proposta"
+  ],
+  "Ideas": ["Ideas", "Idees"],
+  "Sugerencias para la IA": ["AI prompt ideas", "Suggeriments per a la IA"],
+  "Elige una idea para añadirla al mensaje. Puedes editarla antes de enviarla.": [
+    "Choose an idea to add to your message. You can edit it before sending.",
+    "Tria una idea per a afegir-la al missatge. Pots editar-la abans d'enviar-la."
+  ],
+  "Partitura horizontal": ["Single-line score", "Partitura horitzontal"],
+  "Atajos de Windows": ["Windows shortcuts", "Dreceres de Windows"],
+  "Ciclo científico": ["Scientific method", "Cicle científic"],
+  "Circuito RLC": ["RLC circuit", "Circuit RLC"],
+  "Cronograma AND": ["AND timing diagram", "Cronograma AND"],
+  "Del sensor al procesador": [
+    "Sensor to processor",
+    "Del sensor al processador"
+  ],
+  "Mapa de Karnaugh": ["Karnaugh map", "Mapa de Karnaugh"],
+  "Secuencia web": ["Web sequence", "Seqüència web"],
+  "Dibujo vectorial": ["Vector drawing", "Dibuix vectorial"],
+  "Gráficas de datos": ["Data plots", "Gràfics de dades"],
+  "Crea con Scoryst una partitura horizontal de cuatro compases en do mayor y 4/4. Haz que los dos primeros sean una pregunta y los otros dos una respuesta. Añade un ejercicio de solfeo.": [
+    "Use Scoryst to compose a single-line score of four bars in C major and 4/4. Make the first two a question and the last two an answer. Add a sight-reading exercise.",
+    "Crea amb Scoryst una partitura horitzontal de quatre compassos en do major i 4/4. Fes que els dos primers siguen una pregunta i els altres dos una resposta. Afig un exercici de solfeig."
+  ],
+  "Prepara con Keyle una chuleta de diez atajos de Windows para clase. Agrúpalos por ventanas, edición y capturas. Dibuja las teclas y añade un pequeño reto.": [
+    "Use Keyle to make a classroom guide to ten Windows shortcuts. Group them by windows, editing and screenshots. Draw the keys and add a short challenge.",
+    "Prepara amb Keyle una guia de deu dreceres de Windows per a classe. Agrupa-les per finestres, edició i captures. Dibuixa les tecles i afig un repte breu."
+  ],
+  "Diseña con Fletcher un diagrama de flujo para diagnosticar por qué no imprime una impresora. Incluye decisiones de sí o no y una vuelta a la prueba inicial.": [
+    "Use Fletcher to draw a troubleshooting flowchart for a printer that will not print. Include yes/no decisions and a loop back to the initial test.",
+    "Dissenya amb Fletcher un diagrama de flux per a diagnosticar per què no imprimeix una impressora. Inclou decisions de sí o no i una tornada a la prova inicial."
+  ],
+  "Dibuja con Zap un circuito RLC serie con fuente de alterna, resistencia de 100 Ω, bobina de 50 mH y condensador de 10 µF. Indica el sentido de la corriente y calcula la resonancia.": [
+    "Use Zap to draw a series RLC circuit with an AC source, a 100 Ω resistor, a 50 mH inductor and a 10 µF capacitor. Mark the current direction and calculate the resonant frequency.",
+    "Dibuixa amb Zap un circuit RLC en sèrie amb font alterna, resistència de 100 Ω, bobina de 50 mH i condensador de 10 µF. Indica el sentit del corrent i calcula la ressonància."
+  ],
+  "Crea con Digidraw un cronograma de ocho intervalos para dos señales A y B y su salida XOR. Explica cuándo cambia la salida.": [
+    "Use Digidraw to create an eight-step timing diagram with signals A and B and their XOR output. Explain when the output changes.",
+    "Crea amb Digidraw un cronograma de huit intervals per a dos senyals A i B i l'eixida XOR. Explica quan canvia l'eixida."
+  ],
+  "Representa con Circuiteria un invernadero automático con sensor de humedad, controlador y bomba de agua. Conecta los bloques con flechas y explica la realimentación.": [
+    "Use Circuiteria to model an automated greenhouse with a humidity sensor, controller and water pump. Connect the blocks with arrows and explain the feedback loop.",
+    "Representa amb Circuiteria un hivernacle automàtic amb sensor d'humitat, controlador i bomba d'aigua. Connecta els blocs amb fletxes i explica la realimentació."
+  ],
+  "Genera con K-mapper un mapa de Karnaugh de cuatro variables para los minterms 0, 2, 8 y 10. Agrupa las cuatro esquinas y deduce la función simplificada.": [
+    "Use K-mapper to generate a four-variable Karnaugh map for minterms 0, 2, 8 and 10. Group the four corners and derive the simplified function.",
+    "Genera amb K-mapper un mapa de Karnaugh de quatre variables per als minterms 0, 2, 8 i 10. Agrupa les quatre cantonades i deduïx la funció simplificada."
+  ],
+  "Crea con Pintorita un diagrama de secuencia UML del préstamo de un libro. Incluye al lector, la biblioteca y el catálogo, con sus peticiones y respuestas.": [
+    "Use Pintorita to draw a UML sequence diagram for borrowing a book. Include the reader, library and catalogue with requests and responses.",
+    "Crea amb Pintorita un diagrama de seqüència UML del préstec d'un llibre. Inclou el lector, la biblioteca i el catàleg, amb les peticions i respostes."
+  ],
+  "Dibuja con CeTZ una octava de piano con siete teclas blancas y cinco negras. Resalta do, mi y sol en verde y escribe el nombre de cada nota debajo.": [
+    "Use CeTZ to draw a piano octave with seven white keys and five black ones. Highlight C, E and G in green and name each note below.",
+    "Dibuixa amb CeTZ una octava de piano amb set tecles blanques i cinc negres. Ressalta do, mi i sol en verd i escriu el nom de cada nota davall."
+  ],
+  "Representa con Lilaq dos ondas sinusoidales desfasadas 90 grados durante dos periodos. Usa colores distintos e identifica la señal adelantada.": [
+    "Use Lilaq to plot two sine waves 90 degrees apart over two periods. Use different colours and identify the leading wave.",
+    "Representa amb Lilaq dos ones sinusoidals desfasades 90 graus durant dos períodes. Usa colors diferents i identifica el senyal avançat."
+  ],
+  "Insertar gráfico": ["Insert chart", "Insereix un gràfic"],
+  "Datos de ejemplo": ["Sample data", "Dades d’exemple"],
+  "Subir CSV…": ["Upload CSV…", "Puja un CSV…"],
+  "Elige un archivo CSV.": ["Choose a CSV file.", "Tria un fitxer CSV."],
+  "Archivo CSV": ["CSV file", "Fitxer CSV"],
+  "Primera fila de encabezados y dos columnas numéricas separadas por comas.": [
+    "A header row followed by two comma-separated numeric columns.",
+    "Primera fila de capçaleres i dues columnes numèriques separades per comes."
+  ],
+  "Función matemática": ["Math function", "Funció matemàtica"],
+  "Onda sinusoidal": ["Sine wave", "Ona sinusoidal"],
+  "Barras": ["Bar chart", "Barres"],
+  "Dispersión": ["Scatter plot", "Dispersió"],
+  "Diagrama fasorial": ["Phasor diagram", "Diagrama fasorial"],
+  "Geometría": ["Geometry", "Geometria"],
+  "Datos CSV": ["CSV data", "Dades CSV"],
+  "Archivo": ["File", "Fitxer"],
+  "Plantillas": ["Templates", "Plantilles"],
+  "Recuperar proyecto anterior": [
+    "Restore previous project",
+    "Recupera el projecte anterior"
+  ],
+  "Nuevo proyecto": ["New project", "Projecte nou"],
+  "Nuevo archivo": ["New file", "Fitxer nou"],
+  "Nuevo documento": ["New document", "Document nou"],
+  "Importar ZIP": ["Import ZIP", "Importa un ZIP"],
+  "Exportar ZIP": ["Export ZIP", "Exporta un ZIP"],
+  "Exportar PDF": ["Export PDF", "Exporta un PDF"],
+  "Edición": ["Edit", "Edició"],
+  "Deshacer": ["Undo", "Desfés"],
+  "Rehacer": ["Redo", "Refés"],
+  "Nivel de título": ["Heading level", "Nivell del títol"],
+  "Párrafo": ["Paragraph", "Paràgraf"],
+  "Negrita": ["Bold", "Negreta"],
+  "Cursiva": ["Italic", "Cursiva"],
+  "Alinear a la izquierda": ["Align left", "Alinea a l’esquerra"],
+  "Centrar": ["Center", "Centra"],
+  "Alinear a la derecha": ["Align right", "Alinea a la dreta"],
+  "Lista con viñetas": ["Bulleted list", "Llista amb pics"],
+  "Lista numerada": ["Numbered list", "Llista numerada"],
+  "Código en línea": ["Inline code", "Codi en línia"],
+  "Bloque de código": ["Code block", "Bloc de codi"],
+  "Insertar imagen": ["Insert image", "Insereix una imatge"],
+  "Insertar tabla": ["Insert table", "Insereix una taula"],
+  "Insertar salto de página": [
+    "Insert page break",
+    "Insereix un salt de pàgina"
+  ],
+  "Salto de página": ["Page break", "Salt de pàgina"],
+  "Sintaxis de Typst": ["Typst syntax", "Sintaxi de Typst"],
+  "Paneles": ["Panels", "Panells"],
+  "Archivos": ["Files", "Fitxers"],
+  "Vista previa (Ctrl + \\)": [
+    "Preview (Ctrl + \\)",
+    "Previsualització (Ctrl + \\)"
+  ],
+  "Asistente de IA": ["AI assistant", "Assistent d’IA"],
+  "Configurar IA": ["Configure AI", "Configura la IA"],
+  "Problemas": ["Problems", "Problemes"],
+  "Página anterior": ["Previous page", "Pàgina anterior"],
+  "Página siguiente": ["Next page", "Pàgina següent"],
+  "Alejar": ["Zoom out", "Reduïx"],
+  "Acercar": ["Zoom in", "Amplia"],
+  "Al ancho": ["Fit width", "Ajusta a l’amplària"],
+  "Página entera": ["Fit page", "Pàgina sencera"],
+  "Descargar PDF": ["Download PDF", "Descarrega el PDF"],
+  "Preparando el documento…": ["Preparing document…", "Preparant el document…"],
+  "Nueva conversación": ["New conversation", "Conversa nova"],
+  "Ajustes de IA": ["AI settings", "Ajustos d’IA"],
+  "Rechazar": ["Reject", "Rebutja"],
+  "Aceptar": ["Accept", "Accepta"],
+  "Destino de la propuesta": ["Edit target", "Destinació de la proposta"],
+  "Pregunta o pide un cambio…": [
+    "Ask a question or request an edit…",
+    "Pregunta o demana un canvi…"
+  ],
+  "Intro para enviar · Mayús + Intro para nueva línea": [
+    "Enter to send · Shift + Enter for a new line",
+    "Retorn per a enviar · Maj + Retorn per a una línia nova"
+  ],
+  "Mensaje": ["Message", "Missatge"],
+  "Enviar": ["Send", "Envia"],
+  "Cerrar aviso": ["Dismiss", "Tanca l’avís"],
+  "Abrir PDF": ["Open PDF", "Obri el PDF"],
+  "Descargar última versión válida": [
+    "Download last valid version",
+    "Descarrega l’última versió vàlida"
+  ],
+  "Idioma de la interfaz": ["Interface language", "Idioma de la interfície"],
+  "Guardado y copias de seguridad": [
+    "Saving and backups",
+    "Guardament i còpies de seguretat"
+  ],
+  "Abriendo proyecto…": ["Opening project…", "Obrint el projecte…"],
+  "Cargando Typst…": ["Loading Typst…", "Carregant Typst…"],
+  "Diccionario": ["Dictionary", "Diccionari"],
+  "Desactivado": ["Off", "Desactivat"],
+  "Español": ["Spanish", "Espanyol"],
+  "Inglés (RU)": ["English (UK)", "Anglés (RU)"],
+  "Catalán": ["Catalan", "Català"],
+  "IA desactivada": ["AI off", "IA desactivada"],
+  "Cerrar": ["Close", "Tanca"],
+  "Protege tu trabajo": ["Protect your work", "Protegix el teu treball"],
+  "El proyecto se guarda en este navegador. Vuelve con la misma dirección, dispositivo y perfil. Si borras los datos del sitio o cierras una sesión privada, puedes perderlo.": [
+    "Your project is saved in this browser. Return to this address on the same device and profile. Clearing site data or closing a private session can erase it.",
+    "El projecte es guarda en este navegador. Torna amb la mateixa adreça, dispositiu i perfil. Si esborres les dades del lloc o tanques una sessió privada, el pots perdre."
+  ],
+  "Descargar copia ZIP": ["Download ZIP backup", "Descarrega una còpia ZIP"],
+  "Cancelar": ["Cancel", "Cancel·la"],
+  "Subir al proyecto": ["Upload to project", "Puja al projecte"],
+  "Vista previa de la imagen": [
+    "Image preview",
+    "Previsualització de la imatge"
+  ],
+  "Ancho de la imagen (% del texto)": [
+    "Image width (% of text width)",
+    "Amplària de la imatge (% del text)"
+  ],
+  "Filas": ["Rows", "Files"],
+  "Columnas": ["Columns", "Columnes"],
+  "Usar la primera fila como encabezado": [
+    "Use first row as header",
+    "Usa la primera fila com a capçalera"
+  ],
+  "Escribe el contenido ahora o completa las celdas en el editor.": [
+    "Enter the content now or fill the cells in the editor.",
+    "Escriu el contingut ara o completa les cel·les en l’editor."
+  ],
+  "Ruta del archivo": ["File path", "Ruta del fitxer"],
+  "Incluir al final de main.typ": [
+    "Include at the end of main.typ",
+    "Inclou al final de main.typ"
+  ],
+  "Crear archivo": ["Create file", "Crea el fitxer"],
+  "Configuración de IA": ["AI settings", "Configuració de la IA"],
+  "Proveedor": ["Provider", "Proveïdor"],
+  "Proveedor genérico": ["Generic provider", "Proveïdor genèric"],
+  "URL completa de Chat Completions": [
+    "Full Chat Completions URL",
+    "URL complet de Chat Completions"
+  ],
+  "Modelo": ["Model", "Model"],
+  "Identificador del modelo": ["Model ID", "Identificador del model"],
+  "Nombre indicado por el proveedor": [
+    "Name supplied by provider",
+    "Nom indicat pel proveïdor"
+  ],
+  "Clave API": ["API key", "Clau API"],
+  "Guardar": ["Save", "Guarda"],
+  "Borrar clave": ["Delete key", "Esborra la clau"],
+  "Guardado local": ["Saved locally", "Guardat localment"],
+  "Guardando…": ["Saving…", "Guardant…"],
+  "Error de guardado · Descargar ZIP": [
+    "Save failed · Download ZIP",
+    "Error en guardar · Descarrega el ZIP"
+  ],
+  "No se pudo generar la vista. Consulta Problemas.": [
+    "Preview failed. Check Problems.",
+    "No s’ha pogut generar la vista. Consulta Problemes."
+  ],
+  "Error de compilación": ["Compilation error", "Error de compilació"],
+  "Última versión válida. Revisa los errores.": [
+    "Last valid version. Check errors.",
+    "Última versió vàlida. Revisa els errors."
+  ],
+  "Revisa los errores de compilación.": [
+    "Check compilation errors.",
+    "Revisa els errors de compilació."
+  ],
+  "Falta main.typ en la raíz": [
+    "Missing main.typ at the root",
+    "Falta main.typ en l’arrel"
+  ],
+  "Ruta inválida o duplicada": [
+    "Invalid or duplicate path",
+    "Ruta no vàlida o duplicada"
+  ],
+  "La ruta coincide con un archivo o carpeta existente": [
+    "Path conflicts with an existing file or folder",
+    "La ruta coincidix amb un fitxer o carpeta existent"
+  ],
+  "Guarda una copia ZIP antes de continuar.": [
+    "Save a ZIP before continuing.",
+    "Guarda una còpia ZIP abans de continuar."
+  ],
+  "Sin problemas": ["No problems", "Sense problemes"],
+  " palabras": [" words", " paraules"],
+  " errores · ": [" errors · ", " errors · "],
+  " avisos · ": [" warnings · ", " avisos · "],
+  " ortografía": [" spelling", " ortografia"],
+  "Revisar «": ["Check “", "Revisa «"],
+  "Insertar ": ["Insert ", "Insereix "],
+  "Incluir ": ["Include ", "Inclou "],
+  " en main.typ": [" in main.typ", " en main.typ"],
+  "Página ": ["Page ", "Pàgina "],
+  "Fila ": ["Row ", "Fila "],
+  ", columna ": [", column ", ", columna "],
+  "Título ": ["Heading ", "Títol "],
+  "PNG, JPG o SVG": ["PNG, JPG or SVG", "PNG, JPG o SVG"],
+  "Selecciona un archivo PNG, JPG o SVG.": [
+    "Select a PNG, JPG or SVG file.",
+    "Selecciona un fitxer PNG, JPG o SVG."
+  ],
+  "No se pudo leer la imagen. ": [
+    "Could not read the image. ",
+    "No s’ha pogut llegir la imatge. "
+  ],
+  "No se pudo insertar la imagen. ": [
+    "Could not insert the image. ",
+    "No s’ha pogut inserir la imatge. "
+  ],
+  "Preparando el PDF…": ["Preparing PDF…", "Preparant el PDF…"],
+  " · línea ": [" · line ", " · línia "],
+  "El motor no devolvió un PDF.": [
+    "The compiler returned no PDF.",
+    "El compilador no ha retornat cap PDF."
+  ],
+  "No se pudo exportar. ": ["Export failed. ", "No s’ha pogut exportar. "],
+  "PDF de la última versión válida.": [
+    "PDF of the last valid version.",
+    "PDF de l’última versió vàlida."
+  ],
+  "PDF preparado · ": ["PDF ready · ", "PDF preparat · "],
+  "No se pudo exportar el PDF. ": [
+    "PDF export failed. ",
+    "No s’ha pogut exportar el PDF. "
+  ],
+  "Editar selección": ["Edit selection", "Edita la selecció"],
+  "Completar selección": ["Complete selection", "Completa la selecció"],
+  "Insertar en el cursor": ["Insert at cursor", "Insereix al cursor"],
+  "Insertar al final del archivo": [
+    "Append to file",
+    "Insereix al final del fitxer"
+  ],
+  "Editar archivo activo": ["Edit active file", "Edita el fitxer actiu"],
+  "IA · ": ["AI · ", "IA · "],
+  "Modelo · ": ["Model · ", "Model · "],
+  " en ": [" at ", " en "],
+  "Usa el engranaje para conectar tu proveedor de IA.": [
+    "Use settings to connect your AI provider.",
+    "Usa la roda dentada per a connectar el proveïdor d’IA."
+  ],
+  "Se envían el archivo activo, metadatos de imágenes del proyecto y conversación.": [
+    "Sends the active file, project image metadata and chat.",
+    "S’envien el fitxer actiu, metadades d’imatges del projecte i conversa."
+  ],
+  "Sin clave, los archivos permanecen en este dispositivo.": [
+    "Without a key, files stay on this device.",
+    "Sense clau, els fitxers es queden en este dispositiu."
+  ],
+  "Otro modelo…": ["Other model…", "Un altre model…"],
+  "Introduce la clave": ["Enter your key", "Introduïx la clau"],
+  "Pensando…": ["Thinking…", "Pensant…"],
+  "El documento cambió. Vuelve a solicitar la edición.": [
+    "Document changed. Request the edit again.",
+    "El document ha canviat. Torna a demanar l’edició."
+  ],
+  "Compilación correcta. Revisa los cambios.": [
+    "Compiled successfully. Review the changes.",
+    "Compilació correcta. Revisa els canvis."
+  ],
+  "Propuesta rechazada. Archivos sin cambios.": [
+    "Proposal rejected. Files unchanged.",
+    "Proposta rebutjada. Fitxers sense canvis."
+  ],
+  "El proyecto cambió. Se descartó la propuesta anterior.": [
+    "Project changed. Previous proposal discarded.",
+    "El projecte ha canviat. S’ha descartat la proposta anterior."
+  ],
+  "Cambios aceptados en ": ["Changes accepted in ", "Canvis acceptats en "],
+  ". Puedes deshacerlos con Ctrl+Z.": [
+    ". Undo with Ctrl+Z.",
+    ". Pots desfer-los amb Ctrl+Z."
+  ],
+  "Indica el modelo": ["Enter a model", "Indica el model"],
+  "Proveedor desconocido": ["Unknown provider", "Proveïdor desconegut"],
+  "El endpoint debe usar HTTPS": [
+    "Endpoint must use HTTPS",
+    "El servidor ha d’usar HTTPS"
+  ],
+  "Falta la clave": ["Missing key", "Falta la clau"],
+  "Proveedor HTTP ": ["Provider HTTP ", "Proveïdor HTTP "],
+  "Respuesta vacía del proveedor": [
+    "Empty provider response",
+    "Resposta buida del proveïdor"
+  ],
+  "Faltan los cambios del archivo.": [
+    "Missing file changes.",
+    "Falten els canvis del fitxer."
+  ],
+  "Cambio inválido.": ["Invalid change.", "Canvi no vàlid."],
+  "No hay una coincidencia única. Selecciona el fragmento en el editor.": [
+    "No unique match. Select the text in the editor.",
+    "No hi ha una coincidència única. Selecciona el fragment en l’editor."
+  ],
+  "Los cambios se solapan.": ["Changes overlap.", "Els canvis se superposen."],
+  "El proyecto cambió. Vuelve a solicitar la edición.": [
+    "Project changed. Request the edit again.",
+    "El projecte ha canviat. Torna a demanar l’edició."
+  ],
+  "Falta el fragmento de sustitución.": [
+    "Missing replacement text.",
+    "Falta el fragment de substitució."
+  ],
+  "La propuesta no contiene cambios.": [
+    "The proposal contains no changes.",
+    "La proposta no conté canvis."
+  ],
+  "Compilación sin resultado": [
+    "Compilation returned no result",
+    "Compilació sense resultat"
+  ],
+  "No se aplicaron cambios. ": [
+    "No changes applied. ",
+    "No s’han aplicat canvis. "
+  ],
+  "Título 1": ["Heading 1", "Títol 1"],
+  "Título 2": ["Heading 2", "Títol 2"],
+  "Título 3": ["Heading 3", "Títol 3"],
+  "Título 4": ["Heading 4", "Títol 4"],
+  "Título 5": ["Heading 5", "Títol 5"],
+  "Título 6": ["Heading 6", "Títol 6"],
+  "Cerrar sesión": ["Sign out", "Tanca la sessió"],
+  "¿Qué quieres hacer con la clave de IA y el token de GitHub?": [
+    "What would you like to do with your AI key and GitHub token?",
+    "Què vols fer amb la clau d’IA i el token de GitHub?"
+  ],
+  "Al cerrar sesión se borrarán las credenciales y el chat de Auto Typst en todas las pestañas de este navegador. Tus documentos se conservarán.": [
+    "Signing out clears credentials and chat in all Auto Typst tabs in this browser. Your documents are kept.",
+    "En tancar la sessió s’esborraran les credencials i el xat d’Auto Typst en totes les pestanyes d’este navegador. Es conservaran els documents."
+  ],
+  "Mantener la sesión guarda las credenciales sin cifrar. Usa solo dispositivos de confianza.": [
+    "Staying signed in stores credentials without encryption. Use trusted devices only.",
+    "Mantindre la sessió guarda les credencials sense xifrar. Usa només dispositius de confiança."
+  ],
+  "Cerrar sesión y olvidar credenciales": [
+    "Sign out and forget credentials",
+    "Tanca la sessió i oblida les credencials"
+  ],
+  "Mantener la sesión iniciada": [
+    "Stay signed in",
+    "Mantín la sessió iniciada"
+  ],
+  "Clave de IA guardada": ["Saved AI key", "Clau d’IA guardada"],
+  "Hay una clave de la versión anterior en este navegador. ¿Quieres conservarla?": [
+    "This browser has a key from the previous version. Keep it?",
+    "Hi ha una clau de la versió anterior en este navegador. Vols conservar-la?"
+  ],
+  "Solo hasta recargar o cerrar": [
+    "Until reload or close",
+    "Només fins a recarregar o tancar"
+  ],
+  "No se pudo guardar la sesión.": [
+    "Could not save your session.",
+    "No s’ha pogut guardar la sessió."
+  ],
+  "Guardar en GitHub": ["Save to GitHub", "Guarda en GitHub"],
+  "Conecta un repositorio existente con al menos un commit.": [
+    "Connect an existing repository with at least one commit.",
+    "Connecta un repositori existent amb almenys un commit."
+  ],
+  "Crear token en GitHub": [
+    "Create token on GitHub",
+    "Crea un token en GitHub"
+  ],
+  "Elige el propietario y solo el repositorio de destino. Comprueba el permiso Contents · Read and write y la caducidad de 30 días. Genera el token y pégalo aquí.": [
+    "Select the owner and only the target repository. Check Contents · Read and write and a 30-day expiration. Generate the token and paste it here.",
+    "Tria el propietari i només el repositori de destinació. Comprova el permís Contents · Read and write i la caducitat de 30 dies. Genera el token i apega’l ací."
+  ],
+  "Token personal": ["Personal access token", "Token personal"],
+  "Recordarme en este dispositivo": [
+    "Remember me on this device",
+    "Recorda’m en este dispositiu"
+  ],
+  "Si lo marcas, se guardará sin cifrar. Si lo dejas vacío, se olvidará al recargar o cerrar.": [
+    "If checked, this credential is saved without encryption. Otherwise it is forgotten on reload or close.",
+    "Si ho marques, es guardarà sense xifrar. Si ho deixes buit, s’oblidarà en recarregar o tancar."
+  ],
+  "Comprobar conexión": ["Check connection", "Comprova la connexió"],
+  "Desconectar GitHub": ["Disconnect GitHub", "Desconnecta GitHub"],
+  "Repositorio": ["Repository", "Repositori"],
+  "usuario/repositorio": ["owner/repository", "usuari/repositori"],
+  "Cargar ramas": ["Load branches", "Carrega les branques"],
+  "Rama": ["Branch", "Branca"],
+  "Carpeta del proyecto": ["Project folder", "Carpeta del projecte"],
+  "Elige una carpeta nueva para el primer guardado. No se eliminan archivos remotos.": [
+    "Choose a new folder for the first save. Remote files are never deleted.",
+    "Tria una carpeta nova per a guardar per primera vegada. No s’eliminen fitxers remots."
+  ],
+  "Mensaje del commit": ["Commit message", "Missatge del commit"],
+  "Actualizar proyecto Auto Typst": [
+    "Update Auto Typst project",
+    "Actualitza el projecte Auto Typst"
+  ],
+  "Ver commit": ["View commit", "Vore el commit"],
+  "La rama ha cambiado. Revisa los cambios en GitHub o elige otra carpeta.": [
+    "The branch has changed. Review changes on GitHub or choose another folder.",
+    "La branca ha canviat. Revisa els canvis en GitHub o tria una altra carpeta."
+  ],
+  "Revisa los permisos del token y las reglas de la rama.": [
+    "Check token permissions and branch rules.",
+    "Revisa els permisos del token i les regles de la branca."
+  ],
+  "No se pudo confirmar la operación. Comprueba GitHub antes de repetirla.": [
+    "Could not confirm the operation. Check GitHub before retrying.",
+    "No s’ha pogut confirmar l’operació. Comprova GitHub abans de repetir-la."
+  ],
+  "Token incorrecto, caducado o revocado.": [
+    "Invalid, expired or revoked token.",
+    "Token incorrecte, caducat o revocat."
+  ],
+  "Límite de GitHub alcanzado. Inténtalo más tarde.": [
+    "GitHub rate limit reached. Try again later.",
+    "S’ha arribat al límit de GitHub. Torna-ho a provar més tard."
+  ],
+  "Escribe propietario/repositorio.": [
+    "Enter owner/repository.",
+    "Escriu propietari/repositori."
+  ],
+  "El repositorio necesita un primer commit.": [
+    "The repository needs an initial commit.",
+    "El repositori necessita un primer commit."
+  ],
+  "Ruta de GitHub no válida.": [
+    "Invalid GitHub path.",
+    "Ruta de GitHub no vàlida."
+  ],
+  "Vuelve a cargar las ramas y comprueba el destino.": [
+    "Reload branches and check the destination.",
+    "Torna a carregar les branques i comprova la destinació."
+  ],
+  "La carpeta ya existe. Elige una carpeta nueva.": [
+    "Folder already exists. Choose a new folder.",
+    "La carpeta ja existix. Tria una carpeta nova."
+  ],
+  "Los cambios superan 50 MiB. Exporta un ZIP.": [
+    "Changes exceed 50 MiB. Export a ZIP.",
+    "Els canvis superen 50 MiB. Exporta un ZIP."
+  ],
+  "Conectando con GitHub…": ["Connecting to GitHub…", "Connectant amb GitHub…"],
+  "Introduce el token.": ["Enter a token.", "Introduïx el token."],
+  "La cuenta de GitHub ha cambiado.": [
+    "The GitHub account has changed.",
+    "El compte de GitHub ha canviat."
+  ],
+  "Conexión comprobada.": ["Connection verified.", "Connexió comprovada."],
+  "Privado": ["Private", "Privat"],
+  "Público · Cualquiera podrá ver los archivos": [
+    "Public · Anyone can see these files",
+    "Públic · Qualsevol persona podrà vore els fitxers"
+  ],
+  " archivos": [" files", " fitxers"],
+  "Commit creado. No se pudo guardar la referencia local. Comprueba GitHub.": [
+    "Commit created. Could not record its reference locally. Check GitHub.",
+    "Commit creat. No s’ha pogut guardar la referència local. Comprova GitHub."
+  ],
+  "Proyecto guardado en GitHub.": [
+    "Project saved to GitHub.",
+    "Projecte guardat en GitHub."
+  ],
+  "No hay cambios pendientes.": [
+    "No pending changes.",
+    "No hi ha canvis pendents."
+  ],
+  "Proyecto anterior": ["Previous project", "Projecte anterior"],
+  "Proyecto actual": ["Current project", "Projecte actual"],
+  "Circuitos eléctricos": ["Electric circuits", "Circuits elèctrics"],
+  "Elige un nombre único para el proyecto.": [
+    "Choose a unique project name.",
+    "Tria un nom únic per al projecte."
+  ],
+  "Mis proyectos": ["My projects", "Els meus projectes"],
+  "Abrir desde GitHub": ["Open from GitHub", "Obri des de GitHub"],
+  "Guardar como…": ["Save as…", "Guarda com a…"],
+  "En este navegador · El estado compara los archivos locales con la última copia de GitHub conocida.": [
+    "In this browser · Status compares local files with the last known GitHub copy.",
+    "En este navegador · L’estat compara els fitxers locals amb l’última còpia coneguda de GitHub."
+  ],
+  "El proyecto actual seguirá en Mis proyectos. Al cambiar de proyecto se olvidan las claves temporales.": [
+    "The current project stays in My projects. Switching projects clears temporary keys.",
+    "El projecte actual continuarà en Els meus projectes. En canviar de projecte s’obliden les claus temporals."
+  ],
+  "Nombre del proyecto": ["Project name", "Nom del projecte"],
+  "Continuar": ["Continue", "Continua"],
+  "Destino sugerido para proyectos sin vincular. Usa un repositorio privado para documentos personales.": [
+    "Suggested location for unlinked projects. Use a private repository for personal documents.",
+    "Destinació suggerida per a projectes sense vincular. Usa un repositori privat per a documents personals."
+  ],
+  "Repositorio predeterminado": [
+    "Default repository",
+    "Repositori predeterminat"
+  ],
+  "Rama predeterminada": ["Default branch", "Branca predeterminada"],
+  "Carpeta raíz opcional": ["Optional root folder", "Carpeta arrel opcional"],
+  "Versión": ["Version", "Versió"],
+  "Autor": ["Author", "Autor"],
+  "Explorar proyectos": ["Browse projects", "Explora projectes"],
+  "Solo local": ["Local only", "Només local"],
+  "Guardado en GitHub": ["Saved on GitHub", "Guardat en GitHub"],
+  "Cambios pendientes": ["Pending changes", "Canvis pendents"],
+  "Renombrar": ["Rename", "Canvia el nom"],
+  "Actual": ["Current", "Actual"],
+  "Abrir": ["Open", "Obri"],
+  "Copia": ["Copy", "Còpia"],
+  "Copia local creada. No se pudo guardar el vínculo con GitHub.": [
+    "Local copy created. Could not save the GitHub link.",
+    "Còpia local creada. No s’ha pogut guardar el vincle amb GitHub."
+  ],
+  "GitHub devolvió una lista incompleta.": [
+    "GitHub returned an incomplete list.",
+    "GitHub ha retornat una llista incompleta."
+  ],
+  "La carpeta contiene otros proyectos. Elige una subcarpeta.": [
+    "This folder contains other projects. Choose a subfolder.",
+    "La carpeta conté altres projectes. Tria una subcarpeta."
+  ],
+  "El proyecto supera 50 MiB.": [
+    "Project exceeds 50 MiB.",
+    "El projecte supera els 50 MiB."
+  ],
+  "Preferencias guardadas.": ["Preferences saved.", "Preferències guardades."],
+  "Elige una carpeta para crear una copia local vinculada.": [
+    "Select a folder to create a linked local copy.",
+    "Tria una carpeta per a crear una còpia local vinculada."
+  ],
+  "No hay carpetas con main.typ en esta rama.": [
+    "No folders with main.typ on this branch.",
+    "No hi ha carpetes amb main.typ en esta branca."
+  ],
+  "Ya en Mis proyectos": ["Already in My projects", "Ja en Els meus projectes"],
+  "Insertar índice de figuras o tablas": [
+    "Insert list of figures or tables",
+    "Insereix un índex de figures o taules"
+  ],
+  "Índices": ["Indexes", "Índexs"],
+  "Elige qué insertar en el cursor. Typst actualiza los números de página al compilar.": [
+    "Choose what to insert at the cursor. Typst updates the page numbers on compilation.",
+    "Tria què vols inserir en el cursor. Typst actualitza els números de pàgina en compilar."
+  ],
+  "Índice de figuras": ["List of figures", "Índex de figures"],
+  "Índice de tablas": ["List of tables", "Índex de taules"],
+  "Activa la numeración y la inclusión en el índice al insertar cada elemento.": [
+    "Enable numbering and inclusion in the list when inserting each item.",
+    "Activa la numeració i la inclusió en l’índex en inserir cada element."
+  ],
+  "Insertar": ["Insert", "Insereix"],
+  "Ancho (% del texto)": ["Width (% of text)", "Amplària (% del text)"],
+  "Posición": ["Position", "Posició"],
+  "Izquierda": ["Left", "Esquerra"],
+  "Centro": ["Center", "Centre"],
+  "Derecha": ["Right", "Dreta"],
+  "Pie de figura": ["Figure caption", "Peu de figura"],
+  "Pie de tabla": ["Table caption", "Peu de taula"],
+  "Descripción opcional": ["Optional description", "Descripció opcional"],
+  "Numeración automática": ["Automatic numbering", "Numeració automàtica"],
+  "Incluir en el índice": ["Include in list", "Inclou en l’índex"],
+  "Texto alternativo": ["Alternative text", "Text alternatiu"],
+  "Describe la imagen para lectores de pantalla": [
+    "Describe the image for screen readers",
+    "Descriu la imatge per a lectors de pantalla"
+  ],
+  "Marco fino": ["Thin border", "Marc fi"],
+  "Estilo de tabla": ["Table style", "Estil de taula"],
+  "Cuadrícula": ["Grid", "Quadrícula"],
+  "Filas alternas": ["Banded rows", "Files alternes"],
+  "Líneas": ["Lines", "Línies"],
+  "Sin bordes": ["Borderless", "Sense vores"],
+  "Texto de las celdas": ["Cell text", "Text de les cel·les"],
+  "Espaciado": ["Spacing", "Espaiat"],
+  "Compacto": ["Compact", "Compacte"],
+  "Normal": ["Normal", "Normal"],
+  "Amplio": ["Roomy", "Ampli"],
+  "Tabla": ["Table", "Taula"],
+  "Figura": ["Figure", "Figura"],
+  "Insertar índices": ["Insert indexes", "Insereix índexs"],
+  "Tabla de contenido": ["Table of contents", "Taula de continguts"],
+  "Niveles": ["Levels", "Nivells"],
+  "Todos": ["All", "Tots"],
+  "Índice de gráficos": ["List of charts", "Índex de gràfics"],
+  "Índice de esquemas": ["List of diagrams", "Índex d’esquemes"],
+  "Índice de partituras": ["List of scores", "Índex de partitures"],
+  "La tabla de contenido recoge los títulos. Los demás índices muestran los elementos numerados que hayas incluido en cada categoría.": [
+    "The table of contents lists headings. Other lists show the numbered items you include in each category.",
+    "La taula de continguts arreplega els títols. Els altres índexs mostren els elements numerats que hages inclòs en cada categoria."
+  ],
+  "Gráfico": ["Chart", "Gràfic"],
+  "Esquema": ["Diagram", "Esquema"],
+  "Partitura": ["Score", "Partitura"],
+  "Categoría": ["Category", "Categoria"],
+  "Descripción del pie": ["Caption text", "Descripció del peu"],
+  "Formato avanzado": ["Advanced formatting", "Format avançat"],
+  "Pie y numeración": ["Caption and numbering", "Peu i numeració"],
+  "Vista previa del gráfico": ["Chart preview", "Vista prèvia del gràfic"],
+  "Preparando vista previa…": [
+    "Preparing preview…",
+    "S’està preparant la vista prèvia…"
+  ],
+  "Volver": ["Back", "Torna"],
+  "Actualizar modelos": ["Refresh models", "Actualitza els models"],
+  "No se pudo completar la lista de modelos.": [
+    "Could not load the complete model list.",
+    "No s’ha pogut completar la llista de models."
+  ],
+  "No se pudo conectar con Google.": [
+    "Could not connect to Google.",
+    "No s’ha pogut connectar amb Google."
+  ],
+  "Comprueba la clave de Gemini y sus permisos.": [
+    "Check your Gemini key and its permissions.",
+    "Comprova la clau de Gemini i els seus permisos."
+  ],
+  "Google ha limitado las consultas. Inténtalo más tarde.": [
+    "Google rate limit reached. Try again later.",
+    "Google ha limitat les consultes. Torna-ho a intentar més tard."
+  ],
+  "Google no devolvió modelos Gemini compatibles.": [
+    "Google returned no compatible Gemini models.",
+    "Google no ha retornat models Gemini compatibles."
+  ],
+  "Consultando a Google…": ["Checking with Google…", "Consultant Google…"],
+  "Modelos recibidos: ": ["Models received: ", "Models rebuts: "],
+  "El modelo anterior se conserva como manual. Elige otro de la lista si lo prefieres.": [
+    "Your previous model is kept as a manual entry. You can choose another from the list.",
+    "El model anterior es manté com a manual. Pots triar-ne un altre de la llista."
+  ],
+  "Usar la clave actual de Gemini": [
+    "Use current Gemini key",
+    "Usa la clau actual de Gemini"
+  ],
+  "Consulta el catálogo de Google con tu clave. No se envía el documento.": [
+    "Check Google’s catalog with your key. Your document stays local.",
+    "Consulta el catàleg de Google amb la clau. No s’envia el document."
+  ],
+  "Detener": ["Stop", "Detín"],
+  "Esperando respuesta…": ["Waiting for a response…", "Esperant resposta…"],
+  "Solicitud detenida.": ["Request stopped.", "Sol·licitud aturada."],
+  "Probar modelo": ["Test model", "Prova el model"],
+  "La prueba envía un saludo sin el documento y puede consumir cuota.": [
+    "The test sends a greeting without your document and may use quota.",
+    "La prova envia una salutació sense el document i pot consumir quota."
+  ],
+  "El modelo ha respondido correctamente.": [
+    "The model responded successfully.",
+    "El model ha respost correctament."
+  ],
+  "Usar la clave actual": ["Use current key", "Usa la clau actual"],
+  "Clave guardada en este navegador": [
+    "Key saved in this browser",
+    "Clau guardada en este navegador"
+  ],
+  "Clave disponible hasta recargar": [
+    "Key available until reload",
+    "Clau disponible fins a recarregar"
+  ],
+  "Guarda la clave de este proveedor sin cifrar. Sin marcar, solo se conserva hasta recargar o cerrar.": [
+    "Save this provider’s key unencrypted. If unchecked, the key is kept until you reload or close.",
+    "Guarda la clau d’este proveïdor sense xifrar. Sense marcar, només es conserva fins a recarregar o tancar."
+  ],
+  "¿Qué quieres hacer con todas las claves de IA y el token de GitHub?": [
+    "What would you like to do with all AI keys and the GitHub token?",
+    "Què vols fer amb totes les claus d’IA i el token de GitHub?"
+  ],
+  "Google ha bloqueado una clave expuesta. Revócala y crea otra en AI Studio.": [
+    "Google blocked an exposed key. Revoke it and create another in AI Studio.",
+    "Google ha bloquejat una clau exposada. Revoca-la i crea’n una altra en AI Studio."
+  ],
+  "Google bloquea este sitio. Revisa los sitios web permitidos para la clave.": [
+    "Google blocked this site. Check the key’s allowed websites.",
+    "Google bloqueja este lloc. Revisa els llocs web permesos per a la clau."
+  ],
+  "Clave de Gemini no válida o caducada. Revisa la clave en AI Studio.": [
+    "Invalid or expired Gemini key. Check your key in AI Studio.",
+    "Clau de Gemini no vàlida o caducada. Revisa la clau en AI Studio."
+  ],
+  "Gemini ha alcanzado un límite. Revisa la cuota del modelo y del proyecto en AI Studio.": [
+    "Gemini limit reached. Check the model and project quotas in AI Studio.",
+    "Gemini ha arribat a un límit. Revisa la quota del model i del projecte en AI Studio."
+  ],
+  "Modelo no disponible. Actualiza los modelos y elige otro.": [
+    "Model unavailable. Refresh the list and choose another model.",
+    "Model no disponible. Actualitza els models i tria’n un altre."
+  ],
+  "Gemini no está disponible en esta región.": [
+    "Gemini is unavailable in this region.",
+    "Gemini no està disponible en esta regió."
+  ],
+  "Google rechazó la petición. Revisa la clave y la compatibilidad del modelo.": [
+    "Google rejected the request. Check the key and model compatibility.",
+    "Google ha rebutjat la petició. Revisa la clau i la compatibilitat del model."
+  ],
+  "Gemini no está disponible temporalmente.": [
+    "Gemini is temporarily unavailable.",
+    "Gemini no està disponible temporalment."
+  ],
+  "Tiempo de espera agotado. Prueba un modelo más rápido.": [
+    "Request timed out. Try a faster model.",
+    "S’ha esgotat el temps. Prova un model més ràpid."
+  ],
+  "Gemini ha bloqueado esta solicitud.": [
+    "Gemini blocked this request.",
+    "Gemini ha bloquejat esta sol·licitud."
+  ],
+  "Versión de Auto Typst": ["Auto Typst version", "Versió d’Auto Typst"],
+  "Recordar token en este dispositivo": [
+    "Remember token on this device",
+    "Recorda el token en este dispositiu"
+  ],
+  "Token guardado sin cifrar en este navegador.": [
+    "Token saved unencrypted in this browser.",
+    "Token guardat sense xifrar en este navegador."
+  ],
+  "Al conectar, el token se guardará sin cifrar. Desmarca esta opción en equipos compartidos.": [
+    "The token will be saved unencrypted when you connect. Uncheck this on shared devices.",
+    "En connectar, el token es guardarà sense xifrar. Desmarca esta opció en equips compartits."
+  ],
+  "El token se olvidará al recargar o cerrar.": [
+    "The token will be forgotten on reload or close.",
+    "El token s’oblidarà en recarregar o tancar."
+  ],
+  "Nueva carpeta": ["New folder", "Carpeta nova"],
+  "Carpeta": ["Folder", "Carpeta"],
+  "Subir archivos…": ["Upload files…", "Puja fitxers…"],
+  "Buscar": ["Find", "Busca"],
+  "Reemplazar": ["Replace", "Substitueix"],
+  "Ecuación": ["Equation", "Equació"],
+  "Imagen": ["Image", "Imatge"],
+  "Ver": ["View", "Visualitza"],
+  "Editor y vista previa": ["Editor and preview", "Editor i vista prèvia"],
+  "Editor e IA": ["Editor and AI", "Editor i IA"],
+  "Editor, vista previa e IA": [
+    "Editor, preview and AI",
+    "Editor, vista prèvia i IA"
+  ],
+  "Solo editor": ["Editor only", "Només editor"],
+  "Solo vista previa": ["Preview only", "Només vista prèvia"],
+  "Modo concentración": ["Focus mode", "Mode de concentració"],
+  "Salir del modo concentración": [
+    "Exit focus mode",
+    "Ix del mode de concentració"
+  ],
+  "Proyecto completo": ["Entire project", "Projecte complet"],
+  "Editar proyecto completo": [
+    "Edit entire project",
+    "Edita el projecte complet"
+  ],
+  "Se envían todos los archivos de texto (incluidos SVG), metadatos de imágenes y conversación.": [
+    "Sends all text files (including SVG), image metadata and chat.",
+    "S’envien tots els fitxers de text (inclosos SVG), metadades d’imatges i conversa."
+  ],
+  "Cambios aceptados. Puedes deshacerlos en cada archivo.": [
+    "Changes accepted. Undo in each file.",
+    "Canvis acceptats. Pots desfer-los en cada fitxer."
+  ],
+  "Guardar como plantilla…": ["Save as template…", "Guarda com a plantilla…"],
+  "Guardar plantilla base": ["Save base template", "Guarda la plantilla base"],
+  "Colección": ["Collection", "Col·lecció"],
+  "Compartidas": ["Shared", "Compartides"],
+  "Integradas": ["Built-in", "Integrades"],
+  "Mis plantillas": ["My templates", "Les meues plantilles"],
+  "Nombre de la plantilla": ["Template name", "Nom de la plantilla"],
+  "Publicar en la colección compartida": [
+    "Publish to the shared collection",
+    "Publica en la col·lecció compartida"
+  ],
+  "No hay plantillas.": ["No templates.", "No hi ha plantilles."],
+  "Usar plantilla": ["Use template", "Usa la plantilla"],
+  "Editar plantilla base": ["Edit base template", "Edita la plantilla base"],
+  "Eliminar": ["Delete", "Elimina"],
+  "Cargando…": ["Loading…", "Carregant…"],
+  "Sin conexión con GitHub. Copias locales.": [
+    "GitHub unavailable. Showing cached copies.",
+    "Sense connexió amb GitHub. Còpies locals."
+  ],
+  "GitHub no disponible. Se muestran las integradas.": [
+    "GitHub unavailable. Showing built-in templates.",
+    "GitHub no disponible. Es mostren les integrades."
+  ],
+  "Público · Se publicarán todos los archivos del proyecto.": [
+    "Public · All project files will be published.",
+    "Públic · Es publicaran tots els fitxers del projecte."
+  ],
+  "Copia privada en este navegador.": [
+    "Private copy in this browser.",
+    "Còpia privada en este navegador."
+  ],
+  "Confirmar publicación": ["Confirm publication", "Confirma la publicació"],
+  "Plantilla guardada.": ["Template saved.", "Plantilla guardada."],
+  "Eliminar plantilla base": [
+    "Delete base template",
+    "Elimina la plantilla base"
+  ],
+  "¿Eliminar esta plantilla compartida de GitHub? Se conserva el borrador local.": [
+    "Delete this shared template from GitHub? Your local draft will be kept.",
+    "Vols eliminar esta plantilla compartida de GitHub? Es conserva l’esborrany local."
+  ],
+  "Crear archivo desde el actual": [
+    "Create file from current document",
+    "Crea un fitxer a partir de l’actual"
+  ],
+  "Crear solucionario del examen": [
+    "Create an exam answer key",
+    "Crea el solucionari de l’examen"
+  ],
+  "Crea una copia del examen en soluciones.typ con cada solución razonada debajo del enunciado correspondiente. Conserva el original.": [
+    "Create a copy of the exam in solutions.typ with a worked solution below each question. Keep the original.",
+    "Crea una còpia de l’examen en solucions.typ amb cada solució raonada davall de l’enunciat corresponent. Conserva l’original."
+  ],
+  "Archivos nuevos. El original se conserva.": [
+    "New files. The original will be kept.",
+    "Fitxers nous. Es conserva l’original."
+  ],
+  "Archivos creados": ["Files created", "Fitxers creats"],
+  "Crear archivos": ["Create files", "Crea els fitxers"],
+  "Archivo vacío": ["Empty file", "Fitxer buit"],
+  "Vista y PDF": ["Preview and PDF", "Vista i PDF"],
+  "Faltan soluciones. Envía una respuesta por pregunta.": [
+    "Missing solutions. Send one answer per question.",
+    "Falten solucions. Envia una resposta per pregunta."
+  ],
+  "Se esperaba una copia independiente. No se modificó el original.": [
+    "Expected a separate copy. The original is unchanged.",
+    "S’esperava una còpia independent. No s’ha modificat l’original."
+  ],
+  "Recibiendo…": ["Receiving…", "Rebent…"],
+  "Probando DeepSeek…": ["Testing DeepSeek…", "Provant DeepSeek…"],
+  "Revisa el modelo y el tamaño de la solicitud.": [
+    "Check the model and request size.",
+    "Revisa el model i la grandària de la sol·licitud."
+  ],
+  "Comprueba la clave de DeepSeek.": [
+    "Check your DeepSeek key.",
+    "Comprova la clau de DeepSeek."
+  ],
+  "Saldo insuficiente en DeepSeek.": [
+    "Insufficient DeepSeek balance.",
+    "Saldo insuficient en DeepSeek."
+  ],
+  "Revisa el acceso a la API de DeepSeek.": [
+    "Check DeepSeek API access.",
+    "Revisa l’accés a l’API de DeepSeek."
+  ],
+  "Comprueba el identificador del modelo.": [
+    "Check the model ID.",
+    "Comprova l’identificador del model."
+  ],
+  "Demasiadas solicitudes. Espera antes de reintentar.": [
+    "Too many requests. Wait before retrying.",
+    "Massa sol·licituds. Espera abans de tornar-ho a provar."
+  ],
+  "El servicio no está disponible. Inténtalo más tarde.": [
+    "Service unavailable. Try again later.",
+    "El servei no està disponible. Torna-ho a provar més tard."
+  ],
+  "Respuesta demasiado larga. Divide la petición en partes.": [
+    "Response too long. Split your request into parts.",
+    "Resposta massa llarga. Dividix la petició en parts."
+  ],
+  "DeepSeek no pudo completar la respuesta.": [
+    "DeepSeek could not complete its response.",
+    "DeepSeek no ha pogut completar la resposta."
+  ],
+  "Se interrumpió la respuesta de DeepSeek. Vuelve a enviar el mensaje.": [
+    "DeepSeek response interrupted. Resend the message.",
+    "S’ha interromput la resposta de DeepSeek. Torna a enviar el missatge."
+  ],
+  "Conexión interrumpida. Comprueba la red y los permisos del navegador. Se conserva tu mensaje.": [
+    "Connection interrupted. Check your network and browser permissions. Your message has been kept.",
+    "Connexió interrompuda. Comprova la xarxa i els permisos del navegador. Es conserva el missatge."
+  ],
+  "La respuesta llegó incompleta. Vuelve a enviar el mensaje.": [
+    "Incomplete response. Resend the message.",
+    "La resposta ha arribat incompleta. Torna a enviar el missatge."
+  ],
+  "Capítulos preparados en este dispositivo sin consumir cuota.": [
+    "Chapters prepared locally without using API quota.",
+    "Capítols preparats en este dispositiu sense consumir quota."
+  ]
+}
