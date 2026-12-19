@@ -1,6 +1,6 @@
 # Cómo retomar Auto Typst
 
-Actualizado el 19 de diciembre de 2026. La [app pública](https://auto-typst.perkycaramel32.chatgpt.site/) corresponde al código de aplicación del commit `e6899ab`. La entrega se divide entre la rama `codex/vite-typst-smoke` (fases 0 y 1) y `codex/studio` (fases 2 a 4). Comprueba el estado de los PR antes de partir de `main`. El segundo cambio se construyó sobre el primero.
+Actualizado el 19 de diciembre de 2026. La [app pública](https://auto-typst.perkycaramel32.chatgpt.site/) corresponde al código de aplicación del commit `2ee8422`. La entrega se divide entre la rama `codex/vite-typst-smoke` (fases 0 y 1) y `codex/studio` (fases 2 a 4). Comprueba el estado de los PR antes de partir de `main`. El segundo cambio se construyó sobre el primero.
 
 ## Primeros diez minutos
 
@@ -258,3 +258,11 @@ F2, clic derecho o pulsación larga sobre un nombre. Arrastrar archivos a otra c
 Una clave configurada habilita el clip. Tanto las pruebas como los envíos reales registran automáticamente que hubo respuesta y el formato utilizado, sin evaluar la fidelidad de la lectura. No se hacen peticiones de prueba al guardar. El chat interpreta SVG como texto por defecto. Un modelo sin entrada visual puede trabajar con la estructura del SVG, pero no puede ver un JPEG por extracción de texto.
 
 Cada adjunto tiene un hilo de hasta ocho intercambios en memoria. Se reenvía el adjunto en cada consulta de ese hilo. Rechazar conserva el hilo. Al aceptar, quitar o sustituir el archivo se libera su contexto. El destino automático reconoce peticiones de inserción y las conversiones crean un archivo por defecto. El selector manual prevalece. El botón de insertar respuesta prepara texto literal con #text, compila localmente y permite aceptar o cancelar sin consumir otra petición. La prueba de Chromium en e2e/ai-files.spec.js simula Gemini y verifica el contenido de main.typ en el ZIP después de dos rechazos.
+
+## v41 · Caos ordenado 🌪️📐
+
+Los cuatro paneles se controlan desde la barra lateral. En escritorio el doble clic maximiza y restaura, y se guardan las proporciones y la visibilidad en localStorage. En móvil se muestra un panel cada vez. El engranaje abre Apariencia, Editor, GitHub y Modelo IA. Para gestionar documentos se usa Proyecto → Abrir o Proyecto → GitHub.
+
+La pestaña activa del editor y el documento de vista previa y PDF siguen siendo independientes. Los archivos .typ de la raíz aparecen directamente en la vista previa. Para un capítulo anidado, elige los tres puntos junto al archivo y Abrir en vista previa. El botón / restablece la raíz como destino de la creación y subida. El título del proyecto es informativo.
+
+En el chat, Archivo actual y Proyecto delimitan el contexto. El destino automático se basa en la selección y en expresiones frecuentes de la petición. Para indicar otro destino, la forma de envío de un adjunto o abrir Avanzado, usa los tres puntos junto a Enviar. Los controles de selección internos se conservan para que el flujo de compilación y aceptación utilice los mismos valores.
