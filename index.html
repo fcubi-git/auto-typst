@@ -45,9 +45,12 @@
               Guardar copia como…<kbd>Ctrl+Mayús+S</kbd>
             </button>
             <hr />
-            <button id="new-file" data-icon="FileText">Nuevo archivo</button>
-            <button id="folder" data-icon="FolderPlus">Nueva carpeta</button>
-            <button id="upload" data-icon="Upload">Subir archivos…</button>
+            <details id="cloud-menu">
+              <summary>GitHub ▾</summary>
+              <button data-command="github-open">Abrir desde GitHub…</button>
+              <button data-command="github-menu">Guardar en GitHub…</button>
+              <button id="link-info">Información del vínculo</button>
+            </details>
             <hr />
             <button id="save-template" data-icon="BookOpen">
               Guardar como plantilla…
@@ -98,33 +101,7 @@
             </button>
           </div>
         </details>
-        <details id="view-menu">
-          <summary>Ver</summary>
-          <div>
-            <button data-view="workspace right" data-icon="Columns2">
-              Editor y vista previa
-            </button>
-            <button data-view="workspace chat" data-icon="Bot">
-              Editor e IA
-            </button>
-            <button data-view="workspace right chat" data-icon="PanelsTopLeft">
-              Editor, vista previa e IA
-            </button>
-            <hr />
-            <button data-view="workspace" data-icon="SquarePen">
-              Solo editor
-            </button>
-            <button data-view="right" data-icon="Eye">Solo vista previa</button>
-            <hr />
-            <button id="focus-mode" data-icon="Focus">
-              Modo concentración
-            </button>
-          </div>
-        </details>
       </nav>
-      <button id="exit-focus" hidden data-icon="X">
-        Salir del modo concentración
-      </button>
       <input id="uploads" type="file" multiple hidden />
       <input id="zip" type="file" accept=".zip" hidden />
       <div class="ribbon" role="group" aria-label="Edición">
@@ -273,14 +250,15 @@
     </aside>
     <main inert data-start>
       <section id="tree">
-        <button id="current-project" title="Mis proyectos"></button>
+        <strong id="current-project"></strong>
         <h2>
-          Carpeta raíz
+          <button id="root-folder" title="Carpeta raíz">/</button>
+          <button id="collapse" title="Contraer carpetas">⊟</button>
           <button id="tree-upload" data-icon="Upload" title="Subir archivos…"></button>
           <button id="add-folder" data-icon="FolderPlus" title="Nueva carpeta"></button>
           <button id="add" data-icon="FilePlus2" title="Nuevo archivo"></button>
         </h2>
-        <nav id="files"></nav>
+        <nav id="files"></nav><div id="file-actions" popover></div>
       </section>
       <div class="split"></div>
       <section id="workspace">
@@ -323,7 +301,7 @@
           </select>
           <button id="plus" data-icon="Plus" title="Acercar"></button>
           <button
-            id="download"
+            id="download" class="primary"
             aria-label="Descargar PDF"
             data-icon="Download"
             title="Descargar PDF"
@@ -331,9 +309,8 @@
             PDF
           </button>
         </h2>
-        <label id="entry-label" hidden
-          >Vista y PDF<select id="entrypoint"></select
-        ></label>
+        <nav id="entry-label" aria-label="Vista y PDF"></nav>
+        <select id="entrypoint" hidden></select>
         <div id="paper">
           <div id="preview"></div>
         </div>
@@ -342,20 +319,11 @@
       <div class="split"></div>
       <section id="chat" hidden>
         <h2>
-          Asistente de IA<button id="advanced">Avanzado</button
-          ><button
-            id="clear-chat"
-            title="Nueva conversación"
-            data-icon="Plus"
-          ></button
-          ><button
-            class="settings"
-            data-icon="Settings"
-            title="Ajustes de IA"
-          ></button>
+          Asistente de IA
+          <button id="clear-chat" title="Nueva conversación" data-icon="Plus"></button>
         </h2>
         <div id="messages">
-          <p id="target"></p>
+          <div id="byok"></div><p id="target"></p>
           <div id="history" role="log"></div>
           <p id="reply" role="status"></p>
           <div id="review" hidden>
@@ -373,6 +341,29 @@
             ><button type="button" id="ai-stop">Detener</button>
           </div>
           <input type="file" id="attachment" hidden />
+          <div id="context-label">
+            <button type="button" data-context="file">Archivo actual</button>
+            <button type="button" data-context="project">Proyecto</button>
+          </div>
+          <select id="ai-context" hidden><option value="file">Archivo actual</option><option value="project">Proyecto</option></select>
+          <div popover id="chat-options">
+            <select id="ai-mode" aria-label="Destino de la propuesta"></select>
+            <div id="file-options" hidden>
+              <select id="delivery" aria-label="Enviar como">
+                <option value="text">Extraer texto en el navegador</option>
+                <option value="original">Enviar archivo original</option>
+              </select>
+              <select id="destination" aria-label="Destino del adjunto">
+                <option value="auto">Según la petición</option>
+                <option value="new">Nuevo archivo .typ</option>
+                <option value="cursor">Insertar en el cursor</option>
+              </select>
+            </div>
+            <small id="scope"></small>
+            <button type="button" id="advanced">Avanzado</button>
+          </div>
+          <div id="selection-badge" hidden></div>
+          <div class="composer">
           <div id="attached" hidden>
             <div>
               <strong id="attachment-name"></strong>
@@ -380,26 +371,8 @@
                 ×
               </button>
             </div>
-            <select id="delivery" aria-label="Enviar como">
-              <option value="text">Extraer texto en el navegador</option>
-              <option value="original">Enviar archivo original</option>
-            </select>
-            <select id="destination" aria-label="Destino del adjunto">
-              <option value="auto">Según la petición</option>
-              <option value="new">Nuevo archivo .typ</option>
-              <option value="cursor">Insertar en el cursor</option>
-            </select>
           </div>
-          <label id="context-label"><span>Contexto</span>
-            <select id="ai-context">
-              <option value="file">Archivo actual</option>
-              <option value="project">Proyecto</option>
-            </select>
-          </label>
-          <select id="ai-mode" aria-label="Destino de la propuesta"></select>
-          <div id="selection-badge" hidden></div>
-          <small id="scope"></small>
-          <div class="composer">
+
             <textarea
               id="prompt"
               placeholder="Pregunta o pide un cambio…"
@@ -433,7 +406,7 @@
                 title="Sugerencias para la IA"
               >
                 Ideas</button
-              ><button id="send" data-icon="Send" class="primary" disabled>
+              ><button type="button" title="Opciones de envío" popovertarget="chat-options">···</button><button id="send" data-icon="Send" class="primary" disabled>
                 Enviar
               </button>
             </div>
@@ -452,7 +425,7 @@
       </button>
     </div>
     <footer>
-      <select
+      <label><span>Interfaz</span><select
         id="locale"
         aria-label="Idioma de la interfaz"
         title="Idioma de la interfaz"
@@ -461,7 +434,7 @@
         <option value="es">Español</option>
         <option value="en">English</option>
         <option value="va">Valencià</option>
-      </select>
+      </select></label>
       <span class="saved"
         ><i data-icon="CheckCheck"></i
         ><button id="saved" title="Guardado y copias de seguridad">
@@ -470,9 +443,9 @@
       >
       <output>Cargando Typst…</output>
       <span id="release" title="Versión de Auto Typst"
-        >v40 · Pulpo manco 🐙🩹</span
+        >v41 · Caos ordenado 🌪️📐</span
       >
-      <span id="version"></span>
+
       <span id="position"></span>
       <label
         ><span>Diccionario</span>
@@ -483,7 +456,7 @@
           <option value="CA-ES">Catalán</option>
         </select>
       </label>
-      <button class="settings" id="byok">IA desactivada</button>
+
     </footer>
     <dialog id="error-log">
       <h2>Historial de compilación<button data-close title="Cerrar" data-icon="X"></button></h2>
@@ -1126,9 +1099,10 @@
       <button id="delete-confirm">Eliminar</button>
     </dialog>
     <dialog id="settings">
-      <h2>Opciones<button data-close title="Cerrar" data-icon="X"></button></h2>
+      <h2>Opciones <small id="version"></small><button data-close title="Cerrar" data-icon="X"></button></h2>
       <nav role="tablist" aria-label="Opciones">
         <button role="tab" id="tab-appearance" aria-controls="appearance">Apariencia</button>
+        <button role="tab" id="tab-editor" aria-controls="editor-options">Editor</button>
         <button role="tab" id="tab-github" aria-controls="gh-options">GitHub</button>
         <button role="tab" id="tab-ai" aria-controls="ai-options">Modelo IA</button>
       </nav>
@@ -1145,6 +1119,8 @@
           <label><input type="radio" name="accent" value="blue"><span>Azul fuerte</span></label>
           <label><input type="radio" name="accent" value="violet"><span>Violeta</span></label>
         </fieldset>
+      </section>
+      <section role="tabpanel" id="editor-options" aria-labelledby="tab-editor" hidden>
         <div id="editor-style">
           <label>Fuente del editor<select id="editor-font">
             <option value="default">Predeterminada</option>

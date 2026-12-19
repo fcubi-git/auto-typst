@@ -75,6 +75,7 @@ let project,
   renderId = 0
 
 const entrypoint = () => $('#entrypoint').value || 'main.typ'
+const openedPreviews = new Set()
 function refreshEntries() {
   const current = entrypoint()
   const select = $('#entrypoint')
@@ -82,9 +83,28 @@ function refreshEntries() {
     ...[...ui.models.keys()].map((path) => new Option(path, path)),
   )
   select.value = current
-  $('#entry-label').hidden = select.length < 2
+  if (!select.value) select.value = 'main.typ'
+  openedPreviews.add(entrypoint())
+  const tabs = $('#entry-label')
+  tabs.replaceChildren()
+  for (const path of ui.models.keys()) {
+    if (path.includes('/') && !openedPreviews.has(path)) continue
+    const button = document.createElement('button')
+    button.textContent = path
+    button.title = path
+    button.setAttribute('aria-pressed', path === entrypoint())
+    button.onclick = () => ui.previewFile(path)
+    tabs.append(button)
+  }
+  const active = tabs.querySelector('[aria-pressed=true]')
+  if (active)
+    tabs.scrollLeft = Math.max(
+      0,
+      active.offsetLeft - tabs.offsetLeft - tabs.clientWidth / 2,
+    )
 }
 function switchDocument() {
+  refreshEntries()
   revision++
   pdfExport.switchDocument()
   $('#preview').replaceChildren()
@@ -174,7 +194,23 @@ async function files() {
     prefix = folder ? folder + '/' : ''
     $('#uploads').click()
   }
-  $('#tree-upload').onclick = $('#upload').onclick = () => ui.upload()
+  function folderTarget() {
+    return $('#files summary.chosen')?.dataset.folder || ''
+  }
+  $('#files').addEventListener('click', (e) => {
+    if (e.target.closest('.file-action')) return
+    const selected = e.target.closest('summary')
+    for (const node of document.querySelectorAll('#files summary'))
+      node.classList.toggle('chosen', node === selected)
+    $('#root-folder').setAttribute('aria-pressed', !selected)
+  })
+  $('#root-folder').onclick = () => $('#files').click()
+  $('#collapse').onclick = () => {
+    $('#root-folder').click()
+    for (const dir of document.querySelectorAll('#files details'))
+      dir.open = false
+  }
+  $('#tree-upload').onclick = () => ui.upload(folderTarget())
   $('#uploads').oncancel = () => {
     prefix = ''
   }
@@ -343,8 +379,8 @@ async function files() {
     })
     dialog.showModal()
   }
-  $('#add-folder').onclick = $('#folder').onclick = () => create(true)
-  $('#new-file').onclick = $('#add').onclick = () => create(false)
+  $('#add-folder').onclick = () => create(true, folderTarget())
+  $('#add').onclick = () => create(false, folderTarget())
   function create(folder, parent = '') {
     $('#create-form').reset()
     $('#create-title').textContent = t(
@@ -466,6 +502,12 @@ async function start() {
   }
   const { setup } = await editorModule
   ui = setup(project, change, report, include, compile)
+  ui.previewFile = (path) => {
+    if ($('#right').hidden) $('[data-panel=right]').click()
+    if (entrypoint() === path) return
+    $('#entrypoint').value = path
+    switchDocument()
+  }
   const tree = ui.tree
   ui.tree = () => {
     tree()

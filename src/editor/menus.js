@@ -3,7 +3,9 @@ export function menus(ui) {
   const groups = [...bar.children]
   function close(except) {
     for (const group of groups) if (group !== except) group.open = false
-    if (!groups[0].open) document.getElementById('new-project').open = false
+    if (!groups[0].open)
+      for (const child of groups[0].querySelectorAll('details'))
+        child.open = false
   }
   document.addEventListener('click', (event) => {
     const target = event.target

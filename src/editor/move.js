@@ -72,6 +72,15 @@ export function setupMove(project, ui, log, changed) {
     }
   }
   tree.addEventListener('keydown', (e) => {
+    if (e.key === 'Delete') {
+      const node = pathNode(e.target)
+      const path = node?.dataset.path ?? node?.dataset.folder
+      if (allowed(path)) {
+        e.preventDefault()
+        ui.remove(path, node.matches('summary'))
+      }
+      return
+    }
     if (e.key !== 'F2') return
     const node = pathNode(e.target)
     if (node) {

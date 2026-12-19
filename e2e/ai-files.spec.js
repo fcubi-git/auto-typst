@@ -5,7 +5,8 @@ import JSZip from 'jszip'
 
 async function connect(page) {
   await page.click('[data-panel=chat]')
-  await page.click('#chat .settings')
+  await page.click('#options')
+  await page.click('#tab-ai')
   await page.selectOption('#provider', 'deepseek')
   await page.fill('#key', 'mock')
   await connectAI(page)
@@ -113,7 +114,7 @@ test('DeepSeek · solución en un archivo aparte, diferencias plegables y PDF', 
   const pdf = await download(page, 'download')
   expect(pdf.suggestedFilename()).toBe('soluciones.pdf')
   await page.click('#pdf-close')
-  await page.selectOption('#entrypoint', 'main.typ')
+  await page.click('#entry-label button[title="main.typ"]')
   const original = await download(page, 'download')
   expect(original.suggestedFilename()).toBe('main.pdf')
   expect(await readFile(await original.path())).not.toEqual(
@@ -144,7 +145,8 @@ test('DeepSeek · guardar sin consultar, error de red y reenvío sin perder la p
     })
   })
   await page.click('[data-panel=chat]')
-  await page.click('#chat .settings')
+  await page.click('#options')
+  await page.click('#tab-ai')
   await page.selectOption('#provider', 'deepseek')
   await page.fill('#key', 'mock')
   await page.click('#settings-form .primary')
@@ -188,7 +190,8 @@ test('adjuntos · conversión aislada, extracción y destino explícito', async 
   const pdf = await readFile(await (await download(page, 'download')).path())
   await page.click('#pdf-close')
   await page.click('[data-panel=chat]')
-  await page.click('#chat .settings')
+  await page.click('#options')
+  await page.click('#tab-ai')
   await page.selectOption('#provider', 'openai')
   await page.fill('#key', 'mock')
   const requests = []
@@ -254,7 +257,9 @@ test('adjuntos · conversión aislada, extracción y destino explícito', async 
     })
     await expect(page.locator('#destination')).toHaveValue('auto')
     await expect(page.locator('#ai-mode')).toBeHidden()
+    await page.click('[popovertarget=chat-options]')
     await page.selectOption('#delivery', 'text')
+    await page.keyboard.press('Escape')
     await send(page, 'Convierte este archivo a Typst')
     await expect(page.locator('#accept')).toBeVisible()
     const prompt = requests.at(-1)
@@ -279,7 +284,9 @@ test('adjuntos · conversión aislada, extracción y destino explícito', async 
     mimeType: 'text/plain',
     buffer: Buffer.from('Valor123'),
   })
+  await page.click('[popovertarget=chat-options]')
   await page.selectOption('#destination', 'cursor')
+  await page.keyboard.press('Escape')
   await send(page, 'Inserta el fragmento')
   await expect(page.locator('#accept')).toHaveText('Aceptar')
   await page.click('#accept')
@@ -296,13 +303,15 @@ test('adjuntos · prueba PDF elegido y rechazo del original sin reenvío', async
   page,
 }) => {
   await page.click('[data-panel=chat]')
-  await page.click('#chat .settings')
+  await page.click('#options')
+  await page.click('#tab-ai')
   await page.selectOption('#provider', 'gemini')
   await page.fill('#key', 'mock')
   await page.keyboard.press('Escape')
   const pdf = await readFile(await (await download(page, 'download')).path())
   await page.click('#pdf-close')
-  await page.click('#chat .settings')
+  await page.click('#options')
+  await page.click('#tab-ai')
   await page.fill('#key', 'mock')
   let calls = 0
   await page.route(
@@ -346,7 +355,7 @@ test('adjuntos · prueba PDF elegido y rechazo del original sin reenvío', async
   expect(calls).toBe(2)
   await expect(page.locator('#prompt')).toHaveValue('Convierte esto')
   await page.click('#detach')
-  await expect(page.locator('#ai-mode')).toBeVisible()
+  await expect(page.locator('#context-label')).toBeVisible()
 })
 
 test('adjuntos · una prueba fallida permite probar otro formato y conserva el chat', async ({
@@ -363,7 +372,8 @@ test('adjuntos · una prueba fallida permite probar otro formato y conserva el c
   })
   await page.click('[data-panel=chat]')
   await expect(page.locator('#attach')).toBeDisabled()
-  await page.click('#chat .settings')
+  await page.click('#options')
+  await page.click('#tab-ai')
   await page.selectOption('#provider', 'gemini')
   await page.fill('#key', 'mock')
   const answer = page.waitForResponse((r) => r.status() === 415)
@@ -402,7 +412,8 @@ test('adjuntos · recordar el SVG tras rechazar e insertar la respuesta sin otra
     })
   })
   await page.click('[data-panel=chat]')
-  await page.click('#chat .settings')
+  await page.click('#options')
+  await page.click('#tab-ai')
   await page.selectOption('#provider', 'gemini')
   await page.fill('#key', 'mock')
   await page.click('#settings-form .primary')

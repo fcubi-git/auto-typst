@@ -114,7 +114,10 @@ export function connection(save, storeModels) {
     dialog.close()
     if (document.getElementById('settings').open)
       document.getElementById('models').focus()
-    else document.querySelector('#chat .settings').click()
+    else {
+      document.getElementById('options').click()
+      document.getElementById('tab-ai').click()
+    }
   }
   function snapshot() {
     return report.textContent + (check ? '\n' + state.textContent : '')

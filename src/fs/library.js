@@ -101,7 +101,7 @@ export function setupLibrary(project, reload) {
       ...rows.sort((a, b) => b.modified - a.modified).map((r) => r.row),
     )
   }
-  $('#projects').onclick = $('#current-project').onclick = run(async () => {
+  $('#projects').onclick = run(async () => {
     filter.value = ''
     dialog.showModal()
     filter.focus()

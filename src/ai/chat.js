@@ -135,6 +135,12 @@ export function chat(
     event.preventDefault()
     if (!event.repeat) $('ask').requestSubmit()
   }
+  const contexts = document.querySelectorAll('[data-context]')
+  for (const button of contexts)
+    button.onclick = () => {
+      $('ai-context').value = button.dataset.context
+      $('ai-context').onchange()
+    }
   let file
   function setFile(next) {
     if (file) turns.delete(file)
@@ -180,6 +186,14 @@ export function chat(
   function update() {
     for (const button of $('history').querySelectorAll('.insert-response'))
       button.disabled = busy || !!pending
+    for (const button of contexts) {
+      button.disabled = busy || !!pending
+      button.setAttribute(
+        'aria-pressed',
+        button.dataset.context === $('ai-context').value,
+      )
+    }
+    $('file-options').hidden = !file
     $('attached').hidden = !file
     $('ai-mode').hidden = !!file
     $('context-label').hidden = !!file
@@ -533,7 +547,8 @@ export function chat(
       : $('prompt').value.trim()
     if (!instruction || busy || !config || pending) return
     stopVoice()
-    const selection = capture()
+    $('chat-options').hidePopover()
+    const selection = capture(file ? '' : instruction, $('ai-context').value)
     selection.context = $('ai-context').value
     if (file) {
       const target = literal

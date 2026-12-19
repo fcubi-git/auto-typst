@@ -261,6 +261,14 @@ export function setup(project, change, report, include, compile) {
   let syncingPaths = false
   function tree(files = project.files) {
     const root = $('#files')
+    const collapsed = new Set(
+      [...root.querySelectorAll('details:not([open])>summary')].map(
+        (n) => n.dataset.folder,
+      ),
+    )
+    $('#root-folder').setAttribute('aria-pressed', 'true')
+    const menu = $('#file-actions')
+    menu.hidePopover()
     root.replaceChildren()
     const dirs = new Map()
     const folders = [...project.files.folders].map((path) => [path + '/', null])
@@ -275,7 +283,7 @@ export function setup(project, change, report, include, compile) {
         key += part + '/'
         if (!dirs.has(key)) {
           const folder = document.createElement('details')
-          folder.open = true
+          folder.open = !collapsed.has(key.slice(0, -1))
           const label = document.createElement('summary')
           const path = key.slice(0, -1)
           const title = document.createElement('span')
@@ -284,22 +292,13 @@ export function setup(project, change, report, include, compile) {
           title.title = path + ' · F2'
           label.append(
             title,
-            action('Upload', t('Subir archivos…') + ' · ' + path, () =>
-              ui.upload(path),
-            ),
-            action('FilePlus2', t('Nuevo archivo') + ' · ' + path, () =>
-              ui.create(false, path),
-            ),
-            action('FolderPlus', t('Nueva carpeta') + ' · ' + path, () =>
-              ui.create(true, path),
-            ),
             action('Trash2', t('Eliminar') + ' · ' + path, () =>
               ui.remove(path, true),
             ),
           )
 
           folder.append(label)
-          parent.append(folder)
+          parent.insertBefore(folder, parent.querySelector(':scope > .row'))
           dirs.set(key, folder)
         }
         parent = dirs.get(key)
@@ -358,6 +357,11 @@ export function setup(project, change, report, include, compile) {
         })
       }
       item.onclick = () => open(path)
+      item.after(
+        action('Eye', t('Abrir en vista previa') + ' · ' + path, () =>
+          ui.previewFile(path),
+        ),
+      )
       if (path !== 'main.typ') {
         const add = document.createElement('button')
         add.className = 'include'
@@ -367,6 +371,39 @@ export function setup(project, change, report, include, compile) {
         add.onclick = () => include(path)
         item.after(add)
       }
+    }
+    for (const row of root.querySelectorAll('.row')) {
+      const [item, ...actions] = row.children
+      if (!actions.length) continue
+      actions.forEach((action) => action.remove())
+      const more = document.createElement('button')
+      more.className = 'file-action'
+      more.textContent = '···'
+      more.title = t('Opciones') + ' · ' + item.dataset.path
+      more.setAttribute('aria-haspopup', 'true')
+      more.onclick = () => {
+        menu.replaceChildren()
+        for (const action of actions) {
+          const button = document.createElement('button')
+          button.append(
+            action.firstElementChild.cloneNode(true),
+            action.title.split(' · ')[0],
+          )
+          button.onclick = () => {
+            menu.hidePopover()
+            action.click()
+          }
+          menu.append(button)
+        }
+        const rect = more.getBoundingClientRect()
+        menu.showPopover()
+        menu.style.left =
+          Math.max(4, Math.min(innerWidth - menu.offsetWidth - 5, rect.left)) +
+          'px'
+        menu.style.top =
+          Math.min(innerHeight - menu.offsetHeight - 5, rect.bottom + 3) + 'px'
+      }
+      row.append(more)
     }
   }
   // Keep the original models and their undo stacks untouched until acceptance.
@@ -395,7 +432,7 @@ export function setup(project, change, report, include, compile) {
     editor.revealPositionInCenter(position)
     const locked = [
       ...document.querySelectorAll(
-        '#menus,.ribbon,#add,#add-folder,#tree-upload,#files .include,#files button:not([data-path$=".typ"]),#entrypoint,#download,#current-project,#locale,#saved,.settings',
+        '#menus,.ribbon,#add,#add-folder,#tree-upload,#files .include,#files button:not([data-path$=".typ"]),#entrypoint,#entry-label,#download,#current-project,#locale,#saved,.settings',
       ),
     ].filter((el) => !el.inert)
     for (const el of locked) el.inert = true

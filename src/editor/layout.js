@@ -23,61 +23,56 @@ export function layout(onPreview, ui) {
             : '0px',
         )
     })
-    const active = panels
-      .filter((p) => !p.hidden)
-      .map((p) => p.id)
-      .join(' ')
-    for (const view of views)
-      view.setAttribute('aria-pressed', view.dataset.view === active)
     grid.style.gridTemplateColumns = tracks.join(' ')
   }
-  const views = [...document.querySelectorAll('[data-view]')]
+  const key = 'auto-typst.layout.v41'
+  const visible = () => panels.filter((p) => !p.hidden).map((p) => p.id)
+  function save() {
+    if (!narrow.matches)
+      localStorage.setItem(key, JSON.stringify({ ids: visible(), weights }))
+  }
   function show(ids) {
     const wasHidden = panels[2].hidden
     panels.forEach((panel) => (panel.hidden = !ids.includes(panel.id)))
     update()
     if (wasHidden !== panels[2].hidden) onPreview()
   }
-  for (const view of views)
-    view.onclick = () => show(view.dataset.view.split(' '))
-  const exit = document.getElementById('exit-focus')
-  let previous
-  document.getElementById('focus-mode').onclick = () => {
-    previous = panels.filter((panel) => !panel.hidden).map((panel) => panel.id)
-    document.body.classList.add('concentrate')
-    exit.hidden = false
-    show(['workspace'])
-    ui.editor.focus()
-  }
-  exit.onclick = () => {
-    document.body.classList.remove('concentrate')
-    exit.hidden = true
-    show(previous)
-  }
-  window.addEventListener(
-    'keydown',
-    (e) => {
-      if (
-        !exit.hidden &&
-        e.key === 'Escape' &&
-        !document.querySelector('dialog[open], .find-widget.visible')
-      )
-        exit.click()
-    },
-    true,
-  )
-  buttons.forEach(
-    (btn, i) =>
-      (btn.onclick = () => {
-        if (!panels[i].hidden && panels.filter((p) => !p.hidden).length === 1)
-          return
-        const wasHidden = panels[2].hidden
-        if (narrow.matches) panels.forEach((p, k) => (p.hidden = k !== i))
-        else panels[i].hidden = !panels[i].hidden
-        update()
-        if (wasHidden !== panels[2].hidden) onPreview()
-      }),
-  )
+  let previous, beforeClick, maximized
+  buttons.forEach((btn, i) => {
+    btn.onclick = (event) => {
+      if (event.detail === 2 && !narrow.matches) {
+        if (previous && maximized === panels[i].id) {
+          show(previous)
+          previous = null
+        } else {
+          previous = beforeClick
+          maximized = panels[i].id
+          show([maximized])
+        }
+      } else {
+        beforeClick = visible()
+        const id = panels[i].id
+        if (narrow.matches) show([id])
+        else if (panels[i].hidden) show([...beforeClick, id])
+        else if (beforeClick.length > 1)
+          show(beforeClick.filter((x) => x !== id))
+      }
+      save()
+    }
+  })
+  window.addEventListener('keydown', (e) => {
+    if (
+      e.key === 'Escape' &&
+      previous &&
+      visible().length === 1 &&
+      visible()[0] === maximized &&
+      !document.querySelector('dialog[open],:popover-open,.find-widget.visible')
+    ) {
+      show(previous)
+      previous = null
+      save()
+    }
+  })
   grid.querySelectorAll('.split').forEach((bar, i) => {
     bar.onpointerdown = (event) => {
       const j = panels.findIndex((p, k) => k > i && !p.hidden)
@@ -95,13 +90,16 @@ export function layout(onPreview, ui) {
         weights[j] = sum - weights[i]
         update()
       }
-      bar.onlostpointercapture = () => (bar.onpointermove = null)
+      bar.onlostpointercapture = () => {
+        bar.onpointermove = null
+        save()
+      }
     }
   })
   window.addEventListener(
     'keydown',
     (e) => {
-      if (exit.hidden && e.ctrlKey && e.key === '\\') {
+      if (e.ctrlKey && e.key === '\\') {
         e.preventDefault()
         e.stopPropagation()
         buttons[2].click()
@@ -110,16 +108,18 @@ export function layout(onPreview, ui) {
     true,
   )
   function adapt() {
-    for (const view of views)
-      view.hidden = narrow.matches && view.dataset.view.includes(' ')
-    if (!exit.hidden) {
-      previous = narrow.matches ? ['workspace'] : ['tree', 'workspace', 'right']
-      return
-    }
-    panels[0].hidden = panels[2].hidden = narrow.matches
-    panels[1].hidden = false
-    panels[3].hidden = true
-    update()
+    if (narrow.matches) return show(['workspace'])
+    let stored
+    try {
+      stored = JSON.parse(localStorage.getItem(key))
+    } catch {}
+    if (stored?.weights?.length === 4 && stored.weights.every((n) => n > 0))
+      weights.splice(0, 4, ...stored.weights)
+    show(
+      panels.some((p) => stored?.ids?.includes(p.id))
+        ? stored.ids
+        : ['tree', 'workspace', 'right'],
+    )
   }
   narrow.onchange = () => {
     adapt()

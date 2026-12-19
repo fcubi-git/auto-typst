@@ -1,4 +1,12 @@
 {
+  "Proyecto sin vínculo con GitHub": ["Project not linked to GitHub", "Projecte sense vincle amb GitHub"],
+  "Información del vínculo": ["Link details", "Informació del vincle"],
+  "Contraer carpetas": ["Collapse folders", "Replega les carpetes"],
+  "Abrir en vista previa": ["Open in preview", "Obri en previsualització"],
+  "Interfaz": ["Interface", "Interfície"],
+  "Opciones de envío": ["Send options", "Opcions d’enviament"],
+  "Guardar en GitHub…": ["Save to GitHub…", "Guarda en GitHub…"],
+  "Abrir desde GitHub…": ["Open from GitHub…", "Obri des de GitHub…"],
   "Envío con respuesta": ["Response received", "Enviament amb resposta"],
   "Según la petición": ["Follow request", "Segons la petició"],
   "Insertar respuesta en el cursor": ["Insert response at cursor", "Insereix la resposta al cursor"],

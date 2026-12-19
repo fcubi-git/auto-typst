@@ -65,7 +65,8 @@ export function setupGithub(project, accept, reload) {
     const connected = !!credential('github')
     // Keep the same control accessible after login and on a restored session.
     if (connected) field('account').after(field('storage'))
-    else field('login').querySelector(':scope > button').before(field('storage'))
+    else
+      field('login').querySelector(':scope > button').before(field('storage'))
     remember.checked = connected
       ? remembered('github')
       : localStorage.getItem(preference) !== 'false'
@@ -380,6 +381,14 @@ export function setupGithub(project, accept, reload) {
     showStorage()
     dialog.showModal()
     if (credential('github')) run(verified ? prepare : connect)
+  }
+  $('link-info').onclick = () => {
+    const link = linked(project.id)
+    alert(
+      link
+        ? [link.repo, link.branch, link.folder].join(' · ')
+        : t('Proyecto sin vínculo con GitHub'),
+    )
   }
   $('github-open').onclick = () => show(true)
   $('github-menu').onclick = () => show(false)

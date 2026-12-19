@@ -22,7 +22,8 @@ test('diagnóstico opcional · catálogo combinado, rechazo y persistencia sin r
   })
   await page.goto('/')
   await expect(page.locator('output')).toContainText('ms')
-  await page.click('#byok')
+  await page.click('#options')
+  await page.click('#tab-ai')
   await page.selectOption('#provider', 'openrouter')
   await page.fill('#key', key)
   await page.check('#ai-remember')
@@ -47,7 +48,8 @@ test('diagnóstico opcional · catálogo combinado, rechazo y persistencia sin r
   await page.click('#settings-form .primary')
   await page.reload()
   await expect(page.locator('#byok')).toContainText('Sin verificar')
-  await page.click('#byok')
+  await page.click('#options')
+  await page.click('#tab-ai')
   await expect(page.locator('#key')).toHaveAttribute(
     'placeholder',
     'abcde••••••',
@@ -102,7 +104,8 @@ test('diagnóstico · dos archivos, dictado y sistema aislados del informe', asy
   })
   await page.goto('/')
   await expect(page.locator('output')).toContainText('ms')
-  await page.click('#byok')
+  await page.click('#options')
+  await page.click('#tab-ai')
   await page.fill('#key', 'mock-credencial')
   await page.click('#diagnose')
   const report = page.locator('#connection-report')
@@ -181,7 +184,8 @@ test('Gemini · catálogo disponible y POST pendiente no bloquean archivos ni di
   )
   await page.goto('/')
   await expect(page.locator('output')).toContainText('ms')
-  await page.click('#byok')
+  await page.click('#options')
+  await page.click('#tab-ai')
   await page.fill('#key', 'mock-credencial')
   await page.click('#diagnose')
   try {
@@ -293,7 +297,8 @@ test('Gemini · recibir JSON equivocado no verifica el chat', async ({
   )
   await page.goto('/')
   await expect(page.locator('output')).toContainText('ms')
-  await page.click('#byok')
+  await page.click('#options')
+  await page.click('#tab-ai')
   await page.fill('#key', 'mock-credencial')
   await page.click('#diagnose')
   await expect(page.locator('#connection-state')).toContainText('Sin verificar')
@@ -316,6 +321,7 @@ test('Apariencia · pestañas estables, color y fuente persistentes', async ({
     )
   }
   await page.check('#accents input[value=violet]')
+  await page.click('#tab-editor')
   await page.selectOption('#editor-font', 'jetbrains')
   await page.selectOption('#editor-size', '19')
   await page.reload()

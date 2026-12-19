@@ -1,10 +1,29 @@
 import { t } from '../i18n.js'
 // Monaco counts UTF-16 offsets and includes the model's actual line endings.
 export function selectionBridge(ui, badge, mode) {
-  function target() {
+  function target(instruction = '', context) {
     const model = ui.editor.getModel()
     const selection = ui.editor.getSelection()
-    const action = mode.value
+    let action = mode.value
+    if (action === 'auto') {
+      action = selection.isEmpty() ? 'cursor' : 'edit'
+      if (instruction && selection.isEmpty()) {
+        if (/\b(?:al final|at the end|append)\b/i.test(instruction))
+          action = 'end'
+        else if (
+          context === 'project' &&
+          /\b(?:proyecto|projecte?|archivos|files|fitxers)\b/i.test(instruction)
+        )
+          action = 'project'
+        else if (
+          /\b(?:corrige|corregir|revisa|modifica|reescribe|rewrite|fix|correct|corregeix|millora|mejora)\b/i.test(
+            instruction,
+          ) &&
+          !/\bcursor\b/i.test(instruction)
+        )
+          action = 'file'
+      }
+    }
     const range =
       action === 'end'
         ? model.getFullModelRange().collapseToEnd()
@@ -35,7 +54,7 @@ export function selectionBridge(ui, badge, mode) {
     const selected = !selection.isEmpty()
     if (previousPath !== ui.active || selected !== hadSelection) {
       const project = mode.value === 'project'
-      mode.replaceChildren()
+      mode.replaceChildren(new Option(t('Según la petición'), 'auto'))
       if (selected) {
         mode.add(new Option(t('Editar selección'), 'edit'))
         mode.add(new Option(t('Completar selección'), 'complete'))
@@ -57,8 +76,8 @@ export function selectionBridge(ui, badge, mode) {
   ui.editor.onDidChangeCursorSelection(update)
   ui.editor.onDidChangeModel(update)
   update()
-  return () => {
-    const info = target()
+  return (instruction, context) => {
+    const info = target(instruction, context)
     const model = ui.editor.getModel()
     const source = model.getValue()
     const start = model.getOffsetAt(info.range.getStartPosition())
