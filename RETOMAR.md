@@ -1,12 +1,12 @@
 # Cómo retomar Auto Typst
 
-Actualizado el 20 de diciembre de 2026. La [app pública](https://auto-typst.perkycaramel32.chatgpt.site/) corresponde al código de aplicación del commit `3342b56`. La entrega se divide entre la rama `codex/vite-typst-smoke` (fases 0 y 1) y `codex/studio` (fases 2 a 4). Comprueba el estado de los PR antes de partir de `main`. El segundo cambio se construyó sobre el primero.
+Actualizado el 20 de diciembre de 2026. La [app pública](https://auto-typst.perkycaramel32.chatgpt.site/) corresponde al código de aplicación del commit `c7d92a6`. La entrega se divide entre la rama `codex/vite-typst-smoke` (fases 0 y 1) y `codex/studio` (fases 2 a 4). Comprueba el estado de los PR antes de partir de `main`. El segundo cambio se construyó sobre el primero.
 
 ## Primeros diez minutos
 
 1. Lee [AGENTS.md](AGENTS.md). Conserva Vite, Vanilla JS ESM y el procesamiento local. Evita introducir un backend, Git dentro de la aplicación o proxies CORS.
 2. Usa Node 24, ejecuta `npm ci` y luego `npm run dev`. Abre la dirección que imprime Vite. OPFS requiere HTTPS o localhost.
-3. Ejecuta `npm test` y `npm run build`. En esta entrega pasaron 29 pruebas de Node. Vite avisa del tamaño del módulo de Monaco, que se carga por separado. El aviso no impide generar `dist/`.
+3. Ejecuta `npm test` y `npm run build`. En la versión 0.46 pasaron 41 pruebas de Node. Vite avisa del tamaño del módulo de Monaco, que se carga por separado. El aviso no impide generar `dist/`.
 4. Instala Chromium con `npx playwright install chromium` y ejecuta `npm run test:e2e` después del build. Si ya hay Chromium del sistema, usa `CHROMIUM_PATH=/usr/bin/chromium npm run test:e2e`. En la versión 22 pasaron 16 pruebas seleccionadas de Chromium sobre IA, adjuntos y versión. En la versión 21 pasaron las 10 pruebas seleccionadas de Chromium sobre ortografía, editor, persistencia, PDF, IA y versión. La versión 20 pasó 26 pruebas de Chromium de interfaz, proyectos, IA y plantillas. La versión 14 pasó las 31 pruebas que tenía entonces. Los proveedores de IA y GitHub se simulan en estas pruebas.
 5. Para revisar el build manualmente usa `npm run preview`. No lo abras desde file://. Si Playwright espera al servidor sin arrancar, comprueba el puerto 4197 y el host. Vite llegó a escuchar en ::1 mientras la prueba consultaba 127.0.0.1. La configuración actual fija IPv4.
 
@@ -297,3 +297,9 @@ Fase C (07M–12B). El árbol distingue el principal con una estrella. El menú 
 En src/editor/navigation.js se guardan en localStorage por identificador de proyecto el principal, las carpetas plegadas, el orden de las pestañas y el archivo activo. Son preferencias locales, no viajan dentro del ZIP. Cerrar una pestaña conserva el modelo y su historial de deshacer en memoria. Se mantiene una pestaña abierta. Botón derecho para cerrar las demás y arrastre para ordenar.
 
 El esquema lee títulos escritos con signos = en el archivo activo, sin expandir inclusiones, macros ni títulos generados. Las dimensiones de las imágenes proceden del navegador. En SVG son las dimensiones intrínsecas que interpreta el navegador.
+
+## v0.46 · Roble líquido 🌳💧
+
+La carpeta / es el primer nodo del árbol y acepta archivos arrastrados. Su ruta interna es la cadena vacía. No admite renombrado, traslado ni borrado. Cada nivel coloca los archivos en orden alfabético natural y después las carpetas. El clic derecho utiliza las coordenadas del puntero, mientras que los puntos suspensivos anclan el menú al botón. La prueba de e2e/layout.spec.js comprueba ambos tipos de nodo y la raíz.
+
+El esquema abierto comparte el espacio disponible a partes iguales con el árbol. Si se pliega, el árbol aprovecha el espacio libre. Ayuda → Acerca de… explica el almacenamiento local, la compilación en WASM y qué recibe el proveedor de IA.
