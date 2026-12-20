@@ -1,6 +1,6 @@
 # Cómo retomar Auto Typst
 
-Actualizado el 20 de diciembre de 2026. La [app pública](https://auto-typst.perkycaramel32.chatgpt.site/) corresponde al código de aplicación del commit `9b8e97c`. La entrega se divide entre la rama `codex/vite-typst-smoke` (fases 0 y 1) y `codex/studio` (fases 2 a 4). Comprueba el estado de los PR antes de partir de `main`. El segundo cambio se construyó sobre el primero.
+Actualizado el 20 de diciembre de 2026. La [app pública](https://auto-typst.perkycaramel32.chatgpt.site/) corresponde al código de aplicación del commit `12ef41b`. La entrega se divide entre la rama `codex/vite-typst-smoke` (fases 0 y 1) y `codex/studio` (fases 2 a 4). Comprueba el estado de los PR antes de partir de `main`. El segundo cambio se construyó sobre el primero.
 
 ## Primeros diez minutos
 
@@ -285,3 +285,7 @@ GitHub al día compara los archivos con el último estado conocido mediante hash
 ## v43 · Mármol flexible 🪨🤸
 
 Fase B (04A, 01M, 02M, 03B, 05M). Se evaluó Web Awesome para los controles comunes. La aplicación ya dispone de iconos Lucide, diálogos y botones nativos. Se mantienen esas dependencias y se comparten los controles en src/editor/shell.js y shell.css para evitar otro paquete de interfaz. Los paneles usan consultas de contenedor CSS. La cinta traslada los controles que no caben a un popover mediante ResizeObserver y reutiliza sus manejadores. El menú Ayuda abre Acerca de Auto Typst con autor y versión tomada del pie. En móvil se cambia de panel con la barra lateral.
+
+## v44 · Acero esponjoso 🔩🧽
+
+Icono y logotipo originales en public. El JPEG se carga al abrir Ayuda → Acerca de… y se encuadra por CSS.
