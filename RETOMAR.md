@@ -1,6 +1,6 @@
 # Cómo retomar Auto Typst
 
-Actualizado el 20 de diciembre de 2026. La [app pública](https://auto-typst.perkycaramel32.chatgpt.site/) corresponde al código de aplicación del commit `12ef41b`. La entrega se divide entre la rama `codex/vite-typst-smoke` (fases 0 y 1) y `codex/studio` (fases 2 a 4). Comprueba el estado de los PR antes de partir de `main`. El segundo cambio se construyó sobre el primero.
+Actualizado el 20 de diciembre de 2026. La [app pública](https://auto-typst.perkycaramel32.chatgpt.site/) corresponde al código de aplicación del commit `3342b56`. La entrega se divide entre la rama `codex/vite-typst-smoke` (fases 0 y 1) y `codex/studio` (fases 2 a 4). Comprueba el estado de los PR antes de partir de `main`. El segundo cambio se construyó sobre el primero.
 
 ## Primeros diez minutos
 
@@ -289,3 +289,11 @@ Fase B (04A, 01M, 02M, 03B, 05M). Se evaluó Web Awesome para los controles comu
 ## v44 · Acero esponjoso 🔩🧽
 
 Icono y logotipo originales en public. El JPEG se carga al abrir Ayuda → Acerca de… y se encuadra por CSS.
+
+## v0.45 · Brújula despistada 🧭🤪
+
+Fase C (07M–12B). El árbol distingue el principal con una estrella. El menú de cada .typ permite elegirlo. La vista previa y el PDF siguen la pestaña de previsualización, independiente del editor. Al volver al proyecto se usa el principal. main.typ sigue siendo obligatorio en la raíz para ZIP y GitHub.
+
+En src/editor/navigation.js se guardan en localStorage por identificador de proyecto el principal, las carpetas plegadas, el orden de las pestañas y el archivo activo. Son preferencias locales, no viajan dentro del ZIP. Cerrar una pestaña conserva el modelo y su historial de deshacer en memoria. Se mantiene una pestaña abierta. Botón derecho para cerrar las demás y arrastre para ordenar.
+
+El esquema lee títulos escritos con signos = en el archivo activo, sin expandir inclusiones, macros ni títulos generados. Las dimensiones de las imágenes proceden del navegador. En SVG son las dimensiones intrínsecas que interpreta el navegador.
