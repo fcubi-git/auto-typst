@@ -1,6 +1,6 @@
 # Cómo retomar Auto Typst
 
-Actualizado el 20 de diciembre de 2026. La [app pública](https://auto-typst.perkycaramel32.chatgpt.site/) corresponde al código de aplicación del commit `92deae8`. La entrega se divide entre la rama `codex/vite-typst-smoke` (fases 0 y 1) y `codex/studio` (fases 2 a 4). Comprueba el estado de los PR antes de partir de `main`. El segundo cambio se construyó sobre el primero.
+Actualizado el 20 de diciembre de 2026. La [app pública](https://auto-typst.perkycaramel32.chatgpt.site/) corresponde al código de aplicación del commit `9b8e97c`. La entrega se divide entre la rama `codex/vite-typst-smoke` (fases 0 y 1) y `codex/studio` (fases 2 a 4). Comprueba el estado de los PR antes de partir de `main`. El segundo cambio se construyó sobre el primero.
 
 ## Primeros diez minutos
 
@@ -281,3 +281,7 @@ Propuesta aplazada el 20 de diciembre de 2026. El objetivo es reducir los errore
 Fase A completada (06B, 15M, 17B, 28M). Los tres puntos y el clic derecho comparten menú. main.typ conserva su ruta. La duplicación de archivos genera un sufijo numérico. La preferencia de ortografía se guarda localmente por proyecto y ruta. Automático busca la primera declaración literal de idioma en #set text del archivo, después en main.typ y finalmente usa la preferencia global anterior o desactiva el corrector. No evalúa expresiones ni alterna entre idiomas dentro de un mismo archivo (16A). El panel filtra por gravedad y limita ortografía al archivo activo. Historial IA sigue separado.
 
 GitHub al día compara los archivos con el último estado conocido mediante hashes locales, sin consultar la rama remota. Los cambios externos se detectan al operar con GitHub. Las carpetas vacías no se sincronizan. Las pruebas de GitHub usan respuestas simuladas.
+
+## v43 · Mármol flexible 🪨🤸
+
+Fase B (04A, 01M, 02M, 03B, 05M). Se evaluó Web Awesome para los controles comunes. La aplicación ya dispone de iconos Lucide, diálogos y botones nativos. Se mantienen esas dependencias y se comparten los controles en src/editor/shell.js y shell.css para evitar otro paquete de interfaz. Los paneles usan consultas de contenedor CSS. La cinta traslada los controles que no caben a un popover mediante ResizeObserver y reutiliza sus manejadores. El menú Ayuda abre Acerca de Auto Typst con autor y versión tomada del pie. En móvil se cambia de panel con la barra lateral.
