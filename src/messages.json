@@ -1,4 +1,12 @@
 {
+  "Ocultar panel": ["Hide panel", "Amaga el tauler"],
+  "Restaurar paneles": ["Restore panels", "Restaura els taulers"],
+  "Maximizar panel": ["Maximize panel", "Maximitza el tauler"],
+  "Más herramientas": ["More tools", "Més eines"],
+  "Editor de documentos Typst con compilación local en el navegador.": ["Typst document editor with local compilation in your browser.", "Editor de documents Typst amb compilació local al navegador."],
+  "Acerca de Auto Typst": ["About Auto Typst", "Quant a Auto Typst"],
+  "Acerca de…": ["About…", "Quant a…"],
+  "Ayuda": ["Help", "Ajuda"],
   "Error al guardar en GitHub": ["GitHub save failed", "Error en guardar en GitHub"],
   "GitHub pendiente": ["GitHub pending", "GitHub pendent"],
   "GitHub al día": ["GitHub up to date", "GitHub al dia"],

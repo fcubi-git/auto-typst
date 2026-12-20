@@ -101,6 +101,13 @@
             </button>
           </div>
         </details>
+        <details id="help-menu">
+          <summary>Ayuda</summary>
+          <div>
+            <button data-command="syntax" data-icon="BookOpen">Sintaxis de Typst</button>
+            <button id="about-open" data-icon="Info">Acerca de…</button>
+          </div>
+        </details>
       </nav>
       <input id="uploads" type="file" multiple hidden />
       <input id="zip" type="file" accept=".zip" hidden />
@@ -196,8 +203,9 @@
         >
           Salto de página
         </button>
+        <button id="ribbon-more" title="Más herramientas" popovertarget="extra-tools" data-icon="Ellipsis" hidden></button>
+        <div id="extra-tools" popover></div>
       </div>
-
       <a
         id="syntax"
         href="https://typst.app/docs/reference/syntax/"
@@ -318,10 +326,10 @@
       </section>
       <div class="split"></div>
       <section id="chat" hidden>
-        <h2>
-          Asistente de IA
+        <div class="chat-title">
+          <span>Asistente de IA</span>
           <button id="clear-chat" title="Nueva conversación" data-icon="Plus"></button>
-        </h2>
+        </div>
         <div id="messages">
           <div id="byok"></div><p id="target"></p>
           <div id="history" role="log"></div>
@@ -443,7 +451,7 @@
       >
       <span id="sync-state" role="status" hidden></span><output>Cargando Typst…</output>
       <span id="release" title="Versión de Auto Typst"
-        >v42 · Silencio atronador 🤫📢</span
+        >v43 · Mármol flexible 🪨🤸</span
       >
 
       <span id="position"></span>
@@ -458,6 +466,13 @@
       </label>
 
     </footer>
+    <dialog id="about" aria-labelledby="about-title">
+      <h2><span id="about-title">Acerca de Auto Typst</span><button data-close title="Cerrar" data-icon="X"></button></h2>
+      <div class="about-brand">Auto Typst</div>
+      <p>Editor de documentos Typst con compilación local en el navegador.</p>
+      <p><span>Autor</span> · <strong>F. Cubí</strong></p>
+      <div id="about-version"></div>
+    </dialog>
     <dialog id="error-log">
       <h2>Historial de compilación<button data-close title="Cerrar" data-icon="X"></button></h2>
       <small>Solo se registran errores de compilación de propuestas de IA, con proveedor y modelo. El historial se guarda en Markdown. Se incluye en el ZIP, en GitHub y en todos los contextos de IA.</small>

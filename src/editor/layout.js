@@ -24,6 +24,7 @@ export function layout(onPreview, ui) {
         )
     })
     grid.style.gridTemplateColumns = tracks.join(' ')
+    grid.dispatchEvent(new Event('panels'))
   }
   const key = 'auto-typst.layout.v41'
   const visible = () => panels.filter((p) => !p.hidden).map((p) => p.id)
@@ -38,6 +39,18 @@ export function layout(onPreview, ui) {
     if (wasHidden !== panels[2].hidden) onPreview()
   }
   let previous, beforeClick, maximized
+  grid.addEventListener('maximize', ({ detail: id }) => {
+    if (narrow.matches) return
+    if (visible().length === 1) {
+      show(previous?.length > 1 ? previous : panels.map((p) => p.id))
+      previous = null
+    } else {
+      previous = visible()
+      maximized = id
+      show([id])
+    }
+    save()
+  })
   buttons.forEach((btn, i) => {
     btn.onclick = (event) => {
       if (event.detail === 2 && !narrow.matches) {

@@ -16,7 +16,7 @@ export function setupLibrary(project, reload) {
     { dateStyle: 'medium', timeStyle: 'short' },
   )
   function current() {
-    $('#current-project').textContent = project.title
+    $('#current-project').title = $('#current-project').textContent = project.title
     document.title = project.title + ' · Auto Typst'
   }
   current()

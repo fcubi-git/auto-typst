@@ -64,3 +64,34 @@ test('fase A · menús y diccionarios independientes', async ({ page }) => {
     page.locator('[data-path="capitulos/tema2-2.typ"]'),
   ).toBeVisible()
 })
+
+test('fase B · paneles, herramientas y créditos', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.locator('output')).toContainText('ms')
+  await page.click('[data-panel=chat]')
+  await page.click('#workspace .panel-head > button:visible >> nth=0')
+  await expect(page.locator('main>section:visible')).toHaveCount(1)
+  await page.click('#workspace .panel-head > button:visible')
+  await expect(page.locator('main>section:visible')).toHaveCount(4)
+  for (const width of [1366, 1024, 768, 390, 320]) {
+    await page.setViewportSize({ width, height: 760 })
+    await expect
+      .poll(() =>
+        page.evaluate(() =>
+          [
+            ...document.querySelectorAll('header,.ribbon,#tree h2,#right h2'),
+          ].every((e) => e.scrollWidth <= e.clientWidth),
+        ),
+      )
+      .toBe(true)
+  }
+  await page.click('#ribbon-more')
+  await expect(page.locator('#extra-tools #insert-table')).toBeVisible()
+  await page.keyboard.press('Escape')
+  await page.click('#help-menu summary')
+  await page.click('#about-open')
+  await expect(page.locator('#about')).toContainText('F. Cubí')
+  await expect(page.locator('#about-version')).toHaveText(
+    await page.locator('#release').innerText(),
+  )
+})

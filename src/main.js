@@ -1,3 +1,4 @@
+import {studioShell} from './editor/shell.js'
 import { trackStorage } from './github/status.js'
 import { setupMove } from './editor/move.js'
 import { errorLog, mountErrorLog } from './compiler/error-log.js'
@@ -8,6 +9,7 @@ import { setupGithub } from './github/ui.js'
 import { locale, t, translatePage } from './i18n.js'
 import { blankProject } from './templates.js'
 import './styles.css'
+import './editor/shell.css'
 import { mountIcons } from './editor/icons.js'
 import { mountFigureControls } from './editor/figures.js'
 import { layout } from './editor/layout.js'
@@ -523,6 +525,7 @@ async function start() {
   $('#entrypoint').onchange = switchDocument
   toolbar(ui, project, compile)
   layout(() => render().catch(report), ui)
+  studioShell()
   setupSession()
   await files()
   ui.applyDraft = (drafts, focus, svg) => {
