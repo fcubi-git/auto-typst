@@ -224,6 +224,17 @@ body aside button {
   padding: 22px;
   color: inherit;
 }
+#about dl {
+  font-size: 13px;
+  line-height: 1.45;
+}
+#about dt {
+  margin-top: 12px;
+  font-weight: 650;
+}
+#about dd {
+  margin: 2px 0 0;
+}
 #about-version {
   padding-top: 12px;
   border-top: 1px solid var(--line);

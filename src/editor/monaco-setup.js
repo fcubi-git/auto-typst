@@ -2,7 +2,7 @@ import { navigation } from './navigation.js'
 import 'monaco-editor/features/codicon/register.js'
 import 'monaco-editor/editor/contrib/find/browser/findController.js'
 import './typst-language.js'
-import { t } from '../i18n.js'
+import { locale, t } from '../i18n.js'
 import * as monaco from 'monaco-editor/editor/editor.api.js'
 import EditorWorker from 'monaco-editor/editor/editor.worker.js?worker'
 import { decode } from '../fs/opfs-manager.js'
@@ -318,17 +318,40 @@ export function setup(project, change, report, include, compile) {
     nav.remember()
   }
   let syncingPaths = false
+  const collator = new Intl.Collator(locale === 'va' ? 'ca' : locale, {
+    numeric: true,
+    sensitivity: 'base',
+  })
+  function folderNode(path, name) {
+    const folder = document.createElement('details')
+    const label = document.createElement('summary')
+    const title = document.createElement('span')
+    title.append(icon('Folder'), icon('FolderOpen'), name)
+    label.dataset.folder = path
+    label.append(title)
+    folder.append(label)
+    if (path) {
+      nav.folder(folder, path)
+      title.title = path + ' · F2'
+      label.append(
+        action('Trash2', t('Eliminar') + ' · ' + path, () =>
+          ui.remove(path, true),
+        ),
+      )
+    } else {
+      label.id = 'root-folder'
+      title.title = t('Carpeta raíz')
+      folder.open = true
+    }
+    return folder
+  }
   function tree(files = project.files) {
-    const root = $('#files')
-    $('#root-folder').setAttribute('aria-pressed', 'true')
+    const root = folderNode('', '/')
     const menu = $('#file-actions')
     menu.hidePopover()
-    root.replaceChildren()
     const dirs = new Map()
     const folders = [...project.files.folders].map((path) => [path + '/', null])
-    for (const [path, bytes] of [...folders, ...files].sort(([a], [b]) =>
-      a === 'main.typ' ? -1 : b === 'main.typ' ? 1 : a.localeCompare(b),
-    )) {
+    for (const [path, bytes] of [...folders, ...files]) {
       let parent = root,
         key = ''
       const parts = path.split('/')
@@ -336,23 +359,8 @@ export function setup(project, change, report, include, compile) {
       for (const part of parts) {
         key += part + '/'
         if (!dirs.has(key)) {
-          const folder = document.createElement('details')
-          nav.folder(folder, key.slice(0, -1))
-          const label = document.createElement('summary')
-          const path = key.slice(0, -1)
-          const title = document.createElement('span')
-          title.append(icon('Folder'), icon('FolderOpen'), part)
-          label.dataset.folder = path
-          title.title = path + ' · F2'
-          label.append(
-            title,
-            action('Trash2', t('Eliminar') + ' · ' + path, () =>
-              ui.remove(path, true),
-            ),
-          )
-
-          folder.append(label)
-          parent.insertBefore(folder, parent.querySelector(':scope > .row'))
+          const folder = folderNode(key.slice(0, -1), part)
+          parent.append(folder)
           dirs.set(key, folder)
         }
         parent = dirs.get(key)
@@ -446,6 +454,20 @@ export function setup(project, change, report, include, compile) {
         item.after(add)
       }
     }
+    // Sort siblings independently, including implicit folders and empty ones.
+    for (const parent of [root, ...dirs.values()]) {
+      const [, ...children] = parent.children
+      children.sort((a, b) => {
+        const group =
+          Number(a.matches('details')) - Number(b.matches('details'))
+        return (
+          group ||
+          collator.compare(a.firstChild.textContent, b.firstChild.textContent)
+        )
+      })
+      for (const child of children) parent.append(child)
+    }
+    $('#files').replaceChildren(root)
     for (const row of root.querySelectorAll('.row,summary')) {
       const folder = row.matches('summary')
       const [first, ...actions] = row.children
@@ -461,7 +483,7 @@ export function setup(project, change, report, include, compile) {
       const protectedLog =
         /^errores-typst(-\d+)?\.md$/.test(path) &&
         decode(files.get(path)).startsWith('<!-- Auto Typst · historial v1')
-      if (path !== 'main.typ' && !protectedLog) {
+      if (path && path !== 'main.typ' && !protectedLog) {
         actions.unshift(
           action('SquarePen', t('Renombrar') + '…', () => ui.move(item)),
           action('FolderUp', t('Mover…'), () => ui.move(item, true)),
@@ -490,9 +512,10 @@ export function setup(project, change, report, include, compile) {
       const more = document.createElement('button')
       more.className = 'file-action'
       more.textContent = '···'
-      more.title = t('Opciones') + ' · ' + path
+      more.title = t('Opciones') + ' · ' + (path || '/')
       more.setAttribute('aria-haspopup', 'true')
-      more.onclick = (event) => {
+      more.onclick = row.oncontextmenu = (event) => {
+        if (nav.staging) return
         event.preventDefault()
         event.stopPropagation()
         menu.replaceChildren()
@@ -509,12 +532,17 @@ export function setup(project, change, report, include, compile) {
           menu.append(button)
         }
         const rect = more.getBoundingClientRect()
+        const pointer =
+          event.type === 'contextmenu' && (event.clientX || event.clientY)
+        const x = pointer ? event.clientX : rect.left
+        const y = pointer ? event.clientY : rect.bottom + 3
+        menu.style.left = menu.style.top = '0px'
         menu.showPopover()
+        menu.scrollTop = 0
         menu.style.left =
-          Math.max(4, Math.min(innerWidth - menu.offsetWidth - 5, rect.left)) +
-          'px'
+          Math.max(4, Math.min(innerWidth - menu.offsetWidth - 4, x)) + 'px'
         menu.style.top =
-          Math.min(innerHeight - menu.offsetHeight - 5, rect.bottom + 3) + 'px'
+          Math.max(4, Math.min(innerHeight - menu.offsetHeight - 4, y)) + 'px'
       }
       row.append(more)
     }

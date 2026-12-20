@@ -206,14 +206,7 @@ async function files() {
     const selected = e.target.closest('summary')
     for (const node of document.querySelectorAll('#files summary'))
       node.classList.toggle('chosen', node === selected)
-    $('#root-folder').setAttribute('aria-pressed', !selected)
   })
-  $('#root-folder').onclick = () => $('#files').click()
-  $('#collapse').onclick = () => {
-    $('#root-folder').click()
-    for (const dir of document.querySelectorAll('#files details'))
-      dir.open = false
-  }
   $('#tree-upload').onclick = () => ui.upload(folderTarget())
   $('#uploads').oncancel = () => {
     prefix = ''

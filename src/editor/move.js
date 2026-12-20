@@ -7,11 +7,6 @@ export function setupMove(project, ui, log, changed) {
     dialog = $('move-dialog'),
     name = $('move-name'),
     dest = $('move-dest')
-  const root = tree.querySelector('h2')
-  root.dataset.folder = ''
-  root.title = t(
-    'F2 o clic derecho para renombrar. Arrastra un archivo para moverlo.',
-  )
   let drag, highlight, timer, start
   const pathNode = (target) => target.closest('[data-path],[data-folder]')
   const allowed = (path) =>
@@ -110,13 +105,7 @@ export function setupMove(project, ui, log, changed) {
       show(node)
     }
   })
-  tree.oncontextmenu = (e) => {
-    const node = pathNode(e.target)
-    if (!node || e.target.closest('.file-action')) return
-    e.preventDefault()
-    clearTimeout(timer)
-    node.closest('summary,.row')?.querySelector('.file-action')?.click()
-  }
+  tree.addEventListener('contextmenu', () => clearTimeout(timer), true)
   tree.addEventListener('pointerdown', (e) => {
     clearTimeout(timer)
     const node = pathNode(e.target)
@@ -151,7 +140,7 @@ export function setupMove(project, ui, log, changed) {
     const target =
       e.target.closest('[data-folder]') ??
       e.target.closest('details')?.querySelector('summary') ??
-      root
+      $('root-folder')
     if (target.dataset.folder === parentOf(drag.dataset.path)) return
     e.preventDefault()
     e.dataTransfer.dropEffect = 'move'

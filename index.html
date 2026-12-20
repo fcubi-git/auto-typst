@@ -260,8 +260,7 @@
       <section id="tree">
         <strong id="current-project"></strong>
         <h2>
-          <button id="root-folder" title="Carpeta raíz">/</button>
-          <button id="collapse" title="Contraer carpetas">⊟</button>
+          <span>Archivos</span>
           <button id="tree-upload" data-icon="Upload" title="Subir archivos…"></button>
           <button id="add-folder" data-icon="FolderPlus" title="Nueva carpeta"></button>
           <button id="add" data-icon="FilePlus2" title="Nuevo archivo"></button>
@@ -451,7 +450,7 @@
       >
       <span id="sync-state" role="status" hidden></span><output>Cargando Typst…</output>
       <span id="release" title="Versión de Auto Typst"
-        >v0.45 · Brújula despistada 🧭🤪</span
+        >v0.46 · Roble líquido 🌳💧</span
       >
 
       <span id="position"></span>
@@ -470,6 +469,14 @@
       <h2><span id="about-title">Acerca de Auto Typst</span><button data-close title="Cerrar" data-icon="X"></button></h2>
       <img class="about-logo" src="/auto-typst.jpeg" alt="Auto Typst" loading="lazy" />
       <p>Editor de documentos Typst con compilación local asistido (opcionalmente) por IA.</p>
+      <dl>
+        <dt>Editor y almacenamiento</dt>
+        <dd>Auto Typst usa Monaco Editor y guarda los proyectos en el almacenamiento local del navegador (OPFS). Puedes hacer una copia en ZIP o en GitHub.</dd>
+        <dt>Compilación local</dt>
+        <dd>La biblioteca typst.ts ejecuta el motor Typst en segundo plano con WebAssembly (WASM). La vista previa SVG y el PDF se generan en tu dispositivo.</dd>
+        <dt>IA opcional</dt>
+        <dd>El asistente usa tu clave de API. Al enviar un mensaje, el navegador envía la conversación, el contexto elegido y los adjuntos directamente al proveedor de IA.</dd>
+      </dl>
       <p><span>Autor</span> · <strong>F. Cubí</strong></p>
       <div id="about-version"></div>
     </dialog>
