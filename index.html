@@ -3,13 +3,13 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <link rel="icon" href="data:," />
+    <link rel="icon" type="image/png" href="/icono-autotypst.png" />
     <title>Auto Typst</title>
     <script type="module" src="./src/main.js"></script>
   </head>
   <body>
     <header inert data-start>
-      <div class="brand"><b>T</b><strong>Auto Typst</strong></div>
+      <div class="brand"><img src="/icono-autotypst.png" width="32" height="33" alt="" /><strong>Auto Typst</strong></div>
       <nav id="menus">
         <details id="menu">
           <summary>Proyecto</summary>
@@ -451,7 +451,7 @@
       >
       <span id="sync-state" role="status" hidden></span><output>Cargando Typst…</output>
       <span id="release" title="Versión de Auto Typst"
-        >v43 · Mármol flexible 🪨🤸</span
+        >v44 · Acero esponjoso 🔩🧽</span
       >
 
       <span id="position"></span>
@@ -468,7 +468,7 @@
     </footer>
     <dialog id="about" aria-labelledby="about-title">
       <h2><span id="about-title">Acerca de Auto Typst</span><button data-close title="Cerrar" data-icon="X"></button></h2>
-      <div class="about-brand">Auto Typst</div>
+      <img class="about-logo" src="/auto-typst.jpeg" alt="Auto Typst" loading="lazy" />
       <p>Editor de documentos Typst con compilación local en el navegador.</p>
       <p><span>Autor</span> · <strong>F. Cubí</strong></p>
       <div id="about-version"></div>

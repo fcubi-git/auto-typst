@@ -91,6 +91,8 @@ test('fase B · paneles, herramientas y créditos', async ({ page }) => {
   await page.click('#help-menu summary')
   await page.click('#about-open')
   await expect(page.locator('#about')).toContainText('F. Cubí')
+  await expect(page.locator('.brand img')).toHaveJSProperty('naturalWidth',193)
+  await expect(page.locator('.about-logo')).toHaveJSProperty('naturalWidth',2688)
   await expect(page.locator('#about-version')).toHaveText(
     await page.locator('#release').innerText(),
   )

@@ -224,12 +224,6 @@ body aside button {
   padding: 22px;
   color: inherit;
 }
-#about .about-brand {
-  text-align: center;
-  font-size: 32px;
-  padding: 24px;
-  color: var(--green);
-}
 #about-version {
   padding-top: 12px;
   border-top: 1px solid var(--line);
@@ -400,4 +394,16 @@ body aside button {
   #tree #files .row button[data-path] {
     padding-inline: 2px;
   }
+}
+.brand img {
+  display:block;
+  object-fit:contain;
+}
+#about .about-logo {
+  display:block;
+  width:100%;
+  aspect-ratio:3.35;
+  object-fit:cover;
+  border-radius:9px;
+  margin:16px 0;
 }
