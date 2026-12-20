@@ -13,6 +13,8 @@ export const baseline = (id, target) =>
 export function associate(id, target, tracking) {
   localStorage.setItem(key(id, target), JSON.stringify(tracking))
   localStorage.setItem(prefix(id), JSON.stringify(target))
+  if (typeof window !== 'undefined')
+    window.dispatchEvent(new Event('github-saved'))
 }
 export async function projectInfo(project, id) {
   const target = linked(id)

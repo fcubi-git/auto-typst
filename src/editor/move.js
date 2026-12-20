@@ -19,6 +19,27 @@ export function setupMove(project, ui, log, changed) {
     path !== 'main.typ' &&
     path !== log.path &&
     !document.body.classList.contains('reviewing')
+  ui.move = (node, moving) => {
+    show(node)
+    if (moving) dest.focus()
+  }
+  ui.duplicate = async (path) => {
+    try {
+      const dot = path.lastIndexOf('.')
+      const ext = dot > path.lastIndexOf('/') ? path.slice(dot) : ''
+      let i = 2,
+        to
+      do {
+        to = path.slice(0, path.length - ext.length) + '-' + i++ + ext
+      } while (project.files.has(to) || directories(project.files).has(to))
+      await project.create(to, project.files.get(path).slice())
+      ui.tree()
+      if (to.endsWith('.typ')) ui.open(to)
+      changed()
+    } catch (error) {
+      alert(error.message)
+    }
+  }
   function show(node, destination) {
     const folder = node.hasAttribute('data-folder')
     const from = node.dataset.path ?? node.dataset.folder
@@ -29,12 +50,13 @@ export function setupMove(project, ui, log, changed) {
     name.value = from.split('/').pop()
     dest.replaceChildren(
       ...[...directories(project.files)]
+        .filter((p) => !folder || (p !== from && !p.startsWith(from + '/')))
         .sort()
         .map((p) => new Option(p || '/ · ' + t('Carpeta raíz'), p)),
     )
     dest.value = destination ?? parent
-    dest.parentElement.hidden = folder
-    $('move-title').textContent = t(folder ? 'Renombrar' : 'Renombrar o mover')
+    dest.parentElement.hidden = false
+    $('move-title').textContent = t('Renombrar o mover')
     dialog.showModal()
     name.focus()
     name.setSelectionRange(
@@ -50,7 +72,7 @@ export function setupMove(project, ui, log, changed) {
         const base = name.value.trim()
         if (!base || base.includes('/'))
           throw Error(t('Ruta inválida o duplicada'))
-        const to = join(folder ? parent : dest.value, base)
+        const to = join(dest.value, base)
         if (from === to) {
           dialog.close()
           return
@@ -93,7 +115,7 @@ export function setupMove(project, ui, log, changed) {
     if (!node || e.target.closest('.file-action')) return
     e.preventDefault()
     clearTimeout(timer)
-    show(node)
+    node.closest('summary,.row')?.querySelector('.file-action')?.click()
   }
   tree.addEventListener('pointerdown', (e) => {
     clearTimeout(timer)

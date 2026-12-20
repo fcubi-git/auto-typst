@@ -1,3 +1,4 @@
+import { trackStorage } from './github/status.js'
 import { setupMove } from './editor/move.js'
 import { errorLog, mountErrorLog } from './compiler/error-log.js'
 import { setupLibrary } from './fs/library.js'
@@ -368,6 +369,10 @@ async function files() {
       try {
         await project.remove(path, folder, paths)
         if (paths.includes(log.path)) log.removed()
+        for (const path of paths)
+          localStorage.removeItem(
+            'auto-typst.dictionary.' + project.id + '.' + path,
+          )
         ui.forget(paths)
         ui.tree()
         if (!$('#entrypoint').value) $('#entrypoint').value = 'main.typ'
@@ -471,6 +476,7 @@ async function showExample() {
 
 async function start() {
   project = await projectReady
+  trackStorage(project)
   log = errorLog(project, () => ui.tree(), report)
   mountErrorLog(log)
   const main = decode(project.files.get('main.typ'))

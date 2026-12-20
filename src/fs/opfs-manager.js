@@ -88,7 +88,12 @@ export async function openProject(seed, onEmpty) {
   let dir,
     previous,
     pending = Promise.resolve()
-  const queue = (task) => (pending = pending.then(task, task))
+  const queue = (task) => {
+    pending = pending.then(task, task)
+    const notify = () => window.dispatchEvent(new Event('project-written'))
+    if (typeof window !== 'undefined') pending.then(notify, notify)
+    return pending
+  }
 
   // Read the latest bytes only when a queued write starts. Monaco can
   // produce hundreds of change events for one paste.

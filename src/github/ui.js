@@ -315,6 +315,9 @@ export function setupGithub(project, accept, reload) {
       message: field('message').value.trim(),
       files,
       previous,
+    }).catch((error) => {
+      if (!signal.aborted) window.dispatchEvent(new Event('github-failed'))
+      throw error
     })
     signal.throwIfAborted()
     if (copyTitle && result) {

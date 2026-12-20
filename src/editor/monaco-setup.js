@@ -102,6 +102,7 @@ export function setup(project, change, report, include, compile) {
     $('#diagnostics').setAttribute('aria-expanded', open)
   }
   $('#diagnostics').onclick = () => showProblems($('#issues').hidden)
+  let filter = 'all'
   let hadErrors = false
   function problems() {
     const issues = $('#issues')
@@ -120,6 +121,7 @@ export function setup(project, change, report, include, compile) {
         const button = document.createElement('button')
         button.className =
           severity === 8 ? 'error' : severity === 4 ? 'warning' : 'info'
+        if (button.className === 'info' && file !== active) continue
         counts[button.className]++
         button.textContent = file + ':' + line + ':' + col + '  ' + message
         button.onclick = () => {
@@ -140,7 +142,28 @@ export function setup(project, change, report, include, compile) {
       t(' ortografía')
     if (!issues.children.length) issues.textContent = t('Sin problemas')
     if (counts.error && !hadErrors) showProblems(true)
+    if (counts.error && !hadErrors) filter = 'error'
     hadErrors = !!counts.error
+    const filters = document.createElement('nav')
+    filters.id = 'issue-filters'
+    for (const [key, label] of Object.entries({
+      all: 'Todos',
+      error: 'Errores',
+      warning: 'Avisos',
+      info: 'Ortografía',
+    })) {
+      const btn = document.createElement('button')
+      btn.textContent = t(label) + (key === 'all' ? '' : ' ' + counts[key])
+      btn.setAttribute('aria-pressed', key === filter)
+      btn.onclick = () => {
+        filter = key
+        problems()
+      }
+      filters.append(btn)
+    }
+    for (const btn of issues.querySelectorAll('button'))
+      btn.hidden = filter !== 'all' && btn.className !== filter
+    issues.prepend(filters)
   }
   function mark(diagnostics) {
     for (const [file, model] of models) {
@@ -165,10 +188,39 @@ export function setup(project, change, report, include, compile) {
       if (!models.has(d.file))
         $('#issues').append('\n' + d.file + ' ' + d.message)
   }
+  const dictionaries = 'auto-typst.dictionary.' + project.id + '.'
+  const originalAuto = $('#lang').options[0].text
+  function language() {
+    const selector = $('#lang')
+    const auto = selector.value === 'Auto'
+    const declared = (source) =>
+      source
+        ?.match(/^\s*#set\s+text\s*\([^)]*?\blang\s*:\s*"([a-z-]+)"/im)?.[1]
+        ?.toLowerCase()
+        .split('-')[0]
+    const code =
+      declared(editor.getValue()) ||
+      declared(models.get('main.typ')?.getValue())
+    const resolved = code
+      ? { es: 'ES-ES', en: 'EN-GB', ca: 'CA-ES', va: 'CA-ES' }[code] || 'Off'
+      : localStorage.getItem('auto-typst.dictionary') || 'Off'
+    selector.options[0].text =
+      originalAuto +
+      (auto
+        ? ' · ' +
+          (Array.from(selector.options).find((o) => o.value === resolved)
+            ?.text || '—')
+        : '')
+    return auto ? resolved : selector.value
+  }
   function spell() {
     clearTimeout(timeout)
     const id = ++request
-    const lang = $('#lang').value
+    const lang = language()
+    if (lang === 'Off') {
+      monaco.editor.setModelMarkers(editor.getModel(), 'spellcheck', [])
+      problems()
+    }
     timeout = setTimeout(async () => {
       try {
         const files = new Map([[active, editor.getValue()]])
@@ -182,11 +234,9 @@ export function setup(project, change, report, include, compile) {
       }
     }, 300)
   }
-  $('#lang').value = localStorage.getItem('auto-typst.dictionary') || 'Off'
   $('#lang').onchange = () => {
-    localStorage.setItem('auto-typst.dictionary', $('#lang').value)
-    for (const model of models.values())
-      monaco.editor.setModelMarkers(model, 'spellcheck', [])
+    localStorage.setItem(dictionaries + active, $('#lang').value)
+    monaco.editor.setModelMarkers(editor.getModel(), 'spellcheck', [])
     problems()
     spell()
   }
@@ -230,6 +280,9 @@ export function setup(project, change, report, include, compile) {
       button.classList.toggle('active', button.dataset.path === path)
     tabs.get(path).scrollIntoView({ block: 'nearest', inline: 'nearest' })
     editor.setModel(models.get(path))
+    $('#lang').value = localStorage.getItem(dictionaries + path) || 'Auto'
+    monaco.editor.setModelMarkers(editor.getModel(), 'spellcheck', [])
+    problems()
     if (states.has(path)) editor.restoreViewState(states.get(path))
     wordCount = 0
     position()
@@ -372,16 +425,55 @@ export function setup(project, change, report, include, compile) {
         item.after(add)
       }
     }
-    for (const row of root.querySelectorAll('.row')) {
-      const [item, ...actions] = row.children
-      if (!actions.length) continue
+    for (const row of root.querySelectorAll('.row,summary')) {
+      const folder = row.matches('summary')
+      const [first, ...actions] = row.children
+      const item = folder ? row : first
+      const path = folder ? row.dataset.folder : item.dataset.path
+      if (folder) {
+        actions.unshift(
+          action('FilePlus2', t('Nuevo archivo'), () => ui.create(false, path)),
+          action('FolderPlus', t('Nueva carpeta'), () => ui.create(true, path)),
+          action('Upload', t('Subir archivos…'), () => ui.upload(path)),
+        )
+      }
+      const protectedLog =
+        /^errores-typst(-\d+)?\.md$/.test(path) &&
+        decode(files.get(path)).startsWith('<!-- Auto Typst · historial v1')
+      if (path !== 'main.typ' && !protectedLog) {
+        actions.unshift(
+          action('SquarePen', t('Renombrar') + '…', () => ui.move(item)),
+          action('FolderUp', t('Mover…'), () => ui.move(item, true)),
+        )
+      }
+      if (!folder) {
+        if (!protectedLog)
+          actions.push(
+            action('FilePlus2', t('Duplicar'), () => ui.duplicate(path)),
+          )
+        actions.push(
+          action('Download', t('Descargar'), () => {
+            const a = document.createElement('a')
+            a.href = URL.createObjectURL(new Blob([project.files.get(path)]))
+            a.download = path.split('/').pop()
+            a.click()
+            setTimeout(() => URL.revokeObjectURL(a.href), 30000)
+          }),
+        )
+      }
+      const trash = actions.find((a) =>
+        a.title.startsWith(t('Eliminar') + ' · '),
+      )
+      if (trash) actions.push(...actions.splice(actions.indexOf(trash), 1))
       actions.forEach((action) => action.remove())
       const more = document.createElement('button')
       more.className = 'file-action'
       more.textContent = '···'
-      more.title = t('Opciones') + ' · ' + item.dataset.path
+      more.title = t('Opciones') + ' · ' + path
       more.setAttribute('aria-haspopup', 'true')
-      more.onclick = () => {
+      more.onclick = (event) => {
+        event.preventDefault()
+        event.stopPropagation()
         menu.replaceChildren()
         for (const action of actions) {
           const button = document.createElement('button')
@@ -465,6 +557,11 @@ export function setup(project, change, report, include, compile) {
     stage,
     forget,
     relocate({ moved, edits }) {
+      for (const [from, to] of moved) {
+        const pref = localStorage.getItem(dictionaries + from)
+        if (pref) localStorage.setItem(dictionaries + to, pref)
+        localStorage.removeItem(dictionaries + from)
+      }
       const current = moved.get(active) ?? active
       const reopened = [...tabs.keys()].filter((p) => moved.has(p))
       const view = editor.saveViewState()
