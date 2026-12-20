@@ -2,6 +2,8 @@
 
 Actualizado el 20 de diciembre de 2026. La [app pública](https://auto-typst.perkycaramel32.chatgpt.site/) corresponde al código de aplicación del commit `c7d92a6`. La entrega se divide entre la rama `codex/vite-typst-smoke` (fases 0 y 1) y `codex/studio` (fases 2 a 4). Comprueba el estado de los PR antes de partir de `main`. El segundo cambio se construyó sobre el primero.
 
+[Plan de mejoras y punto de parada](PLAN-MEJORAS.md) · 15 de 29 propuestas completadas. La fase D queda pendiente.
+
 ## Primeros diez minutos
 
 1. Lee [AGENTS.md](AGENTS.md). Conserva Vite, Vanilla JS ESM y el procesamiento local. Evita introducir un backend, Git dentro de la aplicación o proxies CORS.
