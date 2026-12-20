@@ -10,6 +10,7 @@ import { locale, t, translatePage } from './i18n.js'
 import { blankProject } from './templates.js'
 import './styles.css'
 import './editor/shell.css'
+import './editor/navigation.css'
 import { mountIcons } from './editor/icons.js'
 import { mountFigureControls } from './editor/figures.js'
 import { layout } from './editor/layout.js'
@@ -77,7 +78,7 @@ let project,
   revision = 0,
   renderId = 0
 
-const entrypoint = () => $('#entrypoint').value || 'main.typ'
+const entrypoint = () => $('#entrypoint').value || ui?.primary || 'main.typ'
 const openedPreviews = new Set()
 function refreshEntries() {
   const current = entrypoint()
@@ -86,7 +87,7 @@ function refreshEntries() {
     ...[...ui.models.keys()].map((path) => new Option(path, path)),
   )
   select.value = current
-  if (!select.value) select.value = 'main.typ'
+  if (!select.value) select.value = ui.primary
   openedPreviews.add(entrypoint())
   const tabs = $('#entry-label')
   tabs.replaceChildren()
@@ -169,8 +170,8 @@ async function render() {
 }
 
 function include(path) {
-  const model = ui.models.get('main.typ')
-  const directive = '#include ' + JSON.stringify(path)
+  const model = ui.models.get(ui.primary)
+  const directive = '#include ' + JSON.stringify(ui.primary.includes('/') ? '/' + path : path)
   if (!model.getValue().includes(directive)) {
     model.pushStackElement()
     model.pushEditOperations(
@@ -185,7 +186,7 @@ function include(path) {
     )
     model.pushStackElement()
   }
-  ui.open('main.typ')
+  ui.open(ui.primary)
   const pos = model.getPositionAt(model.getValue().indexOf(directive))
   ui.editor.setPosition(pos)
   ui.editor.revealLineInCenter(pos.lineNumber)
@@ -499,8 +500,11 @@ async function start() {
       await project.save(chapter, encode(original))
     await project.save('main.typ', encode(main.replace(legacyPage, pageSetup)))
   }
+  const { setup } = await editorModule
+  ui = setup(project, change, report, include, compile)
   if (
     import.meta.env.PROD &&
+    ui.primary === 'main.typ' &&
     project.files.size === example.size &&
     [...example].every(
       ([p, s]) => project.files.has(p) && decode(project.files.get(p)) === s,
@@ -508,8 +512,6 @@ async function start() {
   ) {
     showExample().catch(report)
   }
-  const { setup } = await editorModule
-  ui = setup(project, change, report, include, compile)
   ui.previewFile = (path) => {
     if ($('#right').hidden) $('[data-panel=right]').click()
     if (entrypoint() === path) return
@@ -559,9 +561,12 @@ function change(path, text) {
   pdfExport.onChange()
   const version = ++revision
   $('#saved').textContent = t('Guardando…')
+  const tab = ui.tabs.get(path)
+  if (tab) tab.dataset.pending = version
   project
     .save(path, encode(text))
     .then(() => {
+      if (tab?.dataset.pending === String(version)) delete tab.dataset.pending
       if (version === revision && !project.unsaved)
         $('#saved').textContent = t('Guardado local')
     })

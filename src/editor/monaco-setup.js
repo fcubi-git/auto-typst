@@ -1,3 +1,4 @@
+import { navigation } from './navigation.js'
 import 'monaco-editor/features/codicon/register.js'
 import 'monaco-editor/editor/contrib/find/browser/findController.js'
 import './typst-language.js'
@@ -262,6 +263,7 @@ export function setup(project, change, report, include, compile) {
     )
     problems()
   }
+  const nav = navigation(project, editor, tabs, open)
   function open(path) {
     if ($('#workspace').hidden) $('[data-panel=workspace]').click()
     if (active) states.set(active, editor.saveViewState())
@@ -271,6 +273,7 @@ export function setup(project, change, report, include, compile) {
       tab.append(icon('FileText'), path.split('/').pop())
       tab.title = path
       tab.onclick = () => open(path)
+      nav.tab(tab, path)
       tabs.set(path, tab)
       $('#tabs').append(tab)
     }
@@ -280,6 +283,7 @@ export function setup(project, change, report, include, compile) {
       button.classList.toggle('active', button.dataset.path === path)
     tabs.get(path).scrollIntoView({ block: 'nearest', inline: 'nearest' })
     editor.setModel(models.get(path))
+    nav.show(path)
     $('#lang').value = localStorage.getItem(dictionaries + path) || 'Auto'
     monaco.editor.setModelMarkers(editor.getModel(), 'spellcheck', [])
     problems()
@@ -303,6 +307,7 @@ export function setup(project, change, report, include, compile) {
   }
   function forget(paths) {
     if (paths.includes(active)) open('main.typ')
+    nav.forget(paths)
     for (const path of paths) {
       tabs.get(path)?.remove()
       tabs.delete(path)
@@ -310,15 +315,11 @@ export function setup(project, change, report, include, compile) {
       models.get(path)?.dispose()
       models.delete(path)
     }
+    nav.remember()
   }
   let syncingPaths = false
   function tree(files = project.files) {
     const root = $('#files')
-    const collapsed = new Set(
-      [...root.querySelectorAll('details:not([open])>summary')].map(
-        (n) => n.dataset.folder,
-      ),
-    )
     $('#root-folder').setAttribute('aria-pressed', 'true')
     const menu = $('#file-actions')
     menu.hidePopover()
@@ -336,11 +337,11 @@ export function setup(project, change, report, include, compile) {
         key += part + '/'
         if (!dirs.has(key)) {
           const folder = document.createElement('details')
-          folder.open = !collapsed.has(key.slice(0, -1))
+          nav.folder(folder, key.slice(0, -1))
           const label = document.createElement('summary')
           const path = key.slice(0, -1)
           const title = document.createElement('span')
-          title.textContent = part
+          title.append(icon('Folder'), icon('FolderOpen'), part)
           label.dataset.folder = path
           title.title = path + ' · F2'
           label.append(
@@ -362,7 +363,20 @@ export function setup(project, change, report, include, compile) {
       item.draggable = path !== 'main.typ'
       if (item.draggable) item.setAttribute('aria-keyshortcuts', 'F2')
       item.classList.toggle('active', path === active)
-      item.textContent = name
+      item.append(
+        icon(
+          path === nav.primary
+            ? 'Star'
+            : isImage(path)
+              ? 'ImageIcon'
+              : path.endsWith('.typ')
+                ? 'FileText'
+                : /\.(xlsx?|csv)$/i.test(path)
+                  ? 'FileSpreadsheet'
+                  : 'File',
+        ),
+        name,
+      )
       item.title = path
       const row = document.createElement('div')
       row.className = 'row'
@@ -375,7 +389,7 @@ export function setup(project, change, report, include, compile) {
           ),
         )
       if (isImage(path)) {
-        item.title = t('Insertar ') + path
+        item.title = t('Vista previa de imagen') + ' · ' + path
         item.onclick = () => ui.insertImage(path)
         const copy = action(
           'FileInput',
@@ -415,10 +429,17 @@ export function setup(project, change, report, include, compile) {
           ui.previewFile(path),
         ),
       )
-      if (path !== 'main.typ') {
+      if (path !== nav.primary) {
+        item.after(
+          action('Star', t('Usar como principal'), () => {
+            nav.primary = path
+            ui.tree()
+            ui.previewFile(path)
+          }),
+        )
         const add = document.createElement('button')
         add.className = 'include'
-        add.title = t('Incluir ') + path + t(' en main.typ')
+        add.title = t('Incluir ') + path + t(' en ') + nav.primary
         add.setAttribute('aria-label', add.title)
         add.append(icon('FileInput'))
         add.onclick = () => include(path)
@@ -500,6 +521,7 @@ export function setup(project, change, report, include, compile) {
   }
   // Keep the original models and their undo stacks untouched until acceptance.
   function stage(drafts, focus) {
+    nav.staging = true
     const original = new Map(models),
       prior = active,
       view = editor.saveViewState()
@@ -547,16 +569,22 @@ export function setup(project, change, report, include, compile) {
           states.delete(path)
         }
       for (const model of staged) model.dispose()
+      nav.staging = false
       editor.updateOptions({ readOnly: false })
     }
   }
   tree()
-  open('main.typ')
+  nav.restore(models)
   const ui = {
+    get primary() {
+      return nav.primary
+    },
+    tabs,
     editor,
     stage,
     forget,
     relocate({ moved, edits }) {
+      nav.relocate(moved)
       for (const [from, to] of moved) {
         const pref = localStorage.getItem(dictionaries + from)
         if (pref) localStorage.setItem(dictionaries + to, pref)

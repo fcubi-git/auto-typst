@@ -451,7 +451,7 @@ test('versión visible en la barra inferior y en opciones', async ({ page }) => 
   await start(page)
   const release = page.locator('footer #release')
   const text = (await release.innerText()).trim()
-  expect(text).toMatch(/^v\d+\s*·\s*\S+ \S+ (?:\p{Extended_Pictographic}\uFE0F?){2}$/u)
+  expect(text).toMatch(/^v\d+\.\d+\s*·\s*\S+ \S+ (?:\p{Extended_Pictographic}\uFE0F?){2}$/u)
   await page.click('#options')
   await expect(page.locator('#release-credit')).toHaveText(text.slice(1))
   await expect(page.locator('#credits')).toContainText('F. Cubí')

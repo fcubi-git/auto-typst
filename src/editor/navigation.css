@@ -1,0 +1,95 @@
+#tree:has(.panel-head) {
+  grid-template-rows: minmax(43px, auto) auto minmax(0, 1fr) auto;
+}
+#workspace:has(.panel-head) {
+  grid-template-rows: 43px auto minmax(0, 1fr) 36px auto;
+}
+#breadcrumbs,
+#outline {
+  font-size: 12px;
+}
+#breadcrumbs {
+  padding: 5px 14px;
+  white-space: pre;
+  overflow: auto;
+  border-bottom: 1px solid var(--line);
+}
+#outline {
+  border-top: 1px solid var(--line);
+  min-width: 0;
+}
+#outline summary {
+  padding: 10px;
+  font-weight: 600;
+  background: var(--soft);
+  cursor: pointer;
+}
+#headings {
+  max-height: 28vh;
+  overflow: auto;
+  padding: 6px;
+}
+#headings button,
+#tab-actions button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 6px;
+}
+#headings button:hover,
+#tab-actions button:hover,
+#tabs span:hover {
+  background: var(--tint);
+}
+#tree #files summary span:before {
+  content: none;
+}
+#files details {
+  border-inline-start: 1px solid var(--line);
+  padding-left: 4px;
+}
+#files summary span svg,
+#files [data-path] svg {
+  vertical-align: middle;
+  width: 15px;
+  height: 15px;
+  margin-right: 6px;
+  color: var(--green);
+}
+#files details[open] > summary span svg:first-child,
+#files details:not([open]) > summary span svg:nth-child(2) {
+  display: none;
+}
+#tabs button {
+  padding: 0 9px;
+  flex-shrink: 0;
+}
+#tabs span {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 4px;
+}
+#tabs span svg {
+  width: 13px;
+  height: 13px;
+}
+#tabs button:only-child span,
+.reviewing #tabs span {
+  display: none;
+}
+#tabs [data-pending]:before {
+  content: '●';
+  color: var(--green);
+}
+#tab-actions {
+  margin: 0;
+  position: fixed;
+  background: var(--surface, white);
+  color: inherit;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  box-shadow: 0 4px 16px #0002;
+}

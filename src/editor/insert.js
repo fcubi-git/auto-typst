@@ -24,9 +24,13 @@ export async function copyImageCode(path, editor) {
   dialog.showModal()
   try {
     await navigator.clipboard.writeText(code)
-    message.textContent = t('Código copiado al portapapeles. Puedes pegarlo en cualquier archivo Typst del proyecto.')
+    message.textContent = t(
+      'Código copiado al portapapeles. Puedes pegarlo en cualquier archivo Typst del proyecto.',
+    )
   } catch {
-    message.textContent = t('El navegador no permitió la copia. Copia el texto seleccionado o insértalo en el cursor.')
+    message.textContent = t(
+      'El navegador no permitió la copia. Copia el texto seleccionado o insértalo en el cursor.',
+    )
     field.focus()
     field.select()
   }
@@ -204,7 +208,15 @@ function setupImages(ui, project, edit) {
       if (id !== serial) return
       $('image-stage').hidden = preview.hidden = false
       path = pathname
-      $('image-path').textContent = path
+      $('image-path').textContent =
+        path +
+        ' · ' +
+        preview.naturalWidth +
+        ' × ' +
+        preview.naturalHeight +
+        ' px · ' +
+        (blob.size / 1024).toFixed(1) +
+        ' KiB'
       submit.disabled = false
     } catch (error) {
       if (id === serial)
@@ -216,6 +228,9 @@ function setupImages(ui, project, edit) {
     form.reset()
     clear()
     format.refresh()
+    $('image-title').textContent = t(
+      existing ? 'Vista previa de imagen' : 'Insertar imagen',
+    )
     file.disabled = !!existing
     $('upload-label').hidden = !!existing
     dialog.showModal()

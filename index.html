@@ -266,11 +266,11 @@
           <button id="add-folder" data-icon="FolderPlus" title="Nueva carpeta"></button>
           <button id="add" data-icon="FilePlus2" title="Nuevo archivo"></button>
         </h2>
-        <nav id="files"></nav><div id="file-actions" popover></div>
+        <nav id="files"></nav><details id="outline" open><summary>Esquema del documento</summary><nav id="headings"></nav></details><div id="file-actions" popover></div>
       </section>
       <div class="split"></div>
       <section id="workspace">
-        <nav id="tabs"></nav>
+        <nav id="tabs"></nav><div id="tab-actions" popover></div><nav id="breadcrumbs"></nav>
         <div id="editor"></div>
         <div id="problem-bar">
         <button id="diagnostics" aria-expanded="false">
@@ -451,7 +451,7 @@
       >
       <span id="sync-state" role="status" hidden></span><output>Cargando Typst…</output>
       <span id="release" title="Versión de Auto Typst"
-        >v44 · Acero esponjoso 🔩🧽</span
+        >v0.45 · Brújula despistada 🧭🤪</span
       >
 
       <span id="position"></span>
@@ -469,7 +469,7 @@
     <dialog id="about" aria-labelledby="about-title">
       <h2><span id="about-title">Acerca de Auto Typst</span><button data-close title="Cerrar" data-icon="X"></button></h2>
       <img class="about-logo" src="/auto-typst.jpeg" alt="Auto Typst" loading="lazy" />
-      <p>Editor de documentos Typst con compilación local en el navegador.</p>
+      <p>Editor de documentos Typst con compilación local asistido (opcionalmente) por IA.</p>
       <p><span>Autor</span> · <strong>F. Cubí</strong></p>
       <div id="about-version"></div>
     </dialog>
@@ -720,7 +720,7 @@
     <dialog id="image-dialog">
       <form id="image-form">
         <h2>
-          Insertar imagen<button
+          <span id="image-title">Insertar imagen</span><button
             data-close
             type="button"
             title="Cerrar"

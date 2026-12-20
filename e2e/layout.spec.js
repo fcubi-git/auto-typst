@@ -91,9 +91,41 @@ test('fase B · paneles, herramientas y créditos', async ({ page }) => {
   await page.click('#help-menu summary')
   await page.click('#about-open')
   await expect(page.locator('#about')).toContainText('F. Cubí')
-  await expect(page.locator('.brand img')).toHaveJSProperty('naturalWidth',193)
-  await expect(page.locator('.about-logo')).toHaveJSProperty('naturalWidth',2688)
+  await expect(page.locator('.brand img')).toHaveJSProperty('naturalWidth', 193)
+  await expect(page.locator('.about-logo')).toHaveJSProperty(
+    'naturalWidth',
+    2688,
+  )
   await expect(page.locator('#about-version')).toHaveText(
     await page.locator('#release').innerText(),
   )
+})
+
+test('fase C · principal, pestañas, esquema y carpetas', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.locator('output')).toContainText('ms')
+  const file = page.locator('#files [data-path="capitulos/tema1.typ"]')
+  await file.click()
+  await page.locator('#tabs button').first().dragTo(page.locator('#tabs button').last())
+  await expect(page.locator('#breadcrumbs')).toContainText(
+    'capitulos / tema1.typ',
+  )
+  await page.click('#files [data-path="capitulos/tema1.typ"] + button')
+  await page.click('#file-actions button:has-text("Usar como principal")')
+  await expect(page.locator('#entrypoint')).toHaveValue('capitulos/tema1.typ')
+  await page.click('#files summary span')
+  await page.click('#tabs button[title="main.typ"]')
+  await page.reload()
+  await expect(page.locator('#entrypoint')).toHaveValue('capitulos/tema1.typ')
+  await expect(page.locator('#tabs .active')).toContainText('main.typ')
+  await expect(page.locator('#tabs button')).toHaveCount(2)
+  await expect(file).toBeHidden()
+  await expect(page.locator('#tabs button').first()).toContainText('tema1.typ')
+  await page.click('#tabs button[title="main.typ"] span')
+  await expect(page.locator('#tabs .active')).toContainText('tema1.typ')
+  await page.locator('#headings button').first().click()
+  await page.click('#files [data-path="main.typ"]')
+  await page.locator('#tabs .active').click({button:'right'})
+  await page.click('#tab-actions button:has-text("Cerrar las demás pestañas")')
+  await expect(page.locator('#tabs button')).toHaveCount(1)
 })
