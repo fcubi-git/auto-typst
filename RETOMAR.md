@@ -1,6 +1,6 @@
 # Cómo retomar Auto Typst
 
-Actualizado el 19 de diciembre de 2026. La [app pública](https://auto-typst.perkycaramel32.chatgpt.site/) corresponde al código de aplicación del commit `2ee8422`. La entrega se divide entre la rama `codex/vite-typst-smoke` (fases 0 y 1) y `codex/studio` (fases 2 a 4). Comprueba el estado de los PR antes de partir de `main`. El segundo cambio se construyó sobre el primero.
+Actualizado el 20 de diciembre de 2026. La [app pública](https://auto-typst.perkycaramel32.chatgpt.site/) corresponde al código de aplicación del commit `92deae8`. La entrega se divide entre la rama `codex/vite-typst-smoke` (fases 0 y 1) y `codex/studio` (fases 2 a 4). Comprueba el estado de los PR antes de partir de `main`. El segundo cambio se construyó sobre el primero.
 
 ## Primeros diez minutos
 
@@ -275,3 +275,9 @@ Propuesta aplazada el 20 de diciembre de 2026. El objetivo es reducir los errore
 2. **Preparar una guía estática versionada.** La referencia de apcamargo usa Typst 0.15.0. No se encontró licencia explícita en la revisión consultada. Antes de redistribuir material, comprobar permisos o redactar una guía propia con ejemplos probados. Adaptar el flujo a WASM y al contrato JSON de Auto Typst. El modelo carece de acceso directo al sistema de archivos y a los comandos de terminal que presupone la guía.
 3. **Seleccionar contexto en el navegador.** Mantener reglas breves en `src/ai/typst-instructions.js`. Complementar `src/ai/library.js` y `src/ai/byok-agent.js` con fragmentos locales pertinentes según petición y diagnóstico, respetando los paquetes disponibles y el ámbito elegido. Evitar enviar los 57 archivos de documentación en cada turno.
 4. **Medir por separado el efecto de cada cambio.** Con el mismo modelo y peticiones, comparar la v41, el motor actualizado y el motor con la guía. Incluir tablas, ley de Coulomb, portadas, índices, conversión LaTeX y circuitos RLC. Medir compilación al primer intento, fidelidad al encargo, reintentos, errores repetidos, tokens y latencia.
+
+## v42 · Silencio atronador 🤫📢
+
+Fase A completada (06B, 15M, 17B, 28M). Los tres puntos y el clic derecho comparten menú. main.typ conserva su ruta. La duplicación de archivos genera un sufijo numérico. La preferencia de ortografía se guarda localmente por proyecto y ruta. Automático busca la primera declaración literal de idioma en #set text del archivo, después en main.typ y finalmente usa la preferencia global anterior o desactiva el corrector. No evalúa expresiones ni alterna entre idiomas dentro de un mismo archivo (16A). El panel filtra por gravedad y limita ortografía al archivo activo. Historial IA sigue separado.
+
+GitHub al día compara los archivos con el último estado conocido mediante hashes locales, sin consultar la rama remota. Los cambios externos se detectan al operar con GitHub. Las carpetas vacías no se sincronizan. Las pruebas de GitHub usan respuestas simuladas.
