@@ -1,13 +1,13 @@
 # Auto Typst · Plan de mejoras
 
-[v0.47 · Telescopio miope 🔭🤓](https://auto-typst.perkycaramel32.chatgpt.site/) · **19 de 29 propuestas completadas (66 %)**. El porcentaje cuenta propuestas sin ponderarlas por esfuerzo. La siguiente fase es la E.
+[v0.48 · Imán distraído 🧲🤔](https://auto-typst.perkycaramel32.chatgpt.site/) · **19 de 29 propuestas completadas (66 %)**. El porcentaje cuenta propuestas sin ponderarlas por esfuerzo. La siguiente fase es la E.
 
 | Fase | Objetivo | Propuestas | Avance |
 |---|---|---|---|
 | A | Corregir deficiencias actuales | 06B, 15M, 17B, 28M | ✅ 4/4 · v42 |
 | B | Modernización visual general | 04A, 01M, 02M, 03B, 05M | ✅ 5/5 · v43–44 |
 | C | Explorador y navegación | 07M, 08M, 09B, 10M, 11M, 12B | ✅ 6/6 · v0.45–0.46 |
-| D | Vista previa | 20B, 22M, 21M, 19A | ✅ 4/4 · v0.47 |
+| D | Vista previa | 20B, 22M, 21M, 19A | ✅ 4/4 · v0.47–0.48 |
 | E | Asistente de IA | 23M, 24B, 25M, 26A | ☐ 0/4 |
 | F | Edición inteligente | 13A, 14A, 16A, 18M | ☐ 0/4 |
 | G | Gestión avanzada | 27A, 29M | ☐ 0/2 |
@@ -46,6 +46,6 @@
 
 ## Alcance de la fase D
 
-La sincronización es manual y se basa en el texto visible y las inclusiones literales. Puede ser aproximada con palabras repetidas, fórmulas, macros o contenido generado. Las preferencias de lectura se guardan en el navegador por proyecto y documento.
+Un clic en una imagen, figura o gráfico selecciona el bloque de origen. En una fórmula selecciona el contenido entre los signos de dólar. Si varios elementos están dentro de una figura, se selecciona la figura completa. El doble clic sobre el texto sigue las inclusiones literales y puede ser aproximado con palabras repetidas o contenido generado. Las preferencias de lectura se guardan en el navegador por proyecto y documento.
 
 La evaluación de Typst 0.15 y la guía de typst-skills siguen aplazadas por separado. Véase [RETOMAR.md](RETOMAR.md).

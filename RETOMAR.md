@@ -1,6 +1,6 @@
 # Cómo retomar Auto Typst
 
-Actualizado el 20 de diciembre de 2026. La [app pública](https://auto-typst.perkycaramel32.chatgpt.site/) corresponde al código de aplicación del commit `6195f08`. La entrega se divide entre la rama `codex/vite-typst-smoke` (fases 0 y 1) y `codex/studio` (fases 2 a 4). Comprueba el estado de los PR antes de partir de `main`. El segundo cambio se construyó sobre el primero.
+Actualizado el 20 de diciembre de 2026. La [app pública](https://auto-typst.perkycaramel32.chatgpt.site/) corresponde al código de aplicación del commit `5d25898`. La entrega se divide entre la rama `codex/vite-typst-smoke` (fases 0 y 1) y `codex/studio` (fases 2 a 4). Comprueba el estado de los PR antes de partir de `main`. El segundo cambio se construyó sobre el primero.
 
 [Plan de mejoras y punto de parada](PLAN-MEJORAS.md) · 19 de 29 propuestas completadas. La siguiente fase es la E.
 
@@ -8,7 +8,7 @@ Actualizado el 20 de diciembre de 2026. La [app pública](https://auto-typst.per
 
 1. Lee [AGENTS.md](AGENTS.md). Conserva Vite, Vanilla JS ESM y el procesamiento local. Evita introducir un backend, Git dentro de la aplicación o proxies CORS.
 2. Usa Node 24, ejecuta `npm ci` y luego `npm run dev`. Abre la dirección que imprime Vite. OPFS requiere HTTPS o localhost.
-3. Ejecuta `npm test` y `npm run build`. En la versión 0.47 pasaron 43 pruebas de Node. Vite avisa del tamaño del módulo de Monaco, que se carga por separado. El aviso no impide generar `dist/`.
+3. Ejecuta `npm test` y `npm run build`. En la versión 0.48 pasaron 44 pruebas de Node. Vite avisa del tamaño del módulo de Monaco, que se carga por separado. El aviso no impide generar `dist/`.
 4. Instala Chromium con `npx playwright install chromium` y ejecuta `npm run test:e2e` después del build. Si ya hay Chromium del sistema, usa `CHROMIUM_PATH=/usr/bin/chromium npm run test:e2e`. En la versión 22 pasaron 16 pruebas seleccionadas de Chromium sobre IA, adjuntos y versión. En la versión 21 pasaron las 10 pruebas seleccionadas de Chromium sobre ortografía, editor, persistencia, PDF, IA y versión. La versión 20 pasó 26 pruebas de Chromium de interfaz, proyectos, IA y plantillas. La versión 14 pasó las 31 pruebas que tenía entonces. Los proveedores de IA y GitHub se simulan en estas pruebas.
 5. Para revisar el build manualmente usa `npm run preview`. No lo abras desde file://. Si Playwright espera al servidor sin arrancar, comprueba el puerto 4197 y el host. Vite llegó a escuchar en ::1 mientras la prueba consultaba 127.0.0.1. La configuración actual fija IPv4.
 
@@ -315,3 +315,11 @@ Para localizar el cursor se usa la diana o Ctrl + clic (Cmd + clic en Mac) en el
 La correspondencia es aproximada. No hay un mapa de origen completo del motor. Puede fallar con guiones de final de línea, repeticiones, columnas, fórmulas, macros e inclusiones dinámicas. Si no hay texto asociado se muestra un aviso. Para verificar los saltos y la persistencia, ejecutar preview-map.test.js y e2e/preview.spec.js.
 
 Las dos tablas originales de propuestas y fases están en PLAN-MEJORAS.md. La fase E corresponde a la IA (23M, 24B, 25M y 26A). El corrector multilingüe 16A pertenece a la F.
+
+## v0.48 · Imán distraído 🧲🤔
+
+Ampliación de 19A. Un clic selecciona la llamada completa de imagen, figura, canvas de CeTZ o diagrama de Lilaq. En ecuaciones sueltas se selecciona el interior de los signos de dólar, incluidos los espacios. El contenedor exterior reconocido tiene preferencia, por ejemplo una imagen en una figura con pie. El texto mantiene el doble clic.
+
+La primera pulsación sobre cada vista válida solicita al worker una compilación auxiliar en memoria. src/compiler/preview-regions.js usa las posiciones del árbol de sintaxis de typst.ts 0.7 y envuelve los bloques en enlaces temporales de esquema autotypst. src/editor/graphic-map.js lee sus rectángulos en una plantilla inerte y calcula las coordenadas de página. No se monta el SVG auxiliar ni se escriben los cambios en el proyecto. El mapa se reutiliza hasta cambiar la vista y se ignoran los resultados desactualizados.
+
+Al actualizar el motor, verificar el formato de getAst y los rectángulos de enlace con preview-regions.test.js y e2e/graphics.spec.js. Los estilos personalizados de enlaces, las funciones propias que no usan las llamadas reconocidas y los cambios de composición en la copia auxiliar pueden impedir el salto. En ese caso sigue disponible el doble clic sobre texto.
