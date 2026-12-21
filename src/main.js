@@ -11,12 +11,13 @@ import { blankProject } from './templates.js'
 import './styles.css'
 import './editor/shell.css'
 import './editor/navigation.css'
+import './editor/preview.css'
 import { mountIcons } from './editor/icons.js'
 import { mountFigureControls } from './editor/figures.js'
 import { layout } from './editor/layout.js'
 import { toolbar } from './editor/toolbar.js'
 import { setupPdf } from './editor/pdf-export.js'
-import { preview } from './editor/preview.js'
+import { preview, setupReader, selectDocument, invalidateSync } from './editor/preview.js'
 import { chat } from './ai/chat.js'
 import { startCompiler } from './compiler/client.js'
 import { seed, pageSetup, legacyPage } from './seed.js'
@@ -111,10 +112,9 @@ function switchDocument() {
   refreshEntries()
   revision++
   pdfExport.switchDocument()
-  $('#preview').replaceChildren()
+  selectDocument(project.id,entrypoint())
   $('#loading').hidden = false
   $('#loading').textContent = t('Compilando…')
-  $('#paper').scrollTop = 0
   render().catch(report)
 }
 async function createFromProposal(created, entry) {
@@ -369,6 +369,7 @@ async function files() {
           localStorage.removeItem(
             'auto-typst.dictionary.' + project.id + '.' + path,
           )
+        ui.forgetReading(paths)
         ui.forget(paths)
         ui.tree()
         if (!$('#entrypoint').value) $('#entrypoint').value = 'main.typ'
@@ -495,6 +496,7 @@ async function start() {
   }
   const { setup } = await editorModule
   ui = setup(project, change, report, include, compile)
+  setupReader(project,ui,entrypoint)
   if (
     import.meta.env.PROD &&
     ui.primary === 'main.typ' &&
@@ -528,7 +530,7 @@ async function start() {
     staged = true
     renderId++
     const scroll = $('#paper').scrollTop
-    if (svg) preview(svg)
+    if (svg) preview(svg,true)
     return () => {
       restore()
       staged = false
@@ -551,6 +553,7 @@ async function start() {
   await render()
 }
 function change(path, text) {
+  invalidateSync()
   pdfExport.onChange()
   const version = ++revision
   $('#saved').textContent = t('Guardando…')

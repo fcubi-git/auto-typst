@@ -612,6 +612,7 @@ export function setup(project, change, report, include, compile) {
     stage,
     forget,
     relocate({ moved, edits }) {
+      ui.moveReading(moved)
       nav.relocate(moved)
       for (const [from, to] of moved) {
         const pref = localStorage.getItem(dictionaries + from)

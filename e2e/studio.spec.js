@@ -53,6 +53,8 @@ test('diagnósticos simultáneos, navegación y paneles', async ({ page }) => {
   await page.keyboard.press('Control+End')
   await page.keyboard.insertText('\n#{ \\textbf{error} }\nHolazzzxyz')
   await expect(page.locator('#issues .error').first()).toBeVisible()
+  // Al detectar el primer error, el panel selecciona solo «Errores».
+  await page.click('#issue-filters button:has-text("Todos")')
   for (const lang of ['CA-ES', 'EN-GB', 'ES-ES']) {
     await page.selectOption('#lang', lang)
     await expect(
