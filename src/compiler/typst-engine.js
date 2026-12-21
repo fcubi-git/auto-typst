@@ -1,3 +1,4 @@
+import { markRegions } from './preview-regions.js'
 import { words } from '../spellcheck/tokenize.js'
 import { packageRegistry } from './packages.js'
 import {
@@ -32,6 +33,12 @@ export async function createEngine({
 
   return async function compile(files, mode = 'svg', entry = 'main.typ') {
     if (mode === 'words') return words(compiler, files.get(entry))
+    if (mode === 'regions') {
+      const { copy, spans, id } = await markRegions(compiler, files)
+      if (!spans.length) return { spans }
+      const { svg } = await compile(copy, 'svg', entry)
+      return { svg, spans, id }
+    }
     let output
     do {
       output = await pass(files, mode, entry)

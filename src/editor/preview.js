@@ -16,8 +16,12 @@ let key,
   updateSync,
   temporary = false
 
-export function setupReader(project, ui, entrypoint) {
-  updateSync = setupSync(ui, entrypoint)
+export function setupReader(project, ui, entrypoint, compile) {
+  updateSync = setupSync(ui, entrypoint, () => {
+    const files = new Map(project.files)
+    for (const [path, model] of ui.models) files.set(path, model.getValue())
+    return compile(files, 'regions', entrypoint())
+  })
   selectDocument(project.id, entrypoint())
   ui.forgetReading = (paths) => {
     for (const path of paths) {
@@ -267,7 +271,7 @@ function toggleThumbs(show) {
 $('show-thumbs').onclick = () => toggleThumbs(thumbs.hidden)
 
 // Keep one shared glyph dictionary. Each page has its own viewBox and paper size.
-export function preview(svg, draft = false) {
+export function preview(svg, { draft = false, seed = false } = {}) {
   const template = document.createElement('template')
   template.innerHTML = svg
   const root = template.content.querySelector('svg')
@@ -312,5 +316,5 @@ export function preview(svg, draft = false) {
   height = Math.max(...pages.map((s) => Number(s.getAttribute('height'))))
   drawThumbs()
   resize()
-  updateSync?.(draft ? null : runs)
+  updateSync?.(draft || seed ? null : runs)
 }

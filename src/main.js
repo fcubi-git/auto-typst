@@ -468,7 +468,7 @@ async function showExample() {
     !$('#preview').childElementCount &&
     !$('#right').hidden
   )
-    preview(initial.default)
+    preview(initial.default, { seed: true })
 }
 
 async function start() {
@@ -496,7 +496,7 @@ async function start() {
   }
   const { setup } = await editorModule
   ui = setup(project, change, report, include, compile)
-  setupReader(project,ui,entrypoint)
+  setupReader(project, ui, entrypoint, compile)
   if (
     import.meta.env.PROD &&
     ui.primary === 'main.typ' &&
@@ -530,7 +530,7 @@ async function start() {
     staged = true
     renderId++
     const scroll = $('#paper').scrollTop
-    if (svg) preview(svg,true)
+    if (svg) preview(svg, { draft: true })
     return () => {
       restore()
       staged = false

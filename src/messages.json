@@ -1,7 +1,8 @@
 {
   "Miniaturas de páginas": ["Page thumbnails", "Miniatures de pàgines"],
   "Ir a la página": ["Go to page", "Ves a la pàgina"],
-  "Localizar el cursor en la vista previa. Doble clic en el texto para volver al código.": ["Locate the cursor in the preview. Double-click text to return to the source.", "Localitza el cursor en la previsualització. Fes doble clic en el text per a tornar al codi."],
+  "Localizar el cursor. Clic en figuras o fórmulas y doble clic en el texto para volver al código.": ["Locate cursor. Click figures or equations and double-click text to return to the source.", "Localitza el cursor. Clic en figures o fórmules i doble clic en el text per a tornar al codi."],
+  "Localizando el bloque de origen…": ["Locating the source block…", "Localitzant el bloc d’origen…"],
   "No se encontró texto de esta línea en la vista previa.": ["No text from this line was found in the preview.", "No s’ha trobat text d’esta línia en la previsualització."],
   "No se encontró texto de origen para este elemento.": ["No source text was found for this element.", "No s’ha trobat text d’origen per a este element."],
   "Ocultar panel": ["Hide panel", "Amaga el tauler"],

@@ -1,8 +1,9 @@
+import { graphicMap, graphicAt } from './graphic-map.js'
 import { t } from '../i18n.js'
 import { previewMap } from './preview-map.js'
 const $ = (id) => document.getElementById(id)
 
-export function setupSync(ui, entrypoint) {
+export function setupSync(ui, entrypoint, compileRegions) {
   let map,
     runs,
     pending = false,
@@ -77,15 +78,42 @@ export function setupSync(ui, entrypoint) {
       locate()
     }
   })
-  paper.addEventListener('dblclick', (e) => {
+  let regions,
+    request = 0
+  async function pick(e) {
+    const sheet = e.target.closest('.sheet')
+    if (!sheet || !runs || document.body.classList.contains('reviewing')) return
+    const token = ++request
+    const active = ui.active
+    const cursor = ui.editor.getPosition()
+    const point = new DOMPoint(e.clientX, e.clientY).matrixTransform(
+      sheet.getScreenCTM().inverse(),
+    )
     const node = e.target.closest('.typst-text')
-    if (!e.target.closest('.sheet')) return
     const rect = node?.getBoundingClientRect()
-    const hit =
-      node && index()?.atText(node, (e.clientX - rect.left) / rect.width)
+    const sheets = paper.querySelectorAll('.sheet')
+    const busy = setTimeout(() => {
+      if (token === request) notify('Localizando el bloque de origen…')
+    }, 250)
+    let hit
+    try {
+      regions ??= compileRegions().then((result) => graphicMap(result, sheets))
+      const boxes = await regions
+      hit = graphicAt(boxes.get(sheet), point)
+    } catch (error) {
+      console.warn('Auto Typst: no se pudo localizar el bloque', error)
+    } finally {
+      clearTimeout(busy)
+    }
+    if (token !== request || !sheet.isConnected) return
+    status.hidden = true
+    if (ui.active !== active || !cursor?.equals(ui.editor.getPosition())) return
+    if (!hit && e.type === 'click') return
+    if (!hit && node)
+      hit = index()?.atText(node, (e.clientX - rect.left) / rect.width)
     if (!hit)
       return notify('No se encontró texto de origen para este elemento.')
-    status.hidden = true
+    if (!ui.models.has(hit.path)) return
     ui.open(hit.path)
     const model = ui.editor.getModel()
     const start = model.getPositionAt(hit.offset),
@@ -98,8 +126,14 @@ export function setupSync(ui, entrypoint) {
     })
     ui.editor.revealPositionInCenter(start)
     ui.editor.focus()
+  }
+  paper.addEventListener('click', (e) => {
+    if (e.detail === 1) pick(e)
   })
+  paper.addEventListener('dblclick', pick)
   return function update(next) {
+    request++
+    regions = null
     highlight?.remove()
     status.hidden = true
     map = null
