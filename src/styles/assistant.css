@@ -1,0 +1,273 @@
+#chat {
+  display: grid;
+  grid-template-rows: 43px minmax(0, 1fr) auto;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+#messages {
+  background: var(--soft);
+  overflow: auto;
+  padding: 14px 12px;
+  min-width: 0;
+  scrollbar-width: thin;
+}
+#chat p {
+  white-space: pre-wrap;
+  line-height: 1.55;
+  margin: 0 0 12px;
+}
+#chat #target {
+  text-align: center;
+  font-size: 11px;
+  color: var(--muted);
+}
+#history p,
+#reply:not(:empty) {
+  width: fit-content;
+  max-width: 91%;
+  padding: 10px 13px;
+  border-radius: 16px 16px 16px 4px;
+  background: var(--surface, white);
+  border: 1px solid var(--line);
+  box-shadow: 0 1px 2px #142b2110;
+}
+#history .check-step {
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--muted);
+  border: 0;
+  border-left: 3px solid var(--green);
+  border-radius: 0;
+  background: transparent;
+  padding: 2px 9px;
+  margin-bottom: 9px;
+  box-shadow: none;
+}
+#history .question {
+  margin-left: auto;
+  background: var(--solid);
+  color: white;
+  border: 0;
+  border-radius: 16px 16px 4px 16px;
+}
+#history .question small {
+  display: block;
+  color: white;
+  margin-bottom: 3px;
+  font-size: 11px;
+}
+#reply:empty {
+  display: none;
+}
+#ask {
+  min-width: 0;
+  max-height: 53dvh;
+  overflow: auto;
+  border-top: 1px solid var(--line);
+  padding: 10px;
+}
+#ask small,
+small {
+  color: var(--muted);
+}
+#ask small {
+  display: block;
+  line-height: 1.35;
+  font-size: 11px;
+}
+#context-label:not([hidden]) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 5px;
+  font-size: 12px;
+}
+#ai-context {
+  flex: 1;
+  min-width: 0;
+}
+#ai-context,
+#ai-mode {
+  max-width: 100%;
+  width: 100%;
+  border: 1px solid var(--line);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--green);
+}
+#selection-badge {
+  margin: 5px 0 2px;
+  color: var(--green);
+  font-size: 12px;
+}
+.composer {
+  margin: 9px 0 6px;
+  border: 1px solid #aebfb7;
+  border-radius: 15px;
+  overflow: hidden;
+}
+.composer:focus-within {
+  border-color: var(--green);
+  box-shadow: 0 0 0 1px var(--green);
+}
+#prompt {
+  display: block;
+  border: 0;
+  margin: 0;
+  outline: 0;
+  font-size: 14px;
+  min-height: 54px;
+  max-height: 18dvh;
+  field-sizing: content;
+  resize: none;
+  background: transparent;
+}
+.composer-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 4px;
+  padding: 6px;
+  flex-wrap: wrap;
+}
+.composer-actions button {
+  border-radius: 16px;
+  padding: 7px 12px;
+  font-weight: 600;
+}
+#ideas,
+#solutions-idea {
+  color: var(--green);
+}
+#solutions-idea {
+  background: var(--tint);
+  margin: 0 0 12px;
+  white-space: normal;
+}
+#review,
+.archived-diff {
+  background: var(--surface, white);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 8px;
+  margin-bottom: 10px;
+}
+#review .actions {
+  flex-wrap: wrap;
+  padding: 6px 0 0;
+}
+
+:is(#diff, .archived-diff) summary {
+  white-space: normal;
+  display: flex;
+  justify-content: flex-start;
+  padding: 8px;
+  font-size: 12px;
+  gap: 6px;
+}
+:is(#diff, .archived-diff) summary::before {
+  content: '›';
+  font-size: 18px;
+  line-height: 1;
+  color: var(--green);
+}
+:is(#diff, .archived-diff) details[open] summary::before {
+  transform: rotate(90deg);
+}
+:is(#diff, .archived-diff) strong {
+  min-width: 0;
+}
+:is(#diff, .archived-diff) pre {
+  max-height: 31dvh;
+  overflow: auto;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+#paper {
+  grid-row: 3;
+}
+#entry-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  padding: 4px 10px;
+  background: var(--soft);
+  border-bottom: 1px solid var(--line);
+}
+#entrypoint {
+  flex: 1;
+  min-width: 0;
+  color: var(--green);
+  font-weight: 600;
+  padding: 3px;
+  border: 1px solid var(--line);
+  background: var(--surface, white);
+}
+dialog {
+  border: none;
+  border-radius: 12px;
+  padding: 20px;
+  width: min(420px, 95vw);
+  box-shadow: 0 8px 48px #13291c24;
+  color: inherit;
+}
+dialog::backdrop {
+  background: #14372740;
+}
+dialog h2 {
+  font-size: 17px;
+  border: none;
+  padding: 0;
+  margin-bottom: 12px;
+}
+fieldset {
+  padding: 0;
+  border: none;
+  min-width: 0;
+}
+dialog input:not([type='checkbox']),
+dialog select,
+textarea {
+  width: 100%;
+  margin: 4px 0 13px;
+  padding: 9px;
+  font: inherit;
+  background: white;
+  border: 1px solid #bdcec5;
+  border-radius: 6px;
+  resize: vertical;
+}
+dialog small {
+  display: block;
+  margin: 4px 0 16px;
+}
+dialog button + button {
+  margin-left: 10px;
+}
+:is(#diff, .archived-diff) pre {
+  white-space: pre-wrap;
+  font-size: 12px;
+}
+:is(#diff, .archived-diff) del,
+:is(#diff, .archived-diff) ins {
+  display: block;
+  background: #ffebeb;
+  color: #972534;
+  text-decoration: none;
+  padding: 4px;
+}
+:is(#diff, .archived-diff) ins {
+  background: var(--tint);
+  color: var(--green);
+}
+.actions {
+  position: sticky;
+  bottom: 0;
+  background: white;
+  justify-content: end;
+  gap: 6px;
+  padding: 6px;
+}

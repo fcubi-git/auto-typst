@@ -1,13 +1,11 @@
-import {studioShell} from './editor/shell.js'
+import { setupFiles } from './explorer/operations.js'
+import { projectDialogs } from './project-dialogs.js'
+import { projectState } from './project-state.js'
+import { studioShell } from './editor/shell.js'
 import { trackStorage } from './github/status.js'
-import { setupMove } from './editor/move.js'
 import { errorLog, mountErrorLog } from './compiler/error-log.js'
-import { setupLibrary } from './fs/library.js'
-import { setupGallery } from './gallery.js'
 import { setupSession, warnOnExit } from './session.js'
-import { setupGithub } from './github/ui.js'
-import { locale, t, translatePage } from './i18n.js'
-import { blankProject } from './templates.js'
+import { t, translatePage } from './i18n.js'
 import './styles.css'
 import './editor/shell.css'
 import './editor/navigation.css'
@@ -17,12 +15,16 @@ import { mountFigureControls } from './editor/figures.js'
 import { layout } from './editor/layout.js'
 import { toolbar } from './editor/toolbar.js'
 import { setupPdf } from './editor/pdf-export.js'
-import { preview, setupReader, selectDocument, invalidateSync } from './editor/preview.js'
+import {
+  preview,
+  setupReader,
+  selectDocument,
+  invalidateSync,
+} from './editor/preview.js'
 import { chat } from './ai/chat.js'
 import { startCompiler } from './compiler/client.js'
 import { seed, pageSetup, legacyPage } from './seed.js'
-import { openProject, encode, decode, validatePath } from './fs/opfs-manager.js'
-import { unpack, pack, download } from './fs/zip-io.js'
+import { openProject, encode, decode } from './fs/opfs-manager.js'
 
 const $ = (selector) => document.querySelector(selector)
 const report = (error) => {
@@ -79,21 +81,19 @@ let project,
   revision = 0,
   renderId = 0
 
-const entrypoint = () => $('#entrypoint').value || ui?.primary || 'main.typ'
-const openedPreviews = new Set()
+const state = projectState()
+const entrypoint = () => state.current
 function refreshEntries() {
-  const current = entrypoint()
+  const current = state.refresh(ui.models.keys())
   const select = $('#entrypoint')
   select.replaceChildren(
     ...[...ui.models.keys()].map((path) => new Option(path, path)),
   )
   select.value = current
-  if (!select.value) select.value = ui.primary
-  openedPreviews.add(entrypoint())
   const tabs = $('#entry-label')
   tabs.replaceChildren()
   for (const path of ui.models.keys()) {
-    if (path.includes('/') && !openedPreviews.has(path)) continue
+    if (!state.visible(path)) continue
     const button = document.createElement('button')
     button.textContent = path
     button.title = path
@@ -112,7 +112,7 @@ function switchDocument() {
   refreshEntries()
   revision++
   pdfExport.switchDocument()
-  selectDocument(project.id,entrypoint())
+  selectDocument(project.id, entrypoint())
   $('#loading').hidden = false
   $('#loading').textContent = t('Compilando…')
   render().catch(report)
@@ -124,7 +124,7 @@ async function createFromProposal(created, entry) {
   ui.tree()
   ui.open(entry ?? created.keys().next().value)
   if (entry) {
-    $('#entrypoint').value = entry
+    state.select(entry)
     switchDocument()
   } else {
     revision++
@@ -171,7 +171,8 @@ async function render() {
 
 function include(path) {
   const model = ui.models.get(ui.primary)
-  const directive = '#include ' + JSON.stringify(ui.primary.includes('/') ? '/' + path : path)
+  const directive =
+    '#include ' + JSON.stringify(ui.primary.includes('/') ? '/' + path : path)
   if (!model.getValue().includes(directive)) {
     model.pushStackElement()
     model.pushEditOperations(
@@ -192,274 +193,6 @@ function include(path) {
   ui.editor.revealLineInCenter(pos.lineNumber)
 }
 
-async function files() {
-  let prefix = ''
-  ui.upload = (folder = '') => {
-    prefix = folder ? folder + '/' : ''
-    $('#uploads').click()
-  }
-  function folderTarget() {
-    return $('#files summary.chosen')?.dataset.folder || ''
-  }
-  $('#files').addEventListener('click', (e) => {
-    if (e.target.closest('.file-action')) return
-    const selected = e.target.closest('summary')
-    for (const node of document.querySelectorAll('#files summary'))
-      node.classList.toggle('chosen', node === selected)
-  })
-  $('#tree-upload').onclick = () => ui.upload(folderTarget())
-  $('#uploads').oncancel = () => {
-    prefix = ''
-  }
-  $('#uploads').onchange = run(async (event) => {
-    const uploads = [...event.target.files]
-    const base = prefix
-    prefix = ''
-    event.target.value = ''
-    if (!uploads.length) return
-    const paths = new Set(project.files.keys())
-    for (const file of uploads) {
-      validatePath(base + file.name)
-      if (
-        paths.has(base + file.name) ||
-        [...paths].some((path) => path.startsWith(base + file.name + '/'))
-      )
-        throw Error(t('Ruta inválida o duplicada') + ' · ' + base + file.name)
-      paths.add(base + file.name)
-    }
-    try {
-      for (const file of uploads) {
-        await project.create(
-          base + file.name,
-          new Uint8Array(await file.arrayBuffer()),
-        )
-        revision++
-      }
-    } finally {
-      ui.tree()
-      if ($('#tree').hidden) $('[data-panel=tree]').click()
-      await render()
-    }
-  })
-  $('#export').onclick = run(async () =>
-    download('proyecto.zip', await pack(project.files)),
-  )
-  pdfExport = setupPdf(project, compile, ui, () => revision, entrypoint)
-  $('#load').onclick = () => $('#zip').click()
-  function reload() {
-    internalReload = true
-    location.reload()
-  }
-  setupLibrary(project, reload)
-  let incoming, associate
-  const nameInput = $('#project-name')
-  const names = new Set(
-    (await project.list()).map((p) => p.title.toLowerCase()),
-  )
-
-  const protect = $('#protect')
-  const copyToCloud = setupGithub(project, replace, reload)
-  $('#cloud-copy').onclick = () => {
-    const title = nameInput.value.trim()
-    if (!title || names.has(title.toLowerCase())) {
-      $('#backup-error').textContent = t(
-        'Elige un nombre único para el proyecto.',
-      )
-      return
-    }
-    protect.close()
-    copyToCloud(title)
-  }
-  $('#save-as').onclick = () => {
-    replace(project.files, project.title + ' — ' + t('Copia'))
-    $('#cloud-copy').hidden = false
-    $('#proceed').textContent = t('Guardar solo aquí')
-  }
-  function replace(next, title = t('Proyecto en blanco'), link) {
-    if (next && !next.has('main.typ'))
-      throw Error(t('Falta main.typ en la raíz'))
-    $('#cloud-copy').hidden = true
-    $('#proceed').textContent = t('Continuar')
-    incoming = next
-    associate = link
-    $('#project-label').hidden = !next
-    let suggested = title
-    for (let i = 2; names.has(suggested.toLowerCase()); i++)
-      suggested = title + ' ' + i
-    nameInput.value = suggested
-    $('#warning').hidden = $('#proceed').hidden = next === undefined
-    $('#backup-error').textContent = ''
-    protect.showModal()
-    if (next) nameInput.select()
-  }
-  $('#saved').onclick = () => replace()
-  $('#backup').onclick = async () => {
-    $('#proceed').disabled = true
-    try {
-      download('auto-typst.zip', await pack(project.files))
-    } catch (e) {
-      $('#backup-error').textContent = e.message
-    } finally {
-      $('#proceed').disabled = false
-    }
-  }
-  $('#proceed').onclick = async () => {
-    protect.inert = true
-    protect.oncancel = (e) => e.preventDefault()
-    try {
-      const id = await project.replace(incoming, nameInput.value.trim())
-      try {
-        associate?.(id)
-      } catch {
-        alert(
-          t('Copia local creada. No se pudo guardar el vínculo con GitHub.'),
-        )
-      }
-      reload()
-    } catch (e) {
-      protect.inert = false
-      protect.oncancel = null
-      $('#backup-error').textContent = e.message
-    }
-  }
-  $('#restore').hidden = !project.hasPrevious
-  $('#restore').onclick = () => {
-    $('#library').close()
-    replace(null)
-  }
-  $('#locale').disabled = false
-  $('#locale').onchange = run(async () => {
-    document.body.inert = true
-    try {
-      await project.flush()
-      localStorage.setItem('auto-typst.locale', $('#locale').value)
-      internalReload = true
-      location.reload()
-    } catch (e) {
-      document.body.inert = false
-      $('#locale').value = locale
-      replace()
-      $('#backup-error').textContent = e.message
-    }
-  })
-  setupGallery(project, replace, compile)
-  $('#zip').onchange = run(async (event) => {
-    const file = event.target.files[0]
-    event.target.value = ''
-    if (file) replace(await unpack(file), file.name.replace(/\.zip$/i, ''))
-  })
-  $('#new').onclick = () =>
-    replace(new Map([['main.typ', encode(blankProject(locale))]]))
-  setupMove(project, ui, log, switchDocument)
-  ui.create = create
-  ui.remove = (path, folder) => {
-    const paths = [...project.files.keys()].filter((p) =>
-      folder ? p.startsWith(path + '/') : p === path,
-    )
-    const dialog = $('#delete-path')
-    $('#delete-target').textContent = path + (folder ? '/' : '')
-    $('#delete-count').textContent = t('Archivos') + ' · ' + paths.length
-    $('#delete-confirm').onclick = run(async () => {
-      if (!dialog.open || dialog.inert) return
-      dialog.inert = true
-      try {
-        await project.remove(path, folder, paths)
-        if (paths.includes(log.path)) log.removed()
-        for (const path of paths)
-          localStorage.removeItem(
-            'auto-typst.dictionary.' + project.id + '.' + path,
-          )
-        ui.forgetReading(paths)
-        ui.forget(paths)
-        ui.tree()
-        if (!$('#entrypoint').value) $('#entrypoint').value = 'main.typ'
-        switchDocument()
-      } finally {
-        dialog.inert = false
-        dialog.close()
-      }
-    })
-    dialog.showModal()
-  }
-  $('#add-folder').onclick = () => create(true, folderTarget())
-  $('#add').onclick = () => create(false, folderTarget())
-  function create(folder, parent = '') {
-    $('#create-form').reset()
-    $('#create-title').textContent = t(
-      folder ? 'Nueva carpeta' : 'Nuevo archivo',
-    )
-    $('#folder-field').hidden = !folder
-    $('#folder-name').required = folder
-    $('#path').required = !folder
-    $('#path').placeholder = folder
-      ? t('Primer archivo (opcional)')
-      : 'capitulos/tema2.typ'
-    $('#create-form .primary').textContent = t(
-      folder ? 'Nueva carpeta' : 'Crear archivo',
-    )
-    const field = folder ? $('#folder-name') : $('#path')
-    field.value = parent ? parent + '/' : ''
-    $('#link').closest('label').hidden = folder
-    $('#path').oninput = () => {
-      $('#link').closest('label').hidden = folder && !$('#path').value.trim()
-    }
-    $('#path-error').textContent = ''
-    $('#create').showModal()
-    field.focus()
-    field.setSelectionRange(field.value.length, field.value.length)
-  }
-  $('#create-form').onsubmit = async (e) => {
-    e.preventDefault()
-    try {
-      let path = $('#path').value.trim()
-      if (!$('#folder-field').hidden) {
-        const name = $('#folder-name').value.trim()
-        validatePath(name)
-        if (
-          project.files.folders.has(name) ||
-          [...project.files.keys()].some(
-            (p) => p === name || p.startsWith(name + '/'),
-          )
-        )
-          throw Error(t('Ruta inválida o duplicada'))
-        if (!path) {
-          await project.mkdir(name)
-          revision++
-          ui.tree()
-          $('#create').close()
-          return
-        }
-      }
-      if (!path.endsWith('.typ')) path += '.typ'
-      if (!$('#folder-field').hidden)
-        path = $('#folder-name').value.trim() + '/' + path
-      validatePath(path)
-      if (
-        path.split('/').pop() === '.typ' ||
-        project.files.has(path) ||
-        /[\r\n"]/.test(path)
-      )
-        throw Error(t('Ruta inválida o duplicada'))
-      if (
-        [...project.files.keys()].some(
-          (p) => path.startsWith(p + '/') || p.startsWith(path + '/'),
-        )
-      )
-        throw Error(t('La ruta coincide con un archivo o carpeta existente'))
-      revision++
-      await project.create(path, encode(''))
-      ui.tree()
-      if ($('#link').checked) include(path)
-      ui.open(path)
-      $('#create').close()
-      ui.editor.focus()
-      await render()
-    } catch (error) {
-      if ($('#create').open) $('#path-error').textContent = error.message
-      else report(error)
-    }
-  }
-}
 async function showExample() {
   const initial = await seedPreview
   if (
@@ -495,7 +228,8 @@ async function start() {
     await project.save('main.typ', encode(main.replace(legacyPage, pageSetup)))
   }
   const { setup } = await editorModule
-  ui = setup(project, change, report, include, compile)
+  ui = setup(project, change, report, include, compile, state)
+  refreshEntries()
   setupReader(project, ui, entrypoint, compile)
   if (
     import.meta.env.PROD &&
@@ -510,7 +244,7 @@ async function start() {
   ui.previewFile = (path) => {
     if ($('#right').hidden) $('[data-panel=right]').click()
     if (entrypoint() === path) return
-    $('#entrypoint').value = path
+    state.select(path)
     switchDocument()
   }
   const tree = ui.tree
@@ -518,13 +252,39 @@ async function start() {
     tree()
     refreshEntries()
   }
-  refreshEntries()
-  $('#entrypoint').onchange = switchDocument
+  $('#entrypoint').onchange = (e) => {
+    state.select(e.target.value)
+    switchDocument()
+  }
   toolbar(ui, project, compile)
   layout(() => render().catch(report), ui)
   studioShell()
   setupSession()
-  await files()
+  pdfExport = setupPdf(project, compile, ui, () => revision, entrypoint)
+
+  await projectDialogs({
+    project,
+    compile,
+    run,
+    reload() {
+      internalReload = true
+      location.reload()
+    },
+  })
+  setupFiles({
+    state,
+    project,
+    ui,
+    log,
+    switchDocument,
+    run,
+    report,
+    render,
+    include,
+    changed() {
+      revision++
+    },
+  })
   ui.applyDraft = (drafts, focus, svg) => {
     const restore = ui.stage(drafts, focus)
     staged = true

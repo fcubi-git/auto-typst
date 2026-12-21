@@ -407,14 +407,14 @@ body aside button {
   }
 }
 .brand img {
-  display:block;
-  object-fit:contain;
+  display: block;
+  object-fit: contain;
 }
 #about .about-logo {
-  display:block;
-  width:100%;
-  aspect-ratio:3.35;
-  object-fit:cover;
-  border-radius:9px;
-  margin:16px 0;
+  display: block;
+  width: 100%;
+  aspect-ratio: 3.35;
+  object-fit: cover;
+  border-radius: 9px;
+  margin: 16px 0;
 }

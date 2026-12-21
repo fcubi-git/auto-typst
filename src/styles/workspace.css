@@ -1,0 +1,182 @@
+#menus {
+  position: relative;
+  padding-left: 9px;
+  border-left: 1px solid var(--line);
+  margin-left: 6px;
+}
+summary {
+  list-style: none;
+}
+summary::-webkit-details-marker {
+  display: none;
+}
+#menus summary {
+  font-weight: 500;
+  gap: 4px;
+}
+#menus svg,
+#syntax svg:last-child {
+  width: 15px;
+}
+#menus div {
+  position: absolute;
+  background: white;
+  top: 35px;
+  border: 1px solid var(--line);
+  z-index: 50;
+  box-shadow: 0 6px 25px #13291c20;
+  padding: 5px;
+  border-radius: 8px;
+  left: 0;
+  min-width: 215px;
+}
+#menus button {
+  display: flex;
+  justify-content: start;
+  padding: 9px;
+  width: 100%;
+  gap: 10px;
+}
+hr {
+  border: none;
+  border-top: 1px solid var(--line);
+}
+.ribbon {
+  gap: 2px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  grid-area: 2/1/3/-1;
+  border-top: 1px solid var(--line);
+  padding: 3px 0;
+}
+.ribbon button {
+  height: 31px;
+  min-width: 32px;
+}
+.ribbon select,
+#scale {
+  font-size: 13px;
+  padding: 6px 3px;
+}
+#heading {
+  min-width: 89px;
+}
+em {
+  display: block;
+  width: 1px;
+  background: var(--line);
+  height: 21px;
+  margin: 0 7px;
+  flex-shrink: 0;
+}
+#syntax {
+  margin-left: auto;
+  color: var(--green);
+  font-weight: 500;
+  font-size: 13px;
+}
+#syntax i:last-child svg {
+  width: 13px;
+}
+#break {
+  font-size: 13px;
+}
+aside {
+  grid-area: rail;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 9px;
+  padding: 10px 0;
+  background: var(--soft);
+  border-right: 1px solid var(--line);
+}
+aside button {
+  position: relative;
+  background: white;
+  border: 1px solid #aebfb7;
+  height: 36px;
+  width: 36px;
+  color: #2e463c;
+  border-radius: 7px;
+}
+aside button svg {
+  height: 20px;
+  width: 20px;
+}
+aside button:not(:disabled):hover {
+  background: var(--tint);
+  border-color: var(--green);
+}
+aside button[aria-pressed='true']:not(:disabled) {
+  color: white;
+  background: var(--solid);
+  border-color: var(--solid);
+}
+aside button[aria-pressed='true']:hover:not(:disabled) {
+  background: var(--strong);
+}
+aside button[aria-pressed='true']::before {
+  content: '';
+  position: absolute;
+  left: -7px;
+  height: 24px;
+  border-left: 4px solid var(--solid);
+  border-radius: 2px;
+}
+aside button:focus-visible {
+  outline: 2px solid #174ea6;
+  outline-offset: 1px;
+}
+#files button.active {
+  color: var(--strong);
+  background: var(--selected);
+  font-weight: 600;
+  box-shadow: inset 3px 0 var(--green);
+}
+aside .settings {
+  margin-top: auto;
+}
+main {
+  grid-area: body;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  grid-template-columns: 16fr 5px 42fr 5px 42fr 0 0;
+  overflow: hidden;
+}
+section {
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+}
+.split {
+  cursor: col-resize;
+  background: linear-gradient(
+    to right,
+    transparent 2px,
+    var(--line) 2px,
+    var(--line) 3px,
+    transparent 3px
+  );
+  touch-action: none;
+}
+.split:hover {
+  background: var(--green);
+}
+h2,
+#tabs {
+  height: 43px;
+  white-space: nowrap;
+  margin: 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 13px;
+  font-weight: 600;
+  overflow: auto;
+  padding: 0 12px;
+  gap: 4px;
+  scrollbar-width: thin;
+}
+h2 button:last-child,
+#diagnostics i:last-child {
+  margin-left: auto;
+}

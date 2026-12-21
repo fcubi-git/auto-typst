@@ -135,6 +135,7 @@ test('DeepSeek · guardar sin consultar, error de red y reenvío sin perder la p
   let calls = 0
   await page.route('https://api.deepseek.com/**', (r) => {
     const prompt = r.request().postDataJSON().messages.at(-1).content
+    expect(prompt).toContain('Mi pregunta')
     calls++
     if (calls === 1) return r.abort('failed')
     if (calls === 2) return r.fulfill({ status: 402, body: 'git-secret' })
@@ -156,17 +157,19 @@ test('DeepSeek · guardar sin consultar, error de red y reenvío sin perder la p
     'Conexión interrumpida',
   )
   await expect(page.locator('#prompt')).toHaveValue('Mi pregunta')
+  expect(calls).toBe(1)
   await page.click('#send')
   await expect(page.locator('#history .notice').last()).toContainText(
     'Saldo insuficiente',
   )
+  expect(calls).toBe(2)
   await expect(page.locator('#history .notice').last()).not.toContainText(
     'git-secret',
   )
   await page.click('#send')
   await expect(page.locator('#history .answer')).toHaveText('OK')
   await expect(page.locator('#history .notice')).toHaveCount(2)
-  expect(calls).toBe(4)
+  expect(calls).toBe(3)
 })
 
 async function readCode(base64) {

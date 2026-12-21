@@ -1,18 +1,9 @@
+import { validatePath, validateAdditions } from './paths.js'
+export { validatePath }
 import { planMove, parentOf, directories } from './relocate.js'
 import { t } from '../i18n.js'
 export const encode = (text) => new TextEncoder().encode(text)
 export const decode = (bytes) => new TextDecoder().decode(bytes)
-
-export function validatePath(path) {
-  if (
-    !path ||
-    path.includes('\\') ||
-    path.includes('\0') ||
-    path.split('/').some((part) => !part || part === '.' || part === '..')
-  ) {
-    throw Error('Ruta inválida: ' + path)
-  }
-}
 
 async function write(dir, path, data) {
   validatePath(path)
@@ -179,15 +170,9 @@ export async function openProject(seed, onEmpty) {
         }),
       ),
     mkdir(path) {
-      validatePath(path)
       return queue(() =>
         locked(async () => {
-          if (
-            files.has(path) ||
-            files.folders.has(path) ||
-            [...files.keys()].some((p) => p.startsWith(path + '/'))
-          )
-            throw Error(t('Ruta inválida o duplicada'))
+          validateAdditions(files.keys(), files.folders, [path])
           await directory(dir, path, true)
           files.folders.add(path)
         }),
@@ -307,9 +292,9 @@ export async function openProject(seed, onEmpty) {
     createMany(entries) {
       return queue(() =>
         locked(async () => {
+          validateAdditions(files.keys(), files.folders, entries.keys())
           const writes = []
           for (const [path, data] of entries) {
-            validatePath(path)
             const parts = path.split('/')
             const name = parts.pop()
             let parent = dir

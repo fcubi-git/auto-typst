@@ -55,7 +55,7 @@ self.onmessage = async ({ data: { id, lang, tokens } }) => {
 function catalan(aff, dic) {
   const entries = new Map()
   for (const line of dic.split('\n').slice(1)) {
-    const key = line.split(/[\/\s]/, 1)[0].toLowerCase()
+    const key = line.split(/[/\s]/, 1)[0].toLowerCase()
     entries.set(key, entries.has(key) ? entries.get(key) + '\n' + line : line)
   }
   const rules = { PFX: [], SFX: [] }

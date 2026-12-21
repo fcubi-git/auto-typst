@@ -1,12 +1,13 @@
 import { t } from '../i18n.js'
 import { icon } from './icons.js'
 const $ = (s) => document.querySelector(s)
-export function navigation(project, editor, tabs, open) {
+export function navigation(project, editor, tabs, open, state) {
   const key = 'auto-typst.nav.' + project.id
   let data = {}
   try {
     data = JSON.parse(localStorage.getItem(key)) || {}
   } catch {}
+  state.primary = project.files.has(data.primary) ? data.primary : 'main.typ'
   const save = () => {
     try {
       localStorage.setItem(key, JSON.stringify(data))
@@ -70,16 +71,16 @@ export function navigation(project, editor, tabs, open) {
     staging: false,
     remember,
     forget(paths) {
-      if (paths.includes(data.primary)) nav.primary = 'main.typ'
+      if (paths.includes(state.primary)) nav.primary = 'main.typ'
     },
     relocate(moved) {
-      if (moved.has(data.primary)) nav.primary = moved.get(data.primary)
+      if (moved.has(state.primary)) nav.primary = moved.get(state.primary)
     },
     get primary() {
-      return project.files.has(data.primary) ? data.primary : 'main.typ'
+      return state.primary
     },
     set primary(path) {
-      data.primary = path
+      state.primary = data.primary = path
       save()
     },
     collapsed: new Set(data.closed),

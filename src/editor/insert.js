@@ -85,7 +85,7 @@ export function tableSource(rows, header, options) {
     const cells = row
       .map((value) => {
         // Input is plain text, never executable Typst.
-        const content = value.replace(/[\\#\[\]$*_<>@~`=+\/\-]/g, '\\$&')
+        const content = value.replace(/[\\#[\]$*_<>@~`=+/-]/g, '\\$&')
         return header && index === 0 && content
           ? '[*' + content + '*]'
           : '[' + content + ']'

@@ -1,78 +1,20 @@
+import { createEditor } from './appearance.js'
+import { explorer } from '../explorer/tree.js'
 import { navigation } from './navigation.js'
 import 'monaco-editor/features/codicon/register.js'
 import 'monaco-editor/editor/contrib/find/browser/findController.js'
 import './typst-language.js'
-import { locale, t } from '../i18n.js'
+import { t } from '../i18n.js'
 import * as monaco from 'monaco-editor/editor/editor.api.js'
 import EditorWorker from 'monaco-editor/editor/editor.worker.js?worker'
 import { decode } from '../fs/opfs-manager.js'
-import { isImage, copyImageCode } from './insert.js'
+import { copyImageCode } from './insert.js'
 import { icon } from './icons.js'
 
 self.MonacoEnvironment = { getWorker: () => new EditorWorker() }
 const $ = (s) => document.querySelector(s)
-export function setup(project, change, report, include, compile) {
-  const dark = $('#dark')
-  dark.checked = document.documentElement.classList.contains('dark')
-  const theme = () => (dark.checked ? 'studio-dark' : 'studio')
-  dark.onchange = () => {
-    document.documentElement.classList.toggle('dark', dark.checked)
-    monaco.editor.setTheme(theme())
-    localStorage.setItem('auto-typst.theme', dark.checked ? 'dark' : 'light')
-  }
-  const family = $('#editor-font')
-  const size = $('#editor-size')
-  const sample = $('#editor-sample')
-  const fonts = {
-    default: 'Consolas, "Liberation Mono", monospace',
-    jetbrains: '"JetBrains Mono", monospace',
-    source: '"Source Code Pro", monospace',
-  }
-  for (let px = 10; px <= 32; px++) size.add(new Option(px + ' px', String(px)))
-  family.value = localStorage.getItem('auto-typst.font') || 'default'
-  size.value = localStorage.getItem('auto-typst.fontSize') || '14'
-  if (!family.value) family.value = 'default'
-  if (!size.value) size.value = '14'
-  function typography() {
-    const fontSize = Number(size.value)
-    const fontFamily = fonts[family.value]
-    sample.style.fontFamily = fontFamily
-    sample.style.fontSize = size.value + 'px'
-    if (family.value !== 'default')
-      document.fonts
-        .load(fontSize + 'px ' + fontFamily)
-        .then(() => monaco.editor.remeasureFonts())
-        .catch(report)
-    return { fontSize, fontFamily, lineHeight: Math.round(fontSize * 1.62) }
-  }
-  const editor = monaco.editor.create($('#editor'), {
-    model: null,
-    theme: theme(),
-    matchBrackets: 'always',
-    bracketPairColorization: { enabled: true },
-    automaticLayout: true,
-    minimap: { enabled: false },
-    wordWrap: 'on',
-    ...typography(),
-    autoIndent: 'none',
-    renderLineHighlight: 'none',
-    folding: false,
-    lineDecorationsWidth: 12,
-    overviewRulerLanes: 0,
-    hideCursorInOverviewRuler: true,
-    scrollbar: { verticalScrollbarSize: 8 },
-    wordWrapBreakAfterCharacters: ' \t-',
-
-    lineNumbersMinChars: 3,
-    scrollBeyondLastLine: false,
-    padding: { top: 14 },
-    unicodeHighlight: { ambiguousCharacters: false },
-  })
-  family.onchange = size.onchange = () => {
-    editor.updateOptions(typography())
-    localStorage.setItem('auto-typst.font', family.value)
-    localStorage.setItem('auto-typst.fontSize', size.value)
-  }
+export function setup(project, change, report, include, compile, state) {
+  const editor = createEditor(monaco, report)
   const models = new Map(),
     tabs = new Map(),
     states = new Map()
@@ -80,8 +22,7 @@ export function setup(project, change, report, include, compile) {
     new URL('../spellcheck/hunspell.worker.js', import.meta.url),
     { type: 'module' },
   )
-  let active,
-    request = 0,
+  let request = 0,
     timeout
   let wordCount = 0
   function position() {
@@ -122,7 +63,7 @@ export function setup(project, change, report, include, compile) {
         const button = document.createElement('button')
         button.className =
           severity === 8 ? 'error' : severity === 4 ? 'warning' : 'info'
-        if (button.className === 'info' && file !== active) continue
+        if (button.className === 'info' && file !== state.active) continue
         counts[button.className]++
         button.textContent = file + ':' + line + ':' + col + '  ' + message
         button.onclick = () => {
@@ -224,8 +165,8 @@ export function setup(project, change, report, include, compile) {
     }
     timeout = setTimeout(async () => {
       try {
-        const files = new Map([[active, editor.getValue()]])
-        const tokens = await compile(files, 'words', active)
+        const files = new Map([[state.active, editor.getValue()]])
+        const tokens = await compile(files, 'words', state.active)
         if (id !== request) return
         wordCount = tokens.length
         position()
@@ -236,7 +177,7 @@ export function setup(project, change, report, include, compile) {
     }, 300)
   }
   $('#lang').onchange = () => {
-    localStorage.setItem(dictionaries + active, $('#lang').value)
+    localStorage.setItem(dictionaries + state.active, $('#lang').value)
     monaco.editor.setModelMarkers(editor.getModel(), 'spellcheck', [])
     problems()
     spell()
@@ -263,11 +204,11 @@ export function setup(project, change, report, include, compile) {
     )
     problems()
   }
-  const nav = navigation(project, editor, tabs, open)
+  const nav = navigation(project, editor, tabs, open, state)
   function open(path) {
     if ($('#workspace').hidden) $('[data-panel=workspace]').click()
-    if (active) states.set(active, editor.saveViewState())
-    active = path
+    if (state.active) states.set(state.active, editor.saveViewState())
+    state.active = path
     if (!tabs.has(path)) {
       const tab = document.createElement('button')
       tab.append(icon('FileText'), path.split('/').pop())
@@ -292,21 +233,8 @@ export function setup(project, change, report, include, compile) {
     position()
     spell()
   }
-  function action(iconName, label, handler) {
-    const button = document.createElement('button')
-    button.className = 'file-action'
-    button.title = label
-    button.setAttribute('aria-label', label)
-    button.append(icon(iconName))
-    button.onclick = (event) => {
-      event.preventDefault()
-      event.stopPropagation()
-      handler()
-    }
-    return button
-  }
   function forget(paths) {
-    if (paths.includes(active)) open('main.typ')
+    if (paths.includes(state.active)) open('main.typ')
     nav.forget(paths)
     for (const path of paths) {
       tabs.get(path)?.remove()
@@ -318,107 +246,10 @@ export function setup(project, change, report, include, compile) {
     nav.remember()
   }
   let syncingPaths = false
-  const collator = new Intl.Collator(locale === 'va' ? 'ca' : locale, {
-    numeric: true,
-    sensitivity: 'base',
-  })
-  function folderNode(path, name) {
-    const folder = document.createElement('details')
-    const label = document.createElement('summary')
-    const title = document.createElement('span')
-    title.append(icon('Folder'), icon('FolderOpen'), name)
-    label.dataset.folder = path
-    label.append(title)
-    folder.append(label)
-    if (path) {
-      nav.folder(folder, path)
-      title.title = path + ' · F2'
-      label.append(
-        action('Trash2', t('Eliminar') + ' · ' + path, () =>
-          ui.remove(path, true),
-        ),
-      )
-    } else {
-      label.id = 'root-folder'
-      title.title = t('Carpeta raíz')
-      folder.open = true
-    }
-    return folder
-  }
+
   function tree(files = project.files) {
-    const root = folderNode('', '/')
-    const menu = $('#file-actions')
-    menu.hidePopover()
-    const dirs = new Map()
-    const folders = [...project.files.folders].map((path) => [path + '/', null])
-    for (const [path, bytes] of [...folders, ...files]) {
-      let parent = root,
-        key = ''
-      const parts = path.split('/')
-      const name = parts.pop()
-      for (const part of parts) {
-        key += part + '/'
-        if (!dirs.has(key)) {
-          const folder = folderNode(key.slice(0, -1), part)
-          parent.append(folder)
-          dirs.set(key, folder)
-        }
-        parent = dirs.get(key)
-      }
-      if (!name) continue
-      const item = document.createElement('button')
-      item.dataset.path = path
-      item.draggable = path !== 'main.typ'
-      if (item.draggable) item.setAttribute('aria-keyshortcuts', 'F2')
-      item.classList.toggle('active', path === active)
-      item.append(
-        icon(
-          path === nav.primary
-            ? 'Star'
-            : isImage(path)
-              ? 'ImageIcon'
-              : path.endsWith('.typ')
-                ? 'FileText'
-                : /\.(xlsx?|csv)$/i.test(path)
-                  ? 'FileSpreadsheet'
-                  : 'File',
-        ),
-        name,
-      )
-      item.title = path
-      const row = document.createElement('div')
-      row.className = 'row'
-      row.append(item)
-      parent.append(row)
-      if (path !== 'main.typ')
-        row.append(
-          action('Trash2', t('Eliminar') + ' · ' + path, () =>
-            ui.remove(path, false),
-          ),
-        )
-      if (isImage(path)) {
-        item.title = t('Vista previa de imagen') + ' · ' + path
-        item.onclick = () => ui.insertImage(path)
-        const copy = action(
-          'FileInput',
-          t('Copiar código Typst') + ' · ' + path,
-          () => copyImageCode(path, editor),
-        )
-        copy.className = 'include'
-        item.after(copy)
-        continue
-      }
-      if (
-        /^errores-typst(-\d+)?\.md$/.test(path) &&
-        decode(bytes).startsWith('<!-- Auto Typst · historial v1')
-      ) {
-        item.onclick = () => $('#show-errors').click()
-        continue
-      }
-      if (!path.endsWith('.typ')) {
-        item.onclick = () => item.focus()
-        continue
-      }
+    for (const [path, bytes] of files) {
+      if (!path.endsWith('.typ')) continue
       if (!models.has(path)) {
         const model = monaco.editor.createModel(
           decode(bytes),
@@ -428,130 +259,17 @@ export function setup(project, change, report, include, compile) {
         models.set(path, model)
         model.onDidChangeContent(() => {
           if (!syncingPaths) change(path, model.getValue())
-          if (path === active) spell()
+          if (path === state.active) spell()
         })
       }
-      item.onclick = () => open(path)
-      item.after(
-        action('Eye', t('Abrir en vista previa') + ' · ' + path, () =>
-          ui.previewFile(path),
-        ),
-      )
-      if (path !== nav.primary) {
-        item.after(
-          action('Star', t('Usar como principal'), () => {
-            nav.primary = path
-            ui.tree()
-            ui.previewFile(path)
-          }),
-        )
-        const add = document.createElement('button')
-        add.className = 'include'
-        add.title = t('Incluir ') + path + t(' en ') + nav.primary
-        add.setAttribute('aria-label', add.title)
-        add.append(icon('FileInput'))
-        add.onclick = () => include(path)
-        item.after(add)
-      }
     }
-    // Sort siblings independently, including implicit folders and empty ones.
-    for (const parent of [root, ...dirs.values()]) {
-      const [, ...children] = parent.children
-      children.sort((a, b) => {
-        const group =
-          Number(a.matches('details')) - Number(b.matches('details'))
-        return (
-          group ||
-          collator.compare(a.firstChild.textContent, b.firstChild.textContent)
-        )
-      })
-      for (const child of children) parent.append(child)
-    }
-    $('#files').replaceChildren(root)
-    for (const row of root.querySelectorAll('.row,summary')) {
-      const folder = row.matches('summary')
-      const [first, ...actions] = row.children
-      const item = folder ? row : first
-      const path = folder ? row.dataset.folder : item.dataset.path
-      if (folder) {
-        actions.unshift(
-          action('FilePlus2', t('Nuevo archivo'), () => ui.create(false, path)),
-          action('FolderPlus', t('Nueva carpeta'), () => ui.create(true, path)),
-          action('Upload', t('Subir archivos…'), () => ui.upload(path)),
-        )
-      }
-      const protectedLog =
-        /^errores-typst(-\d+)?\.md$/.test(path) &&
-        decode(files.get(path)).startsWith('<!-- Auto Typst · historial v1')
-      if (path && path !== 'main.typ' && !protectedLog) {
-        actions.unshift(
-          action('SquarePen', t('Renombrar') + '…', () => ui.move(item)),
-          action('FolderUp', t('Mover…'), () => ui.move(item, true)),
-        )
-      }
-      if (!folder) {
-        if (!protectedLog)
-          actions.push(
-            action('FilePlus2', t('Duplicar'), () => ui.duplicate(path)),
-          )
-        actions.push(
-          action('Download', t('Descargar'), () => {
-            const a = document.createElement('a')
-            a.href = URL.createObjectURL(new Blob([project.files.get(path)]))
-            a.download = path.split('/').pop()
-            a.click()
-            setTimeout(() => URL.revokeObjectURL(a.href), 30000)
-          }),
-        )
-      }
-      const trash = actions.find((a) =>
-        a.title.startsWith(t('Eliminar') + ' · '),
-      )
-      if (trash) actions.push(...actions.splice(actions.indexOf(trash), 1))
-      actions.forEach((action) => action.remove())
-      const more = document.createElement('button')
-      more.className = 'file-action'
-      more.textContent = '···'
-      more.title = t('Opciones') + ' · ' + (path || '/')
-      more.setAttribute('aria-haspopup', 'true')
-      more.onclick = row.oncontextmenu = (event) => {
-        if (nav.staging) return
-        event.preventDefault()
-        event.stopPropagation()
-        menu.replaceChildren()
-        for (const action of actions) {
-          const button = document.createElement('button')
-          button.append(
-            action.firstElementChild.cloneNode(true),
-            action.title.split(' · ')[0],
-          )
-          button.onclick = () => {
-            menu.hidePopover()
-            action.click()
-          }
-          menu.append(button)
-        }
-        const rect = more.getBoundingClientRect()
-        const pointer =
-          event.type === 'contextmenu' && (event.clientX || event.clientY)
-        const x = pointer ? event.clientX : rect.left
-        const y = pointer ? event.clientY : rect.bottom + 3
-        menu.style.left = menu.style.top = '0px'
-        menu.showPopover()
-        menu.scrollTop = 0
-        menu.style.left =
-          Math.max(4, Math.min(innerWidth - menu.offsetWidth - 4, x)) + 'px'
-        menu.style.top =
-          Math.max(4, Math.min(innerHeight - menu.offsetHeight - 4, y)) + 'px'
-      }
-      row.append(more)
-    }
+    drawTree(files)
   }
   // Keep the original models and their undo stacks untouched until acceptance.
   function stage(drafts, focus) {
     nav.staging = true
     const original = new Map(models),
-      prior = active,
+      prior = state.active,
       view = editor.saveViewState()
     const files = new Map(project.files)
     const previousTabs = new Set(tabs.keys())
@@ -574,7 +292,7 @@ export function setup(project, change, report, include, compile) {
     editor.revealPositionInCenter(position)
     const locked = [
       ...document.querySelectorAll(
-        '#menus,.ribbon,#add,#add-folder,#tree-upload,#files .include,#files button:not([data-path$=".typ"]),#entrypoint,#entry-label,#download,#current-project,#locale,#saved,.settings',
+        '#menus,.ribbon,#add,#add-folder,#tree-upload,#files button:not([data-path$=".typ"]),#entrypoint,#entry-label,#download,#current-project,#locale,#saved,.settings',
       ),
     ].filter((el) => !el.inert)
     for (const el of locked) el.inert = true
@@ -601,8 +319,6 @@ export function setup(project, change, report, include, compile) {
       editor.updateOptions({ readOnly: false })
     }
   }
-  tree()
-  nav.restore(models)
   const ui = {
     get primary() {
       return nav.primary
@@ -613,13 +329,14 @@ export function setup(project, change, report, include, compile) {
     forget,
     relocate({ moved, edits }) {
       ui.moveReading(moved)
+      state.relocate(moved)
       nav.relocate(moved)
       for (const [from, to] of moved) {
         const pref = localStorage.getItem(dictionaries + from)
         if (pref) localStorage.setItem(dictionaries + to, pref)
         localStorage.removeItem(dictionaries + from)
       }
-      const current = moved.get(active) ?? active
+      const current = moved.get(state.active) ?? state.active
       const reopened = [...tabs.keys()].filter((p) => moved.has(p))
       const view = editor.saveViewState()
       forget([...moved.keys()])
@@ -649,8 +366,20 @@ export function setup(project, change, report, include, compile) {
     tree,
     open,
     get active() {
-      return active
+      return state.active
     },
   }
+
+  const drawTree = explorer({
+    project,
+    nav,
+    open,
+    include,
+    copyImage: (path) => copyImageCode(path, editor),
+    actionsUI: ui,
+    state,
+  })
+  tree()
+  nav.restore(models)
   return ui
 }

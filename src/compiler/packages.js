@@ -21,7 +21,7 @@ const packages = new Set([
   'zero-0.6.1',
 ])
 export const availablePackages = [...packages].map(
-  key => '@preview/' + key.replace(/-(?=\d+\.\d+\.\d+$)/, ':'),
+  (key) => '@preview/' + key.replace(/-(?=\d+\.\d+\.\d+$)/, ':'),
 )
 
 export function packageRegistry(memory, loadPackage) {

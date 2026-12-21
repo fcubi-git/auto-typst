@@ -42,7 +42,7 @@ function ranges(source, ast) {
     if (math) {
       if (!call.startsWith('$') || !call.endsWith('$')) continue
     } else if (
-      !/^(?:[\w-]+\.)*(?:figure|image|canvas|diagram|circuit|rect|circle|ellipse|polygon|line)[(\[]/.test(
+      !/^(?:[\w-]+\.)*(?:figure|image|canvas|diagram|circuit|rect|circle|ellipse|polygon|line)[([]/.test(
         call,
       )
     )
@@ -79,7 +79,7 @@ export async function markRegions(compiler, files) {
     if (!path.endsWith('.typ')) continue
     const source = typeof data === 'string' ? data : decoder.decode(data)
     if (
-      !/\$|\b(?:figure|image|canvas|diagram|circuit|rect|circle|ellipse|polygon|line)[(\[]/.test(
+      !/\$|\b(?:figure|image|canvas|diagram|circuit|rect|circle|ellipse|polygon|line)[([]/.test(
         source,
       )
     )

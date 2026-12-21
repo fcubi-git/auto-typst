@@ -74,10 +74,10 @@ export function setupMove(project, ui, log, changed) {
         }
         dialog.inert = true
         dialog.oncancel = (e) => e.preventDefault()
-        const previous = $('entrypoint').value
+
         const plan = await project.relocate(from, to, folder)
         ui.relocate(plan)
-        $('entrypoint').value = plan.moved.get(previous) ?? previous
+
         changed()
         dialog.close()
       } catch (error) {

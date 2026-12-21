@@ -90,3 +90,22 @@ export function selectionBridge(ui, badge, mode) {
     return { ...info, before, selected, after, eol: model.getEOL() }
   }
 }
+
+export function attachmentTarget(ui, selection, file, target, label) {
+  selection.action = target === 'new' ? 'create' : 'cursor'
+  selection.label = file.name + ' · ' + label
+  if (selection.action === 'cursor') {
+    const model = ui.editor.getModel()
+    const pos = ui.editor.getPosition()
+    const offset = model.getOffsetAt(pos)
+    selection.range = model
+      .getFullModelRange()
+      .setStartPosition(pos.lineNumber, pos.column)
+      .collapseToStart()
+    selection.before = model.getValue().slice(0, offset)
+    selection.selected = ''
+    selection.after = model.getValue().slice(offset)
+    selection.label +=
+      ' · ' + ui.active + ' ' + pos.lineNumber + ':' + pos.column
+  }
+}
