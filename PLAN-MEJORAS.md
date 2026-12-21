@@ -1,6 +1,6 @@
 # Auto Typst · Plan de mejoras
 
-[v0.48 · Imán distraído 🧲🤔](https://auto-typst.perkycaramel32.chatgpt.site/) · **19 de 29 propuestas completadas (66 %)**. El porcentaje cuenta propuestas sin ponderarlas por esfuerzo. La siguiente fase es la E.
+[v0.49 · Orden caótico 📚🌀](https://auto-typst.perkycaramel32.chatgpt.site/) · **31 de 41 propuestas completadas (76 %)**. Se mantienen las 19 de 29 mejoras originales y se suman 12 tareas de mantenimiento. El porcentaje cuenta propuestas sin ponderarlas por esfuerzo. La siguiente fase es la E.
 
 | Fase | Objetivo | Propuestas | Avance |
 |---|---|---|---|
@@ -8,6 +8,7 @@
 | B | Modernización visual general | 04A, 01M, 02M, 03B, 05M | ✅ 5/5 · v43–44 |
 | C | Explorador y navegación | 07M, 08M, 09B, 10M, 11M, 12B | ✅ 6/6 · v0.45–0.46 |
 | D | Vista previa | 20B, 22M, 21M, 19A | ✅ 4/4 · v0.47–0.48 |
+| D.5 | Simplificación y pruebas | 30B–41B | ✅ 12/12 · v0.49 |
 | E | Asistente de IA | 23M, 24B, 25M, 26A | ☐ 0/4 |
 | F | Edición inteligente | 13A, 14A, 16A, 18M | ☐ 0/4 |
 | G | Gestión avanzada | 27A, 29M | ☐ 0/2 |
@@ -43,6 +44,23 @@
 | ☐ | **27A.** Pantalla de gestión de proyectos inspirada en Overleaf | Alta | 🟡 Media |
 | ✅ | **28M.** Estados inequívocos de guardado local y GitHub | Media | 🔴 Alta |
 | ☐ | **29M.** Paleta de comandos mediante Ctrl+Mayús+P | Media | 🟢 Baja |
+
+## Fase D.5 · Simplificación
+
+| Hecho | Propuesta | Resultado |
+|---|---|---|
+| ✅ | 30B. ESLint y Prettier | Scripts de análisis, formato y comprobación |
+| ✅ | 31B. Revisar duplicación y código obsoleto | Inventario con jscpd, limpieza de selectores y acciones intermedias del árbol |
+| ✅ | 32M. Estado del proyecto | Archivo activo, principal, carpeta y vista en project-state.js |
+| ✅ | 33M. Separar el explorador de Monaco | El árbol recibe acciones y datos del proyecto |
+| ✅ | 34M. Evaluar Wunderbaum | Prototipo aislado. Se conserva la implementación nativa |
+| ✅ | 35M. Centralizar validación | Rutas y altas por lotes en la capa de archivos |
+| ✅ | 36M. Dividir arranque y editor | Apariencia, explorador y diálogos de proyecto separados |
+| ✅ | 37M. Modularizar CSS | Hojas por área con orden de carga explícito |
+| ✅ | 38A. Separar responsabilidades de IA | Transporte, ajustes, historial, propuestas y aplicación de cambios |
+| ✅ | 39M. Incorporar JSDoc | Comprobación estricta inicial en los módulos indicados en jsconfig.json |
+| ✅ | 40M. Ampliar regresiones | Estado, rutas, hilos, cambios ambiguos, reenvíos y navegación |
+| ✅ | 41B. Documentar la arquitectura | [Guía y decisiones](ARQUITECTURA.md) |
 
 ## Alcance de la fase D
 

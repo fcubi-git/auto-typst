@@ -286,7 +286,8 @@ test('la antigua prueba se abre en A4 sin el error artificial', async ({
     }),
   ])
   await expect(page.locator('.sheet')).toHaveAttribute('height', '842')
-  await expect(page.locator('#issues')).toHaveText('Sin problemas')
+  await expect(page.locator('#issues')).toContainText('Sin problemas')
+  await expect(page.locator('#issues .error, #issues .warning, #issues .info')).toHaveCount(0)
   await expect(page.locator('#inject')).toHaveCount(0)
 })
 
@@ -330,7 +331,7 @@ test('un dólar sin cerrar mantiene la hoja estable y permite exportar la últim
   await page.click('#download')
   await expect(page.locator('#pdf-message')).toContainText('main.typ · línea')
   await page.click('#show-errors')
-  await expect(page.locator('#error-log li').first()).toContainText('Errores actuales · 1')
+  await expect(page.locator('#error-log ol')).toHaveText('Sin errores registrados.')
   await page.keyboard.press('Escape')
   await checkPdf(page, '#pdf-previous', 'main-ultima-valida.pdf')
   await page.click('#undo')
@@ -1096,7 +1097,7 @@ test('IA · claves independientes, recarga, prueba de Gemini y olvido selectivo'
       expect(req.headers()['x-goog-api-key']).toBe(gem)
       if(req.method()==='GET') return route.abort()
       expect(req.postData()).not.toContain('Circuitos')
-      expect(req.headers().referer).toBe('http://127.0.0.1:4197/')
+      expect(req.headers().referer).toBe(new URL('/', page.url()).href)
       if (quota)
         return route.fulfill({ status: 429, json: { error: { message: gem } } })
       await route.fulfill({

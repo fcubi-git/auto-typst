@@ -1,14 +1,14 @@
 # Cómo retomar Auto Typst
 
-Actualizado el 20 de diciembre de 2026. La [app pública](https://auto-typst.perkycaramel32.chatgpt.site/) corresponde al código de aplicación del commit `5d25898`. La entrega se divide entre la rama `codex/vite-typst-smoke` (fases 0 y 1) y `codex/studio` (fases 2 a 4). Comprueba el estado de los PR antes de partir de `main`. El segundo cambio se construyó sobre el primero.
+Actualizado el 21 de diciembre de 2026. La [app pública](https://auto-typst.perkycaramel32.chatgpt.site/) corresponde al código de aplicación del commit `03b9f37`. La entrega se divide entre la rama `codex/vite-typst-smoke` (fases 0 y 1) y `codex/studio` (fases 2 a 4). Comprueba el estado de los PR antes de partir de `main`. El segundo cambio se construyó sobre el primero.
 
-[Plan de mejoras y punto de parada](PLAN-MEJORAS.md) · 19 de 29 propuestas completadas. La siguiente fase es la E.
+[Plan de mejoras y punto de parada](PLAN-MEJORAS.md) · 31 de 41 propuestas completadas, incluidas las 12 de mantenimiento. La siguiente fase es la E.
 
 ## Primeros diez minutos
 
 1. Lee [AGENTS.md](AGENTS.md). Conserva Vite, Vanilla JS ESM y el procesamiento local. Evita introducir un backend, Git dentro de la aplicación o proxies CORS.
 2. Usa Node 24, ejecuta `npm ci` y luego `npm run dev`. Abre la dirección que imprime Vite. OPFS requiere HTTPS o localhost.
-3. Ejecuta `npm test` y `npm run build`. En la versión 0.48 pasaron 44 pruebas de Node. Vite avisa del tamaño del módulo de Monaco, que se carga por separado. El aviso no impide generar `dist/`.
+3. Ejecuta `npm test` y `npm run build`. La versión 0.49 añade cuatro pruebas de Node y la comprobación de tipos con JSDoc. Vite avisa del tamaño del módulo de Monaco, que se carga por separado. El aviso no impide generar `dist/`.
 4. Instala Chromium con `npx playwright install chromium` y ejecuta `npm run test:e2e` después del build. Si ya hay Chromium del sistema, usa `CHROMIUM_PATH=/usr/bin/chromium npm run test:e2e`. En la versión 22 pasaron 16 pruebas seleccionadas de Chromium sobre IA, adjuntos y versión. En la versión 21 pasaron las 10 pruebas seleccionadas de Chromium sobre ortografía, editor, persistencia, PDF, IA y versión. La versión 20 pasó 26 pruebas de Chromium de interfaz, proyectos, IA y plantillas. La versión 14 pasó las 31 pruebas que tenía entonces. Los proveedores de IA y GitHub se simulan en estas pruebas.
 5. Para revisar el build manualmente usa `npm run preview`. No lo abras desde file://. Si Playwright espera al servidor sin arrancar, comprueba el puerto 4197 y el host. Vite llegó a escuchar en ::1 mientras la prueba consultaba 127.0.0.1. La configuración actual fija IPv4.
 
@@ -323,3 +323,13 @@ Ampliación de 19A. Un clic selecciona la llamada completa de imagen, figura, ca
 La primera pulsación sobre cada vista válida solicita al worker una compilación auxiliar en memoria. src/compiler/preview-regions.js usa las posiciones del árbol de sintaxis de typst.ts 0.7 y envuelve los bloques en enlaces temporales de esquema autotypst. src/editor/graphic-map.js lee sus rectángulos en una plantilla inerte y calcula las coordenadas de página. No se monta el SVG auxiliar ni se escriben los cambios en el proyecto. El mapa se reutiliza hasta cambiar la vista y se ignoran los resultados desactualizados.
 
 Al actualizar el motor, verificar el formato de getAst y los rectángulos de enlace con preview-regions.test.js y e2e/graphics.spec.js. Los estilos personalizados de enlaces, las funciones propias que no usan las llamadas reconocidas y los cambios de composición en la copia auxiliar pueden impedir el salto. En ese caso sigue disponible el doble clic sobre texto.
+
+## v0.49 · Orden caótico 📚🌀
+
+Fase D.5. Consulta [ARQUITECTURA.md](ARQUITECTURA.md) para localizar los nuevos módulos, el alcance del chequeo de tipos y la evaluación de Wunderbaum. Sigue vigente el árbol nativo. Se conservan las rutas OPFS y los nombres de las preferencias. Las altas de varios archivos usan la cola de escritura por lotes. La comprobación de que una carpeta está libre incluye las carpetas implícitas sin hijos directos.
+
+Antes de cambiar el chat, comprueba los avisos persistentes, el aislamiento de la conversación de cada adjunto y la aceptación o el rechazo de la propuesta. El caso simulado de DeepSeek con error de red y saldo insuficiente comprueba tres envíos explícitos. En v0.48 se reprodujo la expectativa obsoleta de cuatro llamadas. Guardar la clave no hace ninguna de esas peticiones.
+
+La fase E sigue pendiente. La reorganización de los módulos de IA en D.5 no modifica la experiencia de revisión de propuestas en Monaco.
+
+Verificación de D.5 en varias ejecuciones. Pasaron 48 casos de Node y 73 casos distintos de Chromium. En la tanda general pasaron 70 de 72. Se actualizaron y repitieron los dos casos que aún esperaban un panel sin filtros y errores manuales en el historial de IA. La prueba adicional de F2 y Supr pasó por separado. Tras separar la preparación y lectura HTTP se volvieron a ejecutar los casos de IA pertinentes y se eliminó un puerto fijo de la comprobación de Referer. Las pruebas usan proveedores simulados.
