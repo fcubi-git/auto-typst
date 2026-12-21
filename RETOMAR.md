@@ -1,14 +1,14 @@
 # Cómo retomar Auto Typst
 
-Actualizado el 20 de diciembre de 2026. La [app pública](https://auto-typst.perkycaramel32.chatgpt.site/) corresponde al código de aplicación del commit `c7d92a6`. La entrega se divide entre la rama `codex/vite-typst-smoke` (fases 0 y 1) y `codex/studio` (fases 2 a 4). Comprueba el estado de los PR antes de partir de `main`. El segundo cambio se construyó sobre el primero.
+Actualizado el 20 de diciembre de 2026. La [app pública](https://auto-typst.perkycaramel32.chatgpt.site/) corresponde al código de aplicación del commit `6195f08`. La entrega se divide entre la rama `codex/vite-typst-smoke` (fases 0 y 1) y `codex/studio` (fases 2 a 4). Comprueba el estado de los PR antes de partir de `main`. El segundo cambio se construyó sobre el primero.
 
-[Plan de mejoras y punto de parada](PLAN-MEJORAS.md) · 15 de 29 propuestas completadas. La fase D queda pendiente.
+[Plan de mejoras y punto de parada](PLAN-MEJORAS.md) · 19 de 29 propuestas completadas. La siguiente fase es la E.
 
 ## Primeros diez minutos
 
 1. Lee [AGENTS.md](AGENTS.md). Conserva Vite, Vanilla JS ESM y el procesamiento local. Evita introducir un backend, Git dentro de la aplicación o proxies CORS.
 2. Usa Node 24, ejecuta `npm ci` y luego `npm run dev`. Abre la dirección que imprime Vite. OPFS requiere HTTPS o localhost.
-3. Ejecuta `npm test` y `npm run build`. En la versión 0.46 pasaron 41 pruebas de Node. Vite avisa del tamaño del módulo de Monaco, que se carga por separado. El aviso no impide generar `dist/`.
+3. Ejecuta `npm test` y `npm run build`. En la versión 0.47 pasaron 43 pruebas de Node. Vite avisa del tamaño del módulo de Monaco, que se carga por separado. El aviso no impide generar `dist/`.
 4. Instala Chromium con `npx playwright install chromium` y ejecuta `npm run test:e2e` después del build. Si ya hay Chromium del sistema, usa `CHROMIUM_PATH=/usr/bin/chromium npm run test:e2e`. En la versión 22 pasaron 16 pruebas seleccionadas de Chromium sobre IA, adjuntos y versión. En la versión 21 pasaron las 10 pruebas seleccionadas de Chromium sobre ortografía, editor, persistencia, PDF, IA y versión. La versión 20 pasó 26 pruebas de Chromium de interfaz, proyectos, IA y plantillas. La versión 14 pasó las 31 pruebas que tenía entonces. Los proveedores de IA y GitHub se simulan en estas pruebas.
 5. Para revisar el build manualmente usa `npm run preview`. No lo abras desde file://. Si Playwright espera al servidor sin arrancar, comprueba el puerto 4197 y el host. Vite llegó a escuchar en ::1 mientras la prueba consultaba 127.0.0.1. La configuración actual fija IPv4.
 
@@ -305,3 +305,13 @@ El esquema lee títulos escritos con signos = en el archivo activo, sin expandir
 La carpeta / es el primer nodo del árbol y acepta archivos arrastrados. Su ruta interna es la cadena vacía. No admite renombrado, traslado ni borrado. Cada nivel coloca los archivos en orden alfabético natural y después las carpetas. El clic derecho utiliza las coordenadas del puntero, mientras que los puntos suspensivos anclan el menú al botón. La prueba de e2e/layout.spec.js comprueba ambos tipos de nodo y la raíz.
 
 El esquema abierto comparte el espacio disponible a partes iguales con el árbol. Si se pliega, el árbol aprovecha el espacio libre. Ayuda → Acerca de… explica el almacenamiento local, la compilación en WASM y qué recibe el proveedor de IA.
+
+## v0.47 · Telescopio miope 🔭🤓
+
+Fase D. El contador de página permite escribir un número y pulsar Intro. Las miniaturas usan referencias SVG a las hojas ya saneadas. El lector mide las posiciones con getBoundingClientRect respecto a la vista previa porque las raíces SVG carecen de offsetTop. Guarda zoom, página, desplazamiento relativo y apertura de miniaturas en localStorage por proyecto y documento. Las preferencias no viajan en ZIP ni se suben a GitHub.
+
+Para localizar el cursor se usa la diana o Ctrl + clic (Cmd + clic en Mac) en el editor. El doble clic sobre el texto de la vista abre el archivo y selecciona la palabra. El mapa se crea bajo demanda en src/editor/preview-map.js. Alinea palabras del SVG con la secuencia de fuentes, siguiendo inclusiones literales relativas y absolutas. Se lee textContent antes de retirar los elementos foreignObject. El salto se desactiva con una compilación desactualizada y durante la revisión de borradores.
+
+La correspondencia es aproximada. No hay un mapa de origen completo del motor. Puede fallar con guiones de final de línea, repeticiones, columnas, fórmulas, macros e inclusiones dinámicas. Si no hay texto asociado se muestra un aviso. Para verificar los saltos y la persistencia, ejecutar preview-map.test.js y e2e/preview.spec.js.
+
+Las dos tablas originales de propuestas y fases están en PLAN-MEJORAS.md. La fase E corresponde a la IA (23M, 24B, 25M y 26A). El corrector multilingüe 16A pertenece a la F.

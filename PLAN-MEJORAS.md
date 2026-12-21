@@ -1,24 +1,51 @@
 # Auto Typst · Plan de mejoras
 
-20 de diciembre de 2026 · [v0.46 · Roble líquido 🌳💧](https://auto-typst.perkycaramel32.chatgpt.site/) · Desarrollo en pausa
+[v0.47 · Telescopio miope 🔭🤓](https://auto-typst.perkycaramel32.chatgpt.site/) · **19 de 29 propuestas completadas (66 %)**. El porcentaje cuenta propuestas sin ponderarlas por esfuerzo. La siguiente fase es la E.
 
-**15 de 29 propuestas completadas (52 %).** Se cuentan propuestas, sin ponderarlas por esfuerzo. B significa dificultad baja, M media y A alta.
-
-| Hecho | Fase | Propuestas | Resultado |
+| Fase | Objetivo | Propuestas | Avance |
 |---|---|---|---|
-| ✅ 4/4 | A · v42 | 06B, 15M, 17B, 28M | Menús de archivos, idioma por archivo, filtros de problemas y estado de guardado local y GitHub. |
-| ✅ 5/5 | B · v43–44 | 01M, 02M, 03B, 04A, 05M | Estilo visual, controles de paneles, cinta adaptable, icono y Acerca de. |
-| ✅ 6/6 | C · v0.45–0.46 | 07M, 08M, 09B, 10M, 11M, 12B | Árbol, esquema navegable, documento principal, imágenes, pestañas persistentes y ruta del archivo. |
-| ⏸ 0/14 | D y posteriores | 13, 14, 16A, 18–27, 29 | Pendientes. Recuperar el desglose de la tabla original antes de asignar prioridades. |
+| A | Corregir deficiencias actuales | 06B, 15M, 17B, 28M | ✅ 4/4 · v42 |
+| B | Modernización visual general | 04A, 01M, 02M, 03B, 05M | ✅ 5/5 · v43–44 |
+| C | Explorador y navegación | 07M, 08M, 09B, 10M, 11M, 12B | ✅ 6/6 · v0.45–0.46 |
+| D | Vista previa | 20B, 22M, 21M, 19A | ✅ 4/4 · v0.47 |
+| E | Asistente de IA | 23M, 24B, 25M, 26A | ☐ 0/4 |
+| F | Edición inteligente | 13A, 14A, 16A, 18M | ☐ 0/4 |
+| G | Gestión avanzada | 27A, 29M | ☐ 0/2 |
 
-## Punto de parada
+| Hecho | Propuesta | Dificultad | Prioridad |
+|---|---|---|---|
+| ✅ | **01M.** Rediseño visual inspirado en Overleaf y VS Code | Media | 🔴 Alta |
+| ✅ | **02M.** Cinta de edición agrupada y adaptable | Media | 🔴 Alta |
+| ✅ | **03B.** Encabezados homogéneos en los cuatro paneles | Baja | 🔴 Alta |
+| ✅ | **04A.** Sistema de componentes visuales. Evaluar Web Awesome | Alta | 🟡 Media |
+| ✅ | **05M.** Adaptación de controles al ancho de cada panel | Media | 🔴 Alta |
+| ✅ | **06B.** Menú contextual completo. Renombrar, mover, duplicar, eliminar | Baja | 🔴 Alta |
+| ✅ | **07M.** Árbol de directorios profesional | Media | 🔴 Alta |
+| ✅ | **08M.** Esquema navegable del documento como en Overleaf | Media | 🔴 Alta |
+| ✅ | **09B.** Identificación y elección del documento principal | Baja | 🟡 Media |
+| ✅ | **10M.** Vista previa de imágenes y recursos del proyecto | Media | 🟡 Media |
+| ✅ | **11M.** Pestañas completas. Cerrar, ordenar y recuperar | Media | 🔴 Alta |
+| ✅ | **12B.** Migas de pan con la ruta del archivo activo | Baja | 🟡 Media |
+| ☐ | **13A.** Autocompletado específico de Typst en Monaco | Alta | 🟡 Media |
+| ☐ | **14A.** Ayuda contextual sobre funciones de Typst | Alta | 🟡 Media |
+| ✅ | **15M.** Diccionario independiente por archivo y selección automática | Media | 🔴 Alta |
+| ☐ | **16A.** Corrección multilingüe dentro de un mismo archivo | Alta | 🟡 Media |
+| ✅ | **17B.** Separar errores, advertencias, ortografía e historial IA | Baja | 🔴 Alta |
+| ☐ | **18M.** Menú contextual de sugerencias ortográficas y excepciones | Media | 🟡 Media |
+| ✅ | **19A.** Sincronización bidireccional entre código y vista previa | Alta | 🔴 Alta |
+| ✅ | **20B.** Barra compacta de navegación, páginas y ampliación | Baja | 🟡 Media |
+| ✅ | **21M.** Miniaturas navegables de páginas | Media | 🟢 Baja |
+| ✅ | **22M.** Conservar posición de lectura y ampliación por documento | Media | 🔴 Alta |
+| ☐ | **23M.** Modernización del asistente conversacional | Media | 🔴 Alta |
+| ☐ | **24B.** Etiquetas visuales del contexto enviado a la IA | Baja | 🔴 Alta |
+| ☐ | **25M.** Acciones de IA desde el menú contextual del editor | Media | 🟡 Media |
+| ☐ | **26A.** Propuestas de IA integradas visualmente en Monaco | Alta | 🟡 Media |
+| ☐ | **27A.** Pantalla de gestión de proyectos inspirada en Overleaf | Alta | 🟡 Media |
+| ✅ | **28M.** Estados inequívocos de guardado local y GitHub | Media | 🔴 Alta |
+| ☐ | **29M.** Paleta de comandos mediante Ctrl+Mayús+P | Media | 🟢 Baja |
 
-La v0.46 incorpora los últimos ajustes de B y C. La carpeta raíz / encabeza el árbol, los archivos preceden a las carpetas y el menú contextual se abre en el puntero. El esquema ocupa la mitad inferior y se puede plegar. Acerca de explica la compilación local y las comunicaciones con la IA.
+## Alcance de la fase D
 
-La compilación de producción terminó correctamente. Pasaron 41 pruebas de Node y 10 pruebas seleccionadas de Chromium.
+La sincronización es manual y se basa en el texto visible y las inclusiones literales. Puede ser aproximada con palabras repetidas, fórmulas, macros o contenido generado. Las preferencias de lectura se guardan en el navegador por proyecto y documento.
 
-## Al retomar
-
-La siguiente fase es la D. La tabla original completa no figura en el repositorio. Se conservan los números pendientes sin inventar sus títulos ni su dificultad. La propuesta 16A, corrección por idioma dentro de un mismo archivo, sigue pendiente.
-
-La evaluación de Typst 0.15 y de una guía estática basada en typst-skills sigue aplazada por separado. Véanse las decisiones, limitaciones y pruebas en [RETOMAR.md](RETOMAR.md).
+La evaluación de Typst 0.15 y la guía de typst-skills siguen aplazadas por separado. Véase [RETOMAR.md](RETOMAR.md).
