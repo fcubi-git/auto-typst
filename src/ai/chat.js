@@ -1,3 +1,5 @@
+import { reviewChanges } from '../editor/ai-review.js'
+import { editorActions } from './editor-actions.js'
 import { applyEdits } from './apply.js'
 import { makeQuestion } from './ask.js'
 import { updateControls } from './controls.js'
@@ -25,6 +27,7 @@ export function chat(
   entrypoint,
   compilationLog,
 ) {
+  const ready = editorActions(ui.editor)
   const status = $('reply')
   const turns = conversation()
   function notice(message) {
@@ -126,6 +129,9 @@ export function chat(
   )
   function update() {
     updateControls({ contexts, config, busy, pending, file, stopVoice })
+    ready.set(!$('prompt').disabled && !file)
+    $('welcome').hidden =
+      !config || !!file || busy || !!pending || !!$('history').childElementCount
   }
   $('ai-mode').addEventListener('change', () => {
     if (ui.editor.getSelection()?.isEmpty())
@@ -279,38 +285,43 @@ export function chat(
         return
       }
       $('diff').replaceChildren()
-      if (created) {
-        for (const [path, text] of created) {
-          const before =
-            !attachment && text && created.size === 1
-              ? ui.models.get(selection.path).getValue()
-              : ''
-          await compare('+ ' + path, before, text)
-        }
-      } else if (changes) {
-        for (const [path, text] of changes)
-          await compare(path, ui.models.get(path).getValue(), text)
-      } else
-        await compare(
-          selection.label,
-          ui.models.get(selection.path).getValue(),
-          updated,
-        )
+      const drafts = created ?? changes ?? new Map([[selection.path, updated]])
+      const differences = new Map()
+      for (const [path, text] of drafts) {
+        const before = created
+          ? !attachment && text && created.size === 1
+            ? ui.models.get(selection.path).getValue()
+            : ''
+          : ui.models.get(path).getValue()
+        const label = created ? '+ ' + path : changes ? path : selection.label
+        differences.set(path, await compare(label, before, text))
+      }
       if (signal.aborted) {
         $('diff').replaceChildren()
         return
       }
       if (version !== revision())
         throw Error(t('El documento cambió. Vuelve a solicitar la edición.'))
-      const drafts = created ?? changes ?? new Map([[selection.path, updated]])
       const focus =
         entry ??
         (drafts.has(selection.path)
           ? selection.path
           : drafts.keys().next().value)
       const restore = ui.applyDraft(drafts, focus, svg)
+      let endReview
+      try {
+        endReview = reviewChanges(ui, differences)
+      } catch (error) {
+        restore()
+        throw error
+      }
       pending = {
-        restore,
+        restore() {
+          if (!endReview) return
+          endReview()
+          endReview = null
+          restore()
+        },
         thread,
         changes,
         created,

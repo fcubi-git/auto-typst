@@ -270,6 +270,11 @@
       <div class="split"></div>
       <section id="workspace">
         <nav id="tabs"></nav><div id="tab-actions" popover></div><nav id="breadcrumbs"></nav>
+        <nav id="change-bar" hidden aria-label="Cambios propuestos">
+          <span aria-live="polite"></span>
+          <button data-icon="ChevronLeft" title="Cambio anterior"></button>
+          <button data-icon="ChevronRight" title="Cambio siguiente"></button>
+        </nav>
         <div id="editor"></div>
         <div id="problem-bar">
         <button id="diagnostics" aria-expanded="false">
@@ -338,6 +343,11 @@
         </div>
         <div id="messages">
           <div id="byok"></div><p id="target"></p>
+          <div id="welcome" hidden>
+            <div data-icon="Bot"></div>
+            <strong>¿Qué quieres hacer?</strong>
+            <p>Selecciona texto en el editor y usa el botón derecho para explicarlo, corregirlo o completarlo.</p>
+          </div>
           <div id="history" role="log"></div>
           <p id="reply" role="status"></p>
           <div id="review" hidden>
@@ -422,7 +432,7 @@
                 title="Sugerencias para la IA"
               >
                 Ideas</button
-              ><button type="button" title="Opciones de envío" popovertarget="chat-options">···</button><button id="send" data-icon="Send" class="primary" disabled>
+              ><button type="button" title="Opciones de envío" data-icon="Ellipsis" popovertarget="chat-options"></button><button id="send" title="Enviar" data-icon="Send" class="primary" disabled>
                 Enviar
               </button>
             </div>
@@ -459,7 +469,7 @@
       >
       <span id="sync-state" role="status" hidden></span><output>Cargando Typst…</output>
       <span id="release" title="Versión de Auto Typst"
-        >v0.51 · Memoria olvidadiza 🧠🫥</span
+        >v0.52 · Susurro estridente 🤫📣</span
       >
 
       <span id="position"></span>

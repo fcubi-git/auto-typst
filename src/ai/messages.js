@@ -56,6 +56,8 @@ async function compare(label, before, after) {
     { added: true, value: after },
   ]
   for (const part of parts) {
+    part.count ??=
+      part.value.split('\n').length - Number(part.value.endsWith('\n'))
     if (!part.added && !part.removed) continue
     const line = document.createElement(part.added ? 'ins' : 'del')
     line.textContent = (part.added ? '+ ' : '− ') + part.value
@@ -64,6 +66,7 @@ async function compare(label, before, after) {
   if (!pre.childNodes.length) pre.textContent = after || t('Archivo vacío')
   details.append(summary, pre)
   $('diff').append(details)
+  return parts
 }
 
 export { log, proposalStep, compare }

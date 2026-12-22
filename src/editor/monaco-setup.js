@@ -1,6 +1,8 @@
 import { createEditor } from './appearance.js'
 import { explorer } from '../explorer/tree.js'
 import { navigation } from './navigation.js'
+import 'monaco-editor/editor/contrib/contextmenu/browser/contextmenu.js'
+import 'monaco-editor/editor/contrib/clipboard/browser/clipboard.js'
 import 'monaco-editor/features/codicon/register.js'
 import 'monaco-editor/editor/contrib/find/browser/findController.js'
 import './typst-language.js'

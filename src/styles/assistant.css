@@ -287,3 +287,106 @@ dialog button + button {
   opacity: 0.55;
   cursor: not-allowed;
 }
+
+#chat #messages {
+  background: var(--surface, white);
+  padding: 12px 14px;
+}
+#chat #byok {
+  text-align: center;
+  font-weight: 600;
+  padding: 4px 0 10px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 16px;
+}
+#welcome {
+  margin: clamp(14px, 6dvh, 72px) auto 0;
+  max-width: 280px;
+  text-align: center;
+  line-height: 1.55;
+}
+#welcome div {
+  display: grid;
+  place-items: center;
+  border-radius: 16px;
+  background: var(--tint);
+  color: var(--green);
+  width: 52px;
+  height: 52px;
+  margin: 0 auto 12px;
+}
+#welcome svg {
+  width: 30px;
+  height: 30px;
+}
+#welcome strong {
+  font-size: 17px;
+}
+#chat #welcome p {
+  color: var(--muted);
+  margin: 7px 0;
+}
+#history .answer {
+  background: var(--soft);
+  box-shadow: none;
+  font-size: 14px;
+}
+#history .question {
+  font-size: 14px;
+  border-radius: 16px 16px 4px 16px;
+  box-shadow: none;
+}
+#history .question small {
+  opacity: 0.85;
+}
+#chat #ask {
+  background: var(--soft);
+  padding: 10px 12px;
+}
+#chat .composer {
+  background: var(--surface, white);
+  border-radius: 14px;
+  margin: 8px 0 0;
+  box-shadow: 0 2px 6px #0000000a;
+  border-color: var(--outline);
+}
+#chat .composer:focus-within {
+  border-color: var(--green);
+}
+#chat #prompt {
+  padding: 12px 12px 6px;
+}
+#chat .composer-actions {
+  padding: 6px 8px 8px;
+}
+#chat .composer-actions button {
+  border-radius: 9px;
+}
+#chat #selection-badge {
+  font-variant-numeric: tabular-nums;
+  margin: 7px 0 3px;
+}
+#chat #selection-badge.locked {
+  background: var(--tint);
+  border-left: 3px solid var(--green);
+  padding: 5px 8px;
+}
+#chat #context-label {
+  gap: 0;
+}
+#chat [data-context] {
+  white-space: normal;
+}
+#chat [data-context='file'] {
+  border-radius: 8px 0 0 8px;
+}
+#chat [data-context='project'] {
+  border-radius: 0 8px 8px 0;
+}
+#chat #review {
+  border-color: var(--green);
+}
+#chat #review .actions {
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}

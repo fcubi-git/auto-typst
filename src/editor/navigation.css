@@ -134,3 +134,52 @@
   border-radius: 8px;
   box-shadow: 0 4px 16px #0002;
 }
+
+.reviewing #breadcrumbs {
+  display: none;
+}
+#change-bar {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  background: var(--tint);
+  color: var(--green);
+  font-size: 12px;
+  font-weight: 600;
+  border-bottom: 1px solid var(--line);
+}
+#change-bar span {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: pre;
+}
+#change-bar button {
+  background: var(--surface, white);
+  border: 1px solid var(--outline);
+  padding: 3px;
+}
+.monaco-editor .proposal-added {
+  background: #20b87624;
+}
+.monaco-editor .proposal-modified {
+  background: #449aff24;
+}
+.monaco-editor .proposal-deleted {
+  border-top: 2px dashed #e05560;
+}
+.monaco-editor .proposal-mark {
+  border-left: 4px solid #21aa71;
+  margin-left: 3px;
+}
+.monaco-editor .proposal-mark.modified {
+  border-color: #428fea;
+}
+.monaco-editor .proposal-mark.deleted {
+  border-color: #e05560;
+}
+
+.monaco-editor .proposal-deleted-end {
+  border-bottom: 2px dashed #e05560;
+}

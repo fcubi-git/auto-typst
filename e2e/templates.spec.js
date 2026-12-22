@@ -189,7 +189,13 @@ test('IA de proyecto · revisión conjunta, rechazo, aceptación y deshacer', as
       'capitulos/tema1.typ',
     ])
     await expect(page.locator('.view-lines').first()).toContainText('Lección')
+    await expect(page.locator('.proposal-modified').first()).toBeVisible()
+    await page.click('#change-bar button:last-child')
+    await expect(page.locator('#change-bar')).toContainText('2 / 2')
+    await expect(page.locator('.view-lines').first()).toContainText('Ejercicio')
     await page.click('#' + action)
+    await expect(page.locator('#change-bar')).toBeHidden()
+    await expect(page.locator('.proposal-modified')).toHaveCount(0)
     await expect(page.locator('.view-lines').first()).toContainText(
       action === 'reject' ? 'Circuitos' : 'Lección',
     )
