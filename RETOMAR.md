@@ -1,8 +1,8 @@
 # Cómo retomar Auto Typst
 
-Actualizado el 22 de diciembre de 2026. La [app pública](https://auto-typst.perkycaramel32.chatgpt.site/) corresponde al código de aplicación del commit `ba01b1d`. La entrega se divide entre la rama `codex/vite-typst-smoke` (fases 0 y 1) y `codex/studio` (fases 2 a 4). Comprueba el estado de los PR antes de partir de `main`. El segundo cambio se construyó sobre el primero.
+Actualizado el 22 de diciembre de 2026. La [app pública](https://auto-typst.perkycaramel32.chatgpt.site/) corresponde al código de aplicación del commit `0ecc021`. La entrega se divide entre la rama `codex/vite-typst-smoke` (fases 0 y 1) y `codex/studio` (fases 2 a 4). Comprueba el estado de los PR antes de partir de `main`. El segundo cambio se construyó sobre el primero.
 
-[Plan de mejoras y punto de parada](PLAN-MEJORAS.md) · 34 de 43 propuestas completadas, incluidas las 12 de mantenimiento. E.1 terminada. La siguiente es E.2.
+[Plan de mejoras y punto de parada](PLAN-MEJORAS.md) · 37 de 43 propuestas completadas, incluidas las 12 de mantenimiento. E.2 terminada. La siguiente es F.
 
 ## Primeros diez minutos
 
@@ -347,3 +347,11 @@ E.1 completa. En byok-agent.js las partes que cambian con la conversación van d
 usage.js normaliza únicamente contadores de la última respuesta. El porcentaje de entrada reutilizada no mide el ahorro económico. Claude distingue entradas nuevas, lecturas y escrituras. En SSE hay que leer los eventos de consumo incluso después del último fragmento de texto. Probar con usage.test.js y el caso de Chromium «la IA respeta los dos lados de una selección».
 
 Siguiente subfase E.2 con 23M, 25M y 26A. Conservar los límites de edición verificados en scope.test.js.
+
+## v0.52 · Susurro estridente 🤫📣
+
+Fase E.2 completa. El menú contextual de Monaco usa editor-actions.js y prepara el mensaje sin enviarlo. Las acciones se activan al conectar una IA, siempre que el chat esté libre y no haya adjuntos. Conservar los módulos de menú contextual y portapapeles en monaco-setup.js.
+
+El chat y las marcas de Monaco reutilizan el mismo cálculo de diferencias. ai-review.js decora solo los modelos temporales de stage y recorre los bloques por archivo. El cierre de la revisión libera el listener antes de restaurar los originales. La barra sustituye a las migas de pan durante la revisión para mantener la altura del editor. La decisión afecta a todos los cambios juntos.
+
+Verificar review.test.js, e2e/scope.spec.js y el caso de revisión conjunta de e2e/templates.spec.js. Pendiente F con autocompletado, ayuda contextual, corrección multilingüe y sugerencias ortográficas.

@@ -1,6 +1,6 @@
 # Auto Typst · Plan de mejoras
 
-[v0.51 · Memoria olvidadiza 🧠🫥](https://auto-typst.perkycaramel32.chatgpt.site/) · **34 de 43 propuestas completadas (79 %)**. Se han completado 20 de las 29 mejoras originales y se suman 12 tareas de mantenimiento y dos mejoras de contexto y consumo. El porcentaje cuenta propuestas sin ponderarlas por esfuerzo. La siguiente fase es E.2.
+[v0.52 · Susurro estridente 🤫📣](https://auto-typst.perkycaramel32.chatgpt.site/) · **37 de 43 propuestas completadas (86 %)**. Se han completado 23 de las 29 mejoras originales y se suman 12 tareas de mantenimiento y dos mejoras de contexto y consumo. El porcentaje cuenta propuestas sin ponderarlas por esfuerzo. La siguiente fase es F.
 
 | Fase | Objetivo | Propuestas | Avance |
 |---|---|---|---|
@@ -10,7 +10,7 @@
 | D | Vista previa | 20B, 22M, 21M, 19A | ✅ 4/4 · v0.47–0.48 |
 | D.5 | Simplificación y pruebas | 30B–41B | ✅ 12/12 · v0.49 |
 | E.1 | Contexto y consumo de IA | 24B, 42B, 43M | ✅ 3/3 · v0.50–0.51 |
-| E.2 | Chat e integración con Monaco | 23M, 25M, 26A | ☐ 0/3 |
+| E.2 | Chat e integración con Monaco | 23M, 25M, 26A | ✅ 3/3 · v0.52 |
 | F | Edición inteligente | 13A, 14A, 16A, 18M | ☐ 0/4 |
 | G | Gestión avanzada | 27A, 29M | ☐ 0/2 |
 
@@ -38,10 +38,10 @@
 | ✅ | **20B.** Barra compacta de navegación, páginas y ampliación | Baja | 🟡 Media |
 | ✅ | **21M.** Miniaturas navegables de páginas | Media | 🟢 Baja |
 | ✅ | **22M.** Conservar posición de lectura y ampliación por documento | Media | 🔴 Alta |
-| ☐ | **23M.** Modernización del asistente conversacional | Media | 🔴 Alta |
+| ✅ | **23M.** Modernización del asistente conversacional | Media | 🔴 Alta |
 | ✅ | **24B.** Alcance de los cambios, selección y aviso de contexto enviado | Baja | 🔴 Alta |
-| ☐ | **25M.** Acciones de IA desde el menú contextual del editor | Media | 🟡 Media |
-| ☐ | **26A.** Propuestas de IA integradas visualmente en Monaco | Alta | 🟡 Media |
+| ✅ | **25M.** Acciones de IA desde el menú contextual del editor | Media | 🟡 Media |
+| ✅ | **26A.** Propuestas de IA integradas visualmente en Monaco | Alta | 🟡 Media |
 | ☐ | **27A.** Pantalla de gestión de proyectos inspirada en Overleaf | Alta | 🟡 Media |
 | ✅ | **28M.** Estados inequívocos de guardado local y GitHub | Media | 🔴 Alta |
 | ☐ | **29M.** Paleta de comandos mediante Ctrl+Mayús+P | Media | 🟢 Baja |
