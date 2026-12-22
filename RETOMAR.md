@@ -1,6 +1,6 @@
 # Cómo retomar Auto Typst
 
-Actualizado el 22 de diciembre de 2026. La [app pública](https://auto-typst.perkycaramel32.chatgpt.site/) corresponde al código de aplicación del commit `b3ec5ca`. La entrega se divide entre la rama `codex/vite-typst-smoke` (fases 0 y 1) y `codex/studio` (fases 2 a 4). Comprueba el estado de los PR antes de partir de `main`. El segundo cambio se construyó sobre el primero.
+Actualizado el 22 de diciembre de 2026. La [app pública](https://auto-typst.perkycaramel32.chatgpt.site/) corresponde al código de aplicación del commit `a878750`. La entrega se divide entre la rama `codex/vite-typst-smoke` (fases 0 y 1) y `codex/studio` (fases 2 a 4). Comprueba el estado de los PR antes de partir de `main`. El segundo cambio se construyó sobre el primero.
 
 [Plan de mejoras y punto de parada](PLAN-MEJORAS.md) · 37 de 43 propuestas completadas, incluidas las 12 de mantenimiento. E.2 terminada. La siguiente es F.
 
@@ -359,3 +359,7 @@ Verificar review.test.js, e2e/scope.spec.js y el caso de revisión conjunta de e
 ## v0.53 · Brújula despistada 🧭🙃
 
 En selection-bridge.js el modo automático sin selección usa el archivo completo por defecto. El cursor requiere una petición explícita o elegir ese destino. El caso de e2e/scope.spec.js comprueba el contenido enviado al numerar páginas y resumir el documento. El proveedor es simulado.
+
+## v0.54 · Ventana hermética 🪟🔒
+
+En el árbol, un clic abre el editor y un doble clic abre también la vista previa del archivo Typst. En pantallas estrechas se muestra un panel cada vez. El ojo del editor abre o recompila el archivo activo. El menú contextual de cada pestaña permite abrir su vista. Cerrar la última pestaña de vista previa oculta el panel. Las demás se pueden reabrir sin tocar los modelos de Monaco. Los cierres se conservan en memoria durante la sesión. Pruebas en e2e/project-state.spec.js.
