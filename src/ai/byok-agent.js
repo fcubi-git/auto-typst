@@ -18,7 +18,7 @@ const instructions = {
   complete:
     'Continúa selected justo antes de after. El editor conserva selected. Devuelve únicamente la continuación.',
   edit: 'Sustituye exactamente selected. Si la petición es completar, incluye el fragmento original y la continuación en el reemplazo.',
-  file: 'Edita el archivo activo. Devuelve {"changes":[{"find":"texto original único","replace":"texto nuevo"}]}. Usa coincidencias exactas del original sin solapamiento. Incluye contexto suficiente para distinguir repeticiones.',
+  file: 'Trabaja con todo el archivo activo (source), desde la primera línea. Para numerar páginas edita la regla #set page inicial o añádela antes del contenido. Si se pide un resumen sin pedir modificar el documento, resume el archivo completo en answer. Para editar devuelve {"changes":[{"find":"texto original único","replace":"texto nuevo"}]}. Usa coincidencias exactas del original sin solapamiento. Incluye contexto suficiente para distinguir repeticiones.',
 }
 
 export function retryLimit(value) {

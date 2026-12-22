@@ -11,23 +11,19 @@ export function selectionBridge(ui, badge, mode, onSelection) {
         : 'edit'
       : mode.value
     if (action === 'auto') {
-      action = selection.isEmpty() ? 'cursor' : 'edit'
-      if (instruction && selection.isEmpty()) {
-        if (/\b(?:al final|at the end|append)\b/i.test(instruction))
-          action = 'end'
-        else if (
-          context === 'project' &&
-          /\b(?:proyecto|projecte?|archivos|files|fitxers)\b/i.test(instruction)
+      action = context === 'project' ? 'project' : 'file'
+      if (
+        /\b(?:en el cursor|donde est[aá] el cursor|en el punto actual|at (?:the )?cursor|al cursor|en el punt actual)\b/i.test(
+          instruction,
         )
-          action = 'project'
-        else if (
-          /\b(?:corrige|corregir|revisa|modifica|reescribe|rewrite|fix|correct|corregeix|millora|mejora)\b/i.test(
-            instruction,
-          ) &&
-          !/\bcursor\b/i.test(instruction)
+      )
+        action = 'cursor'
+      else if (
+        /\b(?:al final del (?:archivo|documento|fitxer|document)|at the end of the (?:file|document)|append to the file)\b/i.test(
+          instruction,
         )
-          action = 'file'
-      }
+      )
+        action = 'end'
     }
     const range =
       action === 'end'

@@ -60,3 +60,51 @@ test('menú de IA conserva la selección y el borrador sin enviar', async ({
   await expect(page.locator('[data-context=project]')).toBeDisabled()
   expect(calls).toBe(0)
 })
+
+test('Archivo actual numera desde el inicio y resume todo con el cursor en medio', async ({
+  page,
+}) => {
+  await page.goto('/')
+  await expect(page.locator('output')).toContainText('ms')
+  await page.click('[data-panel=chat]')
+  await page.click('#options')
+  await page.click('#tab-ai')
+  await page.fill('#key', 'mock')
+  await connectAI(page)
+  const docs = []
+  await page.route('https://generativelanguage.googleapis.com/**', (r) => {
+    const prompt = r.request().postDataJSON().contents[0].parts[0].text
+    if (!prompt.includes('\nDocumento: ')) return r.abort()
+    const doc = JSON.parse(prompt.split('\nDocumento: ')[1].split('\n')[0])
+    docs.push(doc)
+    const text = JSON.stringify(
+      docs.length === 1
+        ? {
+            changes: [
+              { find: '#set page(', replace: '#set page(numbering: "1", ' },
+            ],
+          }
+        : { answer: 'Resumen completo' },
+    )
+    return r.fulfill({
+      json: { candidates: [{ content: { parts: [{ text }] } }] },
+    })
+  })
+  await page.locator('.view-lines').first().click()
+  await page.keyboard.press('Control+Home')
+  await page.keyboard.press('ArrowDown')
+  await page.keyboard.press('ArrowRight')
+  await page.fill('#prompt', 'Pon números de página al documento')
+  await page.click('#send')
+  await expect(page.locator('#accept')).toBeVisible()
+  expect(docs[0].source).toMatch(/^#set page\(/)
+  expect(docs[0].source).toContain('#include')
+  await page.click('#accept')
+  await page.fill('#prompt', 'Resúmeme el documento')
+  await page.click('#send')
+  await expect(page.locator('#history')).toContainText('Resumen completo')
+  expect(docs[1].source).toBe(
+    docs[0].source.replace('#set page(', '#set page(numbering: "1", '),
+  )
+  expect(docs[1].before).toBeUndefined()
+})
