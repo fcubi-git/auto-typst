@@ -74,6 +74,10 @@ export const library = [
   spec: code.match(/@preview\/[^"]+/)[0],
 }))
 
+export const libraryCatalog =
+  'Typst 0.14.2. Prefiere estos paquetes con ejemplos y usa bloques locales para evitar conflictos. ' +
+  library.map((x) => x.spec).join(', ')
+
 export function libraryHint(instruction, source, history = []) {
   const match = (text) => {
     const plain = text.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '')
@@ -86,8 +90,6 @@ export function libraryHint(instruction, source, history = []) {
   if (!relevant.length)
     relevant = library.filter((item) => source.includes(item.spec))
   return [
-    'Typst 0.14.2. Prefiere estos paquetes con ejemplos y usa bloques locales para evitar conflictos. ' +
-      library.map((x) => x.spec).join(', '),
     ...relevant
       .slice(0, 3)
       .map(

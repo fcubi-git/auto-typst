@@ -1,3 +1,4 @@
+import { formatUsage } from './usage.js'
 import { providers } from './providers.js'
 import { t, locale } from '../i18n.js'
 import { typstInstructions } from './typst-instructions.js'
@@ -108,6 +109,7 @@ export function advanced(current, retry) {
               info.reason,
               /^[A-Z_]{2,64}$/.test(info.finish) ? info.finish : '',
               Math.round(performance.now() - start) + ' ms',
+              formatUsage(info.usage),
               outcome,
             ]
               .filter(Boolean)

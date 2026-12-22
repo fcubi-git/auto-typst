@@ -1,3 +1,4 @@
+import { recordUsage } from './usage.js'
 import { describeGeminiError } from './gemini-models.js'
 import { t } from '../i18n.js'
 
@@ -16,6 +17,7 @@ export async function readGemini(response, progress, trace) {
       .join('\n')
     if (!payload || payload === '[DONE]') return
     const chunk = JSON.parse(payload)
+    recordUsage(trace, chunk)
     if (chunk.error) {
       const code = Number(chunk.error.code) || 500
       if (trace) trace.streamError = code

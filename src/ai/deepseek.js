@@ -1,3 +1,4 @@
+import { recordUsage } from './usage.js'
 import { t } from '../i18n.js'
 
 export function deepSeekFailure(status) {
@@ -19,7 +20,7 @@ export function deepSeekFailure(status) {
 }
 
 // Only concatenate final content. Reasoning and keep-alive comments are not JSON output.
-export async function readDeepSeek(response, progress) {
+export async function readDeepSeek(response, progress, trace) {
   let text = '',
     finished = false
   function consume(choice) {
@@ -35,25 +36,29 @@ export async function readDeepSeek(response, progress) {
     if (choice?.finish_reason === 'stop') finished = true
   }
   if (!response.headers.get('content-type')?.includes('text/event-stream')) {
-    consume((await response.json()).choices?.[0])
+    const data = await response.json()
+    recordUsage(trace, data)
+    consume(data.choices?.[0])
     return text
   }
-  let buffer = ''
+  let buffer = '',
+    doneMarker = false
   function line(raw) {
     if (!raw.startsWith('data:')) return
     const data = raw.slice(5).trim()
     if (data === '[DONE]') {
-      finished = true
+      doneMarker = finished = true
       return
     }
     if (!data) return
     const event = JSON.parse(data)
     if (event.error) throw Error(t('DeepSeek no pudo completar la respuesta.'))
+    recordUsage(trace, event)
     consume(event.choices?.[0])
   }
   const reader = response.body.pipeThrough(new TextDecoderStream()).getReader()
   try {
-    while (!finished) {
+    while (!doneMarker) {
       const { value, done } = await reader.read()
       if (done) {
         line(buffer)

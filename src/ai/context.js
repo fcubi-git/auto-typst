@@ -86,7 +86,8 @@ export async function enrichContext(context, files, active) {
   const inventory = Object.create(null)
   const references = Object.create(null)
   const imports = new Set()
-  for (const [path, value] of files) {
+  for (const path of [...files.keys()].sort()) {
+    const value = files.get(path)
     const format = images.exec(path)?.[1].toLowerCase()
     if (format) inventory[path] = await metadata(value, format)
     if (format && format !== 'svg') continue
@@ -114,6 +115,6 @@ export async function enrichContext(context, files, active) {
   }
   if (Object.keys(inventory).length) context.images = inventory
   if (Object.keys(references).length) context.references = references
-  if (imports.size) context.imports = [...imports]
+  if (imports.size) context.imports = [...imports].sort()
   return context
 }

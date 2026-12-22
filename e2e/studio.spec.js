@@ -505,10 +505,10 @@ test('la IA respeta los dos lados de una selección, el cursor y el final del ca
       if (route.request().postData()?.includes('Lee el número de seis cifras'))
         return route.abort()
       const prompt = route.request().postDataJSON().contents[0].parts[0].text
-      contexts.push(JSON.parse(prompt.split('\nDocumento: ')[1]))
+      contexts.push(JSON.parse(prompt.split('\nDocumento: ')[1].split('\n')[0]))
       const text = JSON.stringify({ replacement: replies.shift() })
       await route.fulfill({
-        json: { candidates: [{ content: { parts: [{ text }] } }] },
+        json: { usageMetadata: { promptTokenCount: 400, cachedContentTokenCount: 100 }, candidates: [{ content: { parts: [{ text }] } }] },
       })
     },
   )
@@ -555,6 +555,9 @@ test('la IA respeta los dos lados de una selección, el cursor y el final del ca
   expect(await zip.file('capitulos/tema1.typ').async('string')).toBe(
     contexts[2].before + '\n\nÚltimo párrafo',
   )
+  await page.click("[popovertarget=chat-options]")
+  await page.click("#advanced")
+  await expect(page.locator("#ai-report")).toContainText("Tokens de caché 100 (25 %)")
 })
 
 test('chat con memoria, Intro y Mayús + Intro sin modificar el documento', async ({

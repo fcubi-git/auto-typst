@@ -1,3 +1,4 @@
+import { recordUsage } from './usage.js'
 import { typstInstructions } from './typst-instructions.js'
 import { readGemini } from './gemini-stream.js'
 import { attachBody } from './attachment.js'
@@ -160,13 +161,15 @@ async function readResponse(
     )
   if (!response.ok && deep) throw deepSeekFailure(response.status)
   if (!response.ok) throw Error(t('Proveedor HTTP ') + response.status)
-  if (deep) return readDeepSeek(response, progress)
+  if (deep) return readDeepSeek(response, progress, trace)
   else if (
     gemini &&
     response.headers.get('content-type')?.includes('text/event-stream')
   )
     return readGemini(response, progress, trace)
-  else return response.json()
+  const data = await response.json()
+  recordUsage(trace, data)
+  return data
 }
 function parseResult(data, config, trace, gemini, deep) {
   if (trace && gemini)

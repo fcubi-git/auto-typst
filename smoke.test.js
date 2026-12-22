@@ -225,7 +225,7 @@ test('la IA lee el proyecto pero solo edita el archivo activo y no reenvía erro
     instruction: 'cambia dos',
     current: () => true,
     ask: async (prompt) => {
-      assert.equal(JSON.parse(prompt.split('\nDocumento: ')[1]).references['main.typ'], 'privado')
+      assert.equal(JSON.parse(prompt.split('\nDocumento: ')[1].split('\n')[0]).references['main.typ'], 'privado')
       return { changes: [{ find: 'dos', replace: 'tres' }] }
     },
     compile: async (candidate) => {
@@ -720,7 +720,7 @@ test('contexto de IA · referencias independientes del destino y metadatos míni
       current: () => true,
       ask: async prompt => {
         assert.doesNotMatch(prompt, /privado/i)
-        const doc = JSON.parse(prompt.split('\nDocumento: ')[1])
+        const doc = JSON.parse(prompt.split('\nDocumento: ')[1].split('\n')[0])
         assert.equal(doc.before, main)
         assert.deepEqual(doc.images['foto.png'], { format:'png', bytes:54, widthPx:640, heightPx:480, dpi:[300,300] })
         assert.deepEqual(doc.images['v.svg'].viewBox, [0,0,30,40])

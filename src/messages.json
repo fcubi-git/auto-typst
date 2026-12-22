@@ -1,4 +1,7 @@
 {
+  "Tokens de entrada": ["Input tokens", "Tokens d’entrada"],
+  "Tokens de salida": ["Output tokens", "Tokens d’eixida"],
+  "Tokens de caché": ["Cached tokens", "Tokens de memòria cau"],
   "El chat envía al proveedor la conversación y los textos del proyecto incluso al editar una selección. Los adjuntos se consultan por separado.": ["Chat sends the conversation and project texts to the provider even when editing a selection. Attachments are handled separately.", "El xat envia al proveïdor la conversa i els textos del projecte fins i tot en editar una selecció. Els adjunts es consulten per separat."],
   "Alcance de los cambios": ["Edit scope", "Abast dels canvis"],
   "Texto seleccionado": ["Selected text", "Text seleccionat"],
