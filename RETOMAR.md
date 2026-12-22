@@ -1,8 +1,8 @@
 # Cómo retomar Auto Typst
 
-Actualizado el 21 de diciembre de 2026. La [app pública](https://auto-typst.perkycaramel32.chatgpt.site/) corresponde al código de aplicación del commit `03b9f37`. La entrega se divide entre la rama `codex/vite-typst-smoke` (fases 0 y 1) y `codex/studio` (fases 2 a 4). Comprueba el estado de los PR antes de partir de `main`. El segundo cambio se construyó sobre el primero.
+Actualizado el 21 de diciembre de 2026. La [app pública](https://auto-typst.perkycaramel32.chatgpt.site/) corresponde al código de aplicación del commit `fbbc0c2`. La entrega se divide entre la rama `codex/vite-typst-smoke` (fases 0 y 1) y `codex/studio` (fases 2 a 4). Comprueba el estado de los PR antes de partir de `main`. El segundo cambio se construyó sobre el primero.
 
-[Plan de mejoras y punto de parada](PLAN-MEJORAS.md) · 31 de 41 propuestas completadas, incluidas las 12 de mantenimiento. La siguiente fase es la E.
+[Plan de mejoras y punto de parada](PLAN-MEJORAS.md) · 32 de 41 propuestas completadas, incluidas las 12 de mantenimiento. La fase E está en curso.
 
 ## Primeros diez minutos
 
@@ -333,3 +333,9 @@ Antes de cambiar el chat, comprueba los avisos persistentes, el aislamiento de l
 La fase E sigue pendiente. La reorganización de los módulos de IA en D.5 no modifica la experiencia de revisión de propuestas en Monaco.
 
 Verificación de D.5 en varias ejecuciones. Pasaron 48 casos de Node y 73 casos distintos de Chromium. En la tanda general pasaron 70 de 72. Se actualizaron y repitieron los dos casos que aún esperaban un panel sin filtros y errores manuales en el historial de IA. La prueba adicional de F2 y Supr pasó por separado. Tras separar la preparación y lectura HTTP se volvieron a ejecutar los casos de IA pertinentes y se eliminó un puerto fijo de la comprobación de Referer. Las pruebas usan proveedores simulados.
+
+## v0.50 · Cerco infinito 🔒♾️
+
+Fase E, 24B. El alcance determina permisos de edición. En una consulta ordinaria se envían los textos del proyecto incluso con una selección. La caché WeakMap de context.js solo reutiliza metadatos de imágenes localmente. Los reintentos vuelven a enviar el prompt con la corrección. La aplicación no conoce el contenido de la caché del proveedor ni contabiliza sus aciertos. Se mantiene la vía independiente para adjuntos.
+
+La selección de Monaco tiene prioridad sobre el destino anterior, también con un adjunto. selection-bridge.js restaura el destino al quitar la selección. byok-agent.js impide crear archivos o editar fuera del alcance incluso en reintentos. Probar con scope.test.js y e2e/scope.spec.js. No habilitar el atajo de capítulos vacíos fuera del modo Proyecto. Pendientes 23M, 25M y 26A.

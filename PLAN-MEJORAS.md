@@ -1,6 +1,6 @@
 # Auto Typst · Plan de mejoras
 
-[v0.49 · Orden caótico 📚🌀](https://auto-typst.perkycaramel32.chatgpt.site/) · **31 de 41 propuestas completadas (76 %)**. Se mantienen las 19 de 29 mejoras originales y se suman 12 tareas de mantenimiento. El porcentaje cuenta propuestas sin ponderarlas por esfuerzo. La siguiente fase es la E.
+[v0.50 · Cerco infinito 🔒♾️](https://auto-typst.perkycaramel32.chatgpt.site/) · **32 de 41 propuestas completadas (78 %)**. Se han completado 20 de las 29 mejoras originales y se suman 12 tareas de mantenimiento. El porcentaje cuenta propuestas sin ponderarlas por esfuerzo. La fase E está en curso.
 
 | Fase | Objetivo | Propuestas | Avance |
 |---|---|---|---|
@@ -9,7 +9,7 @@
 | C | Explorador y navegación | 07M, 08M, 09B, 10M, 11M, 12B | ✅ 6/6 · v0.45–0.46 |
 | D | Vista previa | 20B, 22M, 21M, 19A | ✅ 4/4 · v0.47–0.48 |
 | D.5 | Simplificación y pruebas | 30B–41B | ✅ 12/12 · v0.49 |
-| E | Asistente de IA | 23M, 24B, 25M, 26A | ☐ 0/4 |
+| E | Asistente de IA | 23M, 24B, 25M, 26A | 1/4 · v0.50 |
 | F | Edición inteligente | 13A, 14A, 16A, 18M | ☐ 0/4 |
 | G | Gestión avanzada | 27A, 29M | ☐ 0/2 |
 
@@ -38,7 +38,7 @@
 | ✅ | **21M.** Miniaturas navegables de páginas | Media | 🟢 Baja |
 | ✅ | **22M.** Conservar posición de lectura y ampliación por documento | Media | 🔴 Alta |
 | ☐ | **23M.** Modernización del asistente conversacional | Media | 🔴 Alta |
-| ☐ | **24B.** Etiquetas visuales del contexto enviado a la IA | Baja | 🔴 Alta |
+| ✅ | **24B.** Alcance de los cambios, selección y aviso de contexto enviado | Baja | 🔴 Alta |
 | ☐ | **25M.** Acciones de IA desde el menú contextual del editor | Media | 🟡 Media |
 | ☐ | **26A.** Propuestas de IA integradas visualmente en Monaco | Alta | 🟡 Media |
 | ☐ | **27A.** Pantalla de gestión de proyectos inspirada en Overleaf | Alta | 🟡 Media |
