@@ -98,7 +98,7 @@ La IA es opcional. Pulsa **Intro** para enviar y **Mayús + Intro** para escribi
 
 ### Diagnóstico y dictado
 
-El botón **Avanzado** del chat muestra el proveedor, modelo, estado HTTP si hubo respuesta y duración de la última petición. **Copiar diagnóstico** separa los datos técnicos del contenido. **Prompt completo** contiene las instrucciones y el contexto de la última petición, que puede incluir texto personal. Revisa todo antes de compartirlo. El botón **+** borra el diagnóstico y el chat. **Comprobar PDF** repite la prueba de lectura y puede consumir cuota.
+El botón **Avanzado** del chat muestra el proveedor, modelo, estado HTTP si hubo respuesta y duración de la última petición. Si el proveedor lo comunica, muestra también los tokens de entrada, salida y caché. El porcentaje indica qué parte de la entrada se reutilizó. Un dato ausente se omite. Estas cifras corresponden a la última llamada, sin sumar los intentos previos. Auto Typst coloca el contexto estable al principio para favorecer su reutilización sin duplicar consultas. La caché y el precio dependen del proveedor. **Copiar diagnóstico** separa los datos técnicos del contenido. **Prompt completo** contiene las instrucciones y el contexto de la última petición, que puede incluir texto personal. Revisa todo antes de compartirlo. El botón **+** borra el diagnóstico y el chat. **Comprobar PDF** repite la prueba de lectura y puede consumir cuota.
 
 Pulsa el micrófono para dictar en el idioma de la interfaz. Revisa la transcripción y pulsa Intro para enviarla. El reconocimiento depende del navegador y puede usar un servicio de voz externo. El proveedor de IA recibe el texto al enviar el mensaje.
 

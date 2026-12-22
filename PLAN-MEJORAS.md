@@ -1,6 +1,6 @@
 # Auto Typst · Plan de mejoras
 
-[v0.50 · Cerco infinito 🔒♾️](https://auto-typst.perkycaramel32.chatgpt.site/) · **32 de 41 propuestas completadas (78 %)**. Se han completado 20 de las 29 mejoras originales y se suman 12 tareas de mantenimiento. El porcentaje cuenta propuestas sin ponderarlas por esfuerzo. La fase E está en curso.
+[v0.51 · Memoria olvidadiza 🧠🫥](https://auto-typst.perkycaramel32.chatgpt.site/) · **34 de 43 propuestas completadas (79 %)**. Se han completado 20 de las 29 mejoras originales y se suman 12 tareas de mantenimiento y dos mejoras de contexto y consumo. El porcentaje cuenta propuestas sin ponderarlas por esfuerzo. La siguiente fase es E.2.
 
 | Fase | Objetivo | Propuestas | Avance |
 |---|---|---|---|
@@ -9,7 +9,8 @@
 | C | Explorador y navegación | 07M, 08M, 09B, 10M, 11M, 12B | ✅ 6/6 · v0.45–0.46 |
 | D | Vista previa | 20B, 22M, 21M, 19A | ✅ 4/4 · v0.47–0.48 |
 | D.5 | Simplificación y pruebas | 30B–41B | ✅ 12/12 · v0.49 |
-| E | Asistente de IA | 23M, 24B, 25M, 26A | 1/4 · v0.50 |
+| E.1 | Contexto y consumo de IA | 24B, 42B, 43M | ✅ 3/3 · v0.50–0.51 |
+| E.2 | Chat e integración con Monaco | 23M, 25M, 26A | ☐ 0/3 |
 | F | Edición inteligente | 13A, 14A, 16A, 18M | ☐ 0/4 |
 | G | Gestión avanzada | 27A, 29M | ☐ 0/2 |
 
@@ -44,6 +45,14 @@
 | ☐ | **27A.** Pantalla de gestión de proyectos inspirada en Overleaf | Alta | 🟡 Media |
 | ✅ | **28M.** Estados inequívocos de guardado local y GitHub | Media | 🔴 Alta |
 | ☐ | **29M.** Paleta de comandos mediante Ctrl+Mayús+P | Media | 🟢 Baja |
+
+## Fase E.1 · Contexto y consumo
+
+| Hecho | Propuesta | Resultado |
+|---|---|---|
+| ✅ | 24B. Alcance de las modificaciones | Una selección bloquea el alcance. La IA sigue leyendo los textos del proyecto en el chat ordinario. |
+| ✅ | 42B. Orden estable del contexto | Referencias ordenadas por ruta y archivo activo al final de los archivos Typst. El historial y la pregunta van después del documento. |
+| ✅ | 43M. Consumo en Avanzado | Tokens comunicados por el proveedor en la última petición y proporción de entrada reutilizada cuando se conoce. |
 
 ## Fase D.5 · Simplificación
 
