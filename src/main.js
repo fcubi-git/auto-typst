@@ -10,7 +10,7 @@ import './styles.css'
 import './editor/shell.css'
 import './editor/navigation.css'
 import './editor/preview.css'
-import { mountIcons } from './editor/icons.js'
+import { icon, mountIcons } from './editor/icons.js'
 import { mountFigureControls } from './editor/figures.js'
 import { layout } from './editor/layout.js'
 import { toolbar } from './editor/toolbar.js'
@@ -92,14 +92,41 @@ function refreshEntries() {
   select.value = current
   const tabs = $('#entry-label')
   tabs.replaceChildren()
-  for (const path of ui.models.keys()) {
-    if (!state.visible(path)) continue
+  const paths = [...ui.models.keys()].filter((path) => state.visible(path))
+  for (const [index, path] of paths.entries()) {
     const button = document.createElement('button')
     button.textContent = path
     button.title = path
     button.setAttribute('aria-pressed', path === entrypoint())
     button.onclick = () => ui.previewFile(path)
-    tabs.append(button)
+    const close = document.createElement('button')
+    close.className = 'close-preview'
+    close.title = t('Cerrar') + ' · ' + path
+    close.setAttribute('aria-label', close.title)
+    close.append(icon('X'))
+    close.onclick = () => {
+      const next = paths[index + 1] ?? paths[index - 1]
+      if (!next) {
+        if (
+          !$('#workspace').hidden ||
+          document.querySelectorAll('main>section:not([hidden])').length > 1
+        )
+          $('[data-panel=right]').click()
+        else {
+          $('[data-panel=workspace]').click()
+          if (!$('#right').hidden) $('[data-panel=right]').click()
+        }
+        return
+      }
+      state.closePreview(path)
+      if (path === entrypoint()) ui.previewFile(next)
+      else refreshEntries()
+      tabs.querySelector('[aria-pressed=true]')?.focus()
+    }
+    button.onauxclick = (e) => {
+      if (e.button === 1) close.click()
+    }
+    tabs.append(button, close)
   }
   const active = tabs.querySelector('[aria-pressed=true]')
   if (active)
@@ -242,8 +269,13 @@ async function start() {
     showExample().catch(report)
   }
   ui.previewFile = (path) => {
-    if ($('#right').hidden) $('[data-panel=right]').click()
-    if (entrypoint() === path) return
+    if (staged) return
+    const hidden = $('#right').hidden
+    if (hidden) $('[data-panel=right]').click()
+    if (entrypoint() === path) {
+      if (!hidden) render().catch(report)
+      return
+    }
     state.select(path)
     switchDocument()
   }
@@ -258,7 +290,7 @@ async function start() {
   }
   toolbar(ui, project, compile)
   layout(() => render().catch(report), ui)
-  studioShell()
+  studioShell(ui)
   setupSession()
   pdfExport = setupPdf(project, compile, ui, () => revision, entrypoint)
 

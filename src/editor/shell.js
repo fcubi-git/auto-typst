@@ -11,7 +11,7 @@ function control(label, symbol, run) {
   return button
 }
 
-export function studioShell() {
+export function studioShell(ui) {
   $('#about-version').textContent = $('#release').textContent.trim()
   $('#about-open').onclick = () => $('#about').showModal()
   const grid = $('main')
@@ -33,7 +33,15 @@ export function studioShell() {
       grid.dispatchEvent(new CustomEvent('maximize', { detail: panel.id })),
     )
     const restore = control('Restaurar paneles', 'Minimize2', maximize.onclick)
-    head.append(content, maximize, restore, close)
+    head.append(content)
+    if (panel.id === 'workspace') {
+      const preview = control('Abrir en vista previa', 'Eye', () =>
+        ui.previewFile(ui.active),
+      )
+      preview.id = 'preview-active'
+      head.append(preview)
+    }
+    head.append(maximize, restore, close)
     function state() {
       const solo =
         grid.querySelectorAll(':scope>section:not([hidden])').length === 1

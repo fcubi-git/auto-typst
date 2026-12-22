@@ -206,7 +206,9 @@ export function setup(project, change, report, include, compile, state) {
     )
     problems()
   }
-  const nav = navigation(project, editor, tabs, open, state)
+  const nav = navigation(project, editor, tabs, open, state, (path) =>
+    ui.previewFile(path),
+  )
   function open(path) {
     if ($('#workspace').hidden) $('[data-panel=workspace]').click()
     if (state.active) states.set(state.active, editor.saveViewState())
@@ -294,7 +296,7 @@ export function setup(project, change, report, include, compile, state) {
     editor.revealPositionInCenter(position)
     const locked = [
       ...document.querySelectorAll(
-        '#menus,.ribbon,#add,#add-folder,#tree-upload,#files button:not([data-path$=".typ"]),#entrypoint,#entry-label,#download,#current-project,#locale,#saved,.settings',
+        '#menus,.ribbon,#preview-active,#add,#add-folder,#tree-upload,#files button:not([data-path$=".typ"]),#entrypoint,#entry-label,#download,#current-project,#locale,#saved,.settings',
       ),
     ].filter((el) => !el.inert)
     for (const el of locked) el.inert = true

@@ -1,7 +1,7 @@
 import { t } from '../i18n.js'
 import { icon } from './icons.js'
 const $ = (s) => document.querySelector(s)
-export function navigation(project, editor, tabs, open, state) {
+export function navigation(project, editor, tabs, open, state, previewFile) {
   const key = 'auto-typst.nav.' + project.id
   let data = {}
   try {
@@ -123,9 +123,10 @@ export function navigation(project, editor, tabs, open, state) {
       }
       tab.oncontextmenu = (e) => {
         e.preventDefault()
-        if (nav.staging || tabs.size < 2) return
+        if (nav.staging) return
         menu.replaceChildren()
         for (const [label, run] of [
+          ['Abrir en vista previa', () => previewFile(path)],
           ['Cerrar', () => close(path)],
           [
             'Cerrar las demás pestañas',
@@ -136,6 +137,7 @@ export function navigation(project, editor, tabs, open, state) {
           ],
         ]) {
           const b = document.createElement('button')
+          if (tabs.size < 2 && label !== 'Abrir en vista previa') continue
           b.textContent = t(label)
           b.onclick = () => {
             menu.hidePopover()

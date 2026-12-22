@@ -27,3 +27,38 @@ test('D.5 · F2 y Supr mantienen la vista independiente del documento en edició
     page.locator('#entry-label button[title="anexo.typ"]'),
   ).toHaveCount(0)
 })
+
+test('cerrar vistas previas sin cerrar el archivo en edición', async ({
+  page,
+}) => {
+  await page.goto('/')
+  await expect(page.locator('output')).toContainText('ms')
+  const chapter = page.locator('#files [data-path="capitulos/tema1.typ"]')
+  const open = async (file) => {
+    await file.click({ button: 'right' })
+    await page
+      .locator('#file-actions button:has-text("Abrir en vista previa")')
+      .click()
+  }
+  await open(chapter)
+  const main = page.locator('#files [data-path="main.typ"]')
+  const closeMain = page.locator('#entry-label [title="main.typ"] + button')
+  await closeMain.click()
+  await expect(closeMain).toHaveCount(0)
+  await expect(page.locator('#entrypoint')).toHaveValue('capitulos/tema1.typ')
+  await page.click('#tabs .active', { button: 'right' })
+  await page.click('#tab-actions button:has-text("Abrir en vista previa")')
+  await closeMain.click()
+  await expect(page.locator('#entrypoint')).toHaveValue('capitulos/tema1.typ')
+  await expect(page.locator('#tabs .active')).toHaveAttribute(
+    'title',
+    'main.typ',
+  )
+  await page.click('#entry-label .close-preview')
+  await expect(page.locator('#right')).toBeHidden()
+  await page.click('#preview-active')
+  await expect(page.locator('#entrypoint')).toHaveValue('main.typ')
+  await expect(page.locator('#preview .sheet').first()).toBeVisible()
+  await expect(page.locator('#right')).toBeVisible()
+  await expect(main).toBeVisible()
+})

@@ -185,3 +185,25 @@
     opacity: 0;
   }
 }
+#entry-label button[aria-pressed] {
+  padding-right: 5px;
+  border-right: none;
+  flex: none;
+}
+#entry-label .close-preview {
+  flex: none;
+  padding: 0 6px;
+  color: var(--muted);
+}
+#entry-label .close-preview svg {
+  width: 15px;
+  height: 15px;
+}
+#entry-label [aria-pressed='true'] + .close-preview {
+  background: var(--surface, white);
+  box-shadow: inset 0 3px var(--green);
+}
+#entry-label .close-preview:hover {
+  background: var(--tint);
+  color: var(--green);
+}
