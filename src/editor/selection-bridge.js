@@ -1,10 +1,15 @@
 import { t } from '../i18n.js'
 // Monaco counts UTF-16 offsets and includes the model's actual line endings.
-export function selectionBridge(ui, badge, mode) {
+export function selectionBridge(ui, badge, mode, onSelection) {
   function target(instruction = '', context) {
     const model = ui.editor.getModel()
     const selection = ui.editor.getSelection()
-    let action = mode.value
+    const locked = !selection.isEmpty()
+    let action = locked
+      ? mode.value === 'complete'
+        ? 'complete'
+        : 'edit'
+      : mode.value
     if (action === 'auto') {
       action = selection.isEmpty() ? 'cursor' : 'edit'
       if (instruction && selection.isEmpty()) {
@@ -44,33 +49,59 @@ export function selectionBridge(ui, badge, mode) {
             : ' · ' +
               position(start) +
               (range.isEmpty() ? '' : ' – ' + position(end)))
-    return { path: ui.active, action, range, label }
+    return { path: ui.active, action, range, label, locked }
   }
 
-  let previousPath, hadSelection
+  let previousPath,
+    hadSelection = false,
+    priorMode = 'auto'
   function update() {
     const selection = ui.editor.getSelection()
     if (!selection) return
     const selected = !selection.isEmpty()
-    if (previousPath !== ui.active || selected !== hadSelection) {
-      const project = mode.value === 'project'
-      mode.replaceChildren(new Option(t('Según la petición'), 'auto'))
+    const changed = selected !== hadSelection
+    if (previousPath !== ui.active || changed) {
+      if (selected && !hadSelection) priorMode = mode.value || 'auto'
+      const restore = hadSelection
+        ? priorMode
+        : mode.value === 'project'
+          ? 'project'
+          : 'auto'
+      mode.replaceChildren()
       if (selected) {
         mode.add(new Option(t('Editar selección'), 'edit'))
         mode.add(new Option(t('Completar selección'), 'complete'))
       } else {
-        mode.add(new Option(t('Insertar en el cursor'), 'cursor'))
+        for (const [id, title] of Object.entries({
+          auto: 'Según la petición',
+          cursor: 'Insertar en el cursor',
+          end: 'Insertar al final del archivo',
+          file: 'Editar archivo activo',
+          create: 'Crear archivo desde el actual',
+          project: 'Editar proyecto completo',
+        }))
+          mode.add(new Option(t(title), id))
+        mode.value = restore
       }
-      mode.add(new Option(t('Insertar al final del archivo'), 'end'))
-      mode.add(new Option(t('Editar archivo activo'), 'file'))
-      mode.add(new Option(t('Crear archivo desde el actual'), 'create'))
-      mode.add(new Option(t('Editar proyecto completo'), 'project'))
-      if (project) mode.value = 'project'
       previousPath = ui.active
       hadSelection = selected
     }
     badge.hidden = false
-    badge.textContent = target().label
+    badge.classList.toggle('locked', selected)
+    const count =
+      selection.endLineNumber -
+      selection.startLineNumber +
+      (selection.endColumn === 1 ? 0 : 1)
+    badge.textContent =
+      (selected
+        ? t('Texto seleccionado') +
+          ' · ' +
+          count +
+          ' ' +
+          t(count === 1 ? 'línea' : 'líneas') +
+          ' · '
+        : '') + target().label
+    if (changed) onSelection()
   }
   mode.onchange = update
   ui.editor.onDidChangeCursorSelection(update)
@@ -92,6 +123,11 @@ export function selectionBridge(ui, badge, mode) {
 }
 
 export function attachmentTarget(ui, selection, file, target, label) {
+  if (selection.locked) {
+    selection.action = 'edit'
+    selection.label = file.name + ' · ' + selection.label
+    return
+  }
   selection.action = target === 'new' ? 'create' : 'cursor'
   selection.label = file.name + ' · ' + label
   if (selection.action === 'cursor') {

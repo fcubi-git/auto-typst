@@ -174,7 +174,7 @@ test('IA de proyecto · revisión conjunta, rechazo, aceptación y deshacer', as
   await connectAI(page)
   await expect(page.locator('#ai-context')).toHaveValue('file')
   await page.click('[data-context=project]')
-  await expect(page.locator('#ai-mode')).toHaveValue('auto')
+  await expect(page.locator('#ai-mode')).toHaveValue('project')
   await page.click('[data-context=file]')
   await page.click('[popovertarget=chat-options]')
   await page.selectOption('#ai-mode', 'project')

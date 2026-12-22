@@ -1,4 +1,12 @@
 {
+  "El chat envía al proveedor la conversación y los textos del proyecto incluso al editar una selección. Los adjuntos se consultan por separado.": ["Chat sends the conversation and project texts to the provider even when editing a selection. Attachments are handled separately.", "El xat envia al proveïdor la conversa i els textos del projecte fins i tot en editar una selecció. Els adjunts es consulten per separat."],
+  "Alcance de los cambios": ["Edit scope", "Abast dels canvis"],
+  "Texto seleccionado": ["Selected text", "Text seleccionat"],
+  "línea": ["line", "línia"],
+  "líneas": ["lines", "línies"],
+  "Se envían los textos del proyecto, incluidos los SVG.": ["Project texts, including SVGs, are sent.", "S’envien els textos del projecte, inclosos els SVG."],
+  "La propuesta excede el alcance permitido. No se aplicaron cambios.": ["The proposal exceeds the allowed scope. No changes were made.", "La proposta excedix l’abast permés. No s’han aplicat canvis."],
+  "Para crear archivos, elige Proyecto.": ["Choose Project to create files.", "Per a crear fitxers, tria Projecte."],
   "Miniaturas de páginas": ["Page thumbnails", "Miniatures de pàgines"],
   "Ir a la página": ["Go to page", "Ves a la pàgina"],
   "Localizar el cursor. Clic en figuras o fórmulas y doble clic en el texto para volver al código.": ["Locate cursor. Click figures or equations and double-click text to return to the source.", "Localitza el cursor. Clic en figures o fórmules i doble clic en el text per a tornar al codi."],

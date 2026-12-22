@@ -12,18 +12,26 @@ export function updateControls({
 }) {
   for (const button of $('history').querySelectorAll('.insert-response'))
     button.disabled = busy || !!pending
+  const locked = $('selection-badge').classList.contains('locked')
+  $('context-note').hidden = !config
+  $('context-note').textContent = file
+    ? t('Se envían el adjunto y su conversación, sin los demás documentos.')
+    : t('Se envían los textos del proyecto, incluidos los SVG.')
+  $('scope-title').hidden = !!file && !locked
+  $('solutions-idea').disabled = locked
+  $('destination').hidden = locked
   for (const button of contexts) {
-    button.disabled = busy || !!pending
+    button.disabled = locked || busy || !!pending
     button.setAttribute(
       'aria-pressed',
-      button.dataset.context === $('ai-context').value,
+      !locked && button.dataset.context === $('ai-context').value,
     )
   }
   $('file-options').hidden = !file
   $('attached').hidden = !file
   $('ai-mode').hidden = !!file
-  $('context-label').hidden = !!file
-  $('ai-context').disabled = busy || !!pending
+  $('context-label').hidden = !!file && !locked
+  $('ai-context').disabled = locked || busy || !!pending
   $('ideas').hidden = !!file
   for (const id of ['attach', 'detach', 'destination', 'delivery'])
     $(id).disabled = busy
@@ -58,15 +66,11 @@ export function updateControls({
   $('scope').textContent =
     file && config
       ? t('Se envían el adjunto y su conversación, sin los demás documentos.')
-      : config && $('ai-context').value === 'project'
+      : config
         ? t(
             'Se envían todos los archivos de texto (incluidos SVG), metadatos de imágenes y conversación.',
           )
-        : config
-          ? t(
-              'Se envían el archivo activo, metadatos de imágenes del proyecto y conversación.',
-            )
-          : t('Sin clave, los archivos permanecen en este dispositivo.')
+        : t('Sin clave, los archivos permanecen en este dispositivo.')
   if (config)
     $('scope').textContent +=
       ' ' +

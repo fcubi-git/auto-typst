@@ -25,7 +25,6 @@ export function chat(
   entrypoint,
   compilationLog,
 ) {
-  const capture = selectionBridge(ui, $('selection-badge'), $('ai-mode'))
   const status = $('reply')
   const turns = conversation()
   function notice(message) {
@@ -56,6 +55,7 @@ export function chat(
   document.body.append(mobile)
   setupIdeas($('idea-dialog'), $('idea-list'), $('prompt'))
   $('solutions-idea').onclick = () => {
+    if (!ui.editor.getSelection()?.isEmpty()) return
     $('ai-mode').value = 'create'
     $('ai-mode').dispatchEvent(new Event('change'))
     $('prompt').value = t(
@@ -118,18 +118,26 @@ export function chat(
   let config,
     pending,
     busy = false
+  const capture = selectionBridge(
+    ui,
+    $('selection-badge'),
+    $('ai-mode'),
+    update,
+  )
   function update() {
     updateControls({ contexts, config, busy, pending, file, stopVoice })
   }
   $('ai-mode').addEventListener('change', () => {
-    if ($('ai-mode').value === 'project') $('ai-context').value = 'project'
+    if (ui.editor.getSelection()?.isEmpty())
+      $('ai-context').value = ['project', 'create'].includes($('ai-mode').value)
+        ? 'project'
+        : 'file'
     update()
   })
   $('ai-context').onchange = () => {
-    if ($('ai-context').value === 'file' && $('ai-mode').value === 'project') {
-      $('ai-mode').value = 'file'
-      $('ai-mode').dispatchEvent(new Event('change'))
-    } else update()
+    $('ai-mode').value =
+      $('ai-context').value === 'project' ? 'project' : 'auto'
+    $('ai-mode').dispatchEvent(new Event('change'))
   }
   const { diagnostics, saveStatus, clear } = settings({
     current: () => config,
@@ -176,7 +184,7 @@ export function chat(
     stopVoice()
     $('chat-options').hidePopover()
     const selection = capture(file ? '' : instruction, $('ai-context').value)
-    selection.context = $('ai-context').value
+    selection.context = selection.locked ? 'selection' : $('ai-context').value
     if (file) {
       const target = literal
         ? 'cursor'

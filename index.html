@@ -355,7 +355,8 @@
             ><button type="button" id="ai-stop">Detener</button>
           </div>
           <input type="file" id="attachment" hidden />
-          <div id="context-label">
+          <small id="scope-title">Alcance de los cambios</small>
+          <div id="context-label" role="group" aria-labelledby="scope-title">
             <button type="button" data-context="file">Archivo actual</button>
             <button type="button" data-context="project">Proyecto</button>
           </div>
@@ -377,6 +378,7 @@
             <button type="button" id="advanced">Avanzado</button>
           </div>
           <div id="selection-badge" hidden></div>
+          <small id="context-note" hidden></small>
           <div class="composer">
           <div id="attached" hidden>
             <div>
@@ -457,7 +459,7 @@
       >
       <span id="sync-state" role="status" hidden></span><output>Cargando Typst…</output>
       <span id="release" title="Versión de Auto Typst"
-        >v0.49 · Orden caótico 📚🌀</span
+        >v0.50 · Cerco infinito 🔒♾️</span
       >
 
       <span id="position"></span>
@@ -482,7 +484,7 @@
         <dt>Compilación local</dt>
         <dd>La biblioteca typst.ts ejecuta el motor Typst en segundo plano con WebAssembly (WASM). La vista previa SVG y el PDF se generan en tu dispositivo.</dd>
         <dt>IA opcional</dt>
-        <dd>El asistente usa tu clave de API. Al enviar un mensaje, el navegador envía la conversación, el contexto elegido y los adjuntos directamente al proveedor de IA.</dd>
+        <dd>El chat envía al proveedor la conversación y los textos del proyecto incluso al editar una selección. Los adjuntos se consultan por separado.</dd>
       </dl>
       <p><span>Autor</span> · <strong>F. Cubí</strong></p>
       <div id="about-version"></div>

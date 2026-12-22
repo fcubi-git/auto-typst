@@ -127,7 +127,7 @@ test('BYOK simulado, selección, deshacer y reintento en el capítulo activo', a
   await page.click('#send')
   await page.click('#accept')
   await expect(page.locator('.view-lines').first()).toContainText('Reemplazo')
-  expect(JSON.stringify(calls[0])).not.toContain('Circuitos eléctricos')
+  expect(JSON.stringify(calls[0])).toContain('Circuitos eléctricos')
   await page.click('#undo')
   await expect(page.locator('.view-lines').first()).toContainText('Impedancia')
   await page.keyboard.press('Control+Home')
@@ -141,7 +141,7 @@ test('BYOK simulado, selección, deshacer y reintento en el capítulo activo', a
   await page.fill('#prompt', 'Nuevo título')
   await page.click('#send')
   await expect(page.locator('#diff')).toContainText('capitulos/tema1.typ')
-  expect(JSON.stringify(calls)).not.toContain('Circuitos eléctricos')
+  expect(JSON.stringify(calls)).toContain('Circuitos eléctricos')
   await expect(page.locator('#history')).toContainText('La propuesta no compila')
   await expect(page.locator('#history')).toContainText('por segunda vez')
   await page.click('#accept')
@@ -550,7 +550,7 @@ test('la IA respeta los dos lados de una selección, el cursor y el final del ca
   expect(contexts[2].before.endsWith('Antes faltante con texto después.')).toBe(
     true,
   )
-  expect(JSON.stringify(contexts)).not.toContain('Circuitos eléctricos')
+  expect(JSON.stringify(contexts)).toContain('Circuitos eléctricos')
   const zip = await JSZip.loadAsync(await download(page, 'export'))
   expect(await zip.file('capitulos/tema1.typ').async('string')).toBe(
     contexts[2].before + '\n\nÚltimo párrafo',
@@ -599,7 +599,7 @@ test('chat con memoria, Intro y Mayús + Intro sin modificar el documento', asyn
   }
   expect(prompts[2]).toContain('Impedancia inductiva')
   expect(prompts[2]).not.toContain('Respuesta 1')
-  expect(prompts[3]).not.toContain('Impedancia inductiva')
+  expect(prompts[3]).toContain('Impedancia inductiva')
   expect(prompts[3]).not.toContain('Respuesta 3')
   expect(prompts[3]).toContain('Respuesta 1')
   await page.click('#clear-chat')

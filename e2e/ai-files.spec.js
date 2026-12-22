@@ -34,6 +34,7 @@ test('capítulos locales · aceptar, rechazar y conservar vacíos tras recargar'
     return r.abort()
   })
   await connect(page)
+  await page.click('[data-context=project]')
   const prompt =
     'crea tres capitulos vacios en tres archivos de nombres consecutivos y extensión .typ'
   await send(page, prompt)
@@ -67,6 +68,7 @@ test('DeepSeek · solución en un archivo aparte, diferencias plegables y PDF', 
   await page.click('#proceed')
   await expect(page.locator('.sheet')).toHaveCount(4)
   await connect(page)
+  await page.click('[data-context=project]')
   const answers = [
     '*Solución A* $I=2 thin "A"$',
     '*Solución B* $R=4 thin Omega$',

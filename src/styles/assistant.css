@@ -271,3 +271,19 @@ dialog button + button {
   gap: 6px;
   padding: 6px;
 }
+
+#scope-title {
+  font-weight: 600;
+  margin-bottom: 5px;
+}
+#selection-badge.locked {
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+#context-note {
+  color: var(--muted);
+}
+#context-label button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}

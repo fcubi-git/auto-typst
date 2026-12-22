@@ -206,7 +206,7 @@ test('la tabla trata el contenido de cada celda como texto', async () => {
   assert.ok(svg.includes('Precio'))
 })
 
-test('la IA solo recibe el archivo activo y no reenvía errores de otros archivos', async () => {
+test('la IA lee el proyecto pero solo edita el archivo activo y no reenvía errores de otros archivos', async () => {
   const path = 'capitulo.typ'
   const files = new Map([
     ['main.typ', encode('privado')],
@@ -225,7 +225,7 @@ test('la IA solo recibe el archivo activo y no reenvía errores de otros archivo
     instruction: 'cambia dos',
     current: () => true,
     ask: async (prompt) => {
-      assert.doesNotMatch(prompt, /privado|main\.typ/)
+      assert.equal(JSON.parse(prompt.split('\nDocumento: ')[1]).references['main.typ'], 'privado')
       return { changes: [{ find: 'dos', replace: 'tres' }] }
     },
     compile: async (candidate) => {
@@ -244,7 +244,7 @@ test('la IA solo recibe el archivo activo y no reenvía errores de otros archivo
   )
   await assert.rejects(
     propose({ ...options, ask: async () => ({ files: { 'main.typ': 'X' } }) }),
-    /Faltan/,
+    /alcance/,
   )
   let calls = 0
   await assert.rejects(
@@ -535,7 +535,7 @@ test('crea capítulos consecutivos vacíos sin tocar el original ni consumir cuo
   const options = {
     files,
     selection: {
-      action: 'cursor',
+      action: 'project',
       path: 'docs/examen.typ',
       before: 'Original',
       after: '',
@@ -586,7 +586,7 @@ test('solucionario independiente · cuatro preguntas, recursos relativos y PDF',
   const options = {
     files,
     selection: {
-      action: 'cursor',
+      action: 'project',
       path: 'main.typ',
       before: '',
       after: source,
@@ -724,16 +724,11 @@ test('contexto de IA · referencias independientes del destino y metadatos míni
         assert.equal(doc.before, main)
         assert.deepEqual(doc.images['foto.png'], { format:'png', bytes:54, widthPx:640, heightPx:480, dpi:[300,300] })
         assert.deepEqual(doc.images['v.svg'].viewBox, [0,0,30,40])
-        if (context === 'file') {
-          assert.doesNotMatch(prompt, /vector|Otro capítulo|ejemplo-md/)
-          assert.equal(doc.references, undefined)
-          assert.equal(doc.imports, undefined)
-        } else {
-          assert.deepEqual(doc.imports, ['@preview/zap:0.6.0'])
-          assert.match(doc.references['v.svg'], /vector/)
-          for (const ext of ['md', 'tex', 'txt', 'html', 'csv', 'json'])
-            assert.equal(doc.references['datos.' + ext], 'ejemplo-' + ext)
-        }
+        assert.deepEqual(doc.imports, ['@preview/zap:0.6.0'])
+        assert.match(doc.references['v.svg'], /vector/)
+        assert.match(doc.references['capitulos/tema1.typ'], /Otro capítulo/)
+        for (const ext of ['md', 'tex', 'txt', 'html', 'csv', 'json'])
+          assert.equal(doc.references['datos.' + ext], 'ejemplo-' + ext)
         return {answer:'ok'}
       },
     })

@@ -82,14 +82,14 @@ async function metadata(value, format) {
   return info
 }
 
-export async function enrichContext(context, files, active, project) {
+export async function enrichContext(context, files, active) {
   const inventory = Object.create(null)
   const references = Object.create(null)
   const imports = new Set()
   for (const [path, value] of files) {
     const format = images.exec(path)?.[1].toLowerCase()
     if (format) inventory[path] = await metadata(value, format)
-    if ((!project && path !== active) || (format && format !== 'svg')) continue
+    if (format && format !== 'svg') continue
     if (
       /\.(pdf|docx?|xlsx?|pptx?|odt|zip|wasm|ttf|woff2?|otf|bin)$/i.test(path)
     )
@@ -97,7 +97,6 @@ export async function enrichContext(context, files, active, project) {
     const text = textOf(value)
     if (text === undefined) continue
     if (
-      project &&
       /^errores-typst(-\d+)?\.md$/.test(path) &&
       text.startsWith('<!-- Auto Typst · historial v1')
     ) {
@@ -110,7 +109,7 @@ export async function enrichContext(context, files, active, project) {
       ))
         imports.add(match[1])
     }
-    if (project && path !== active && !Object.hasOwn(context.files ?? {}, path))
+    if (path !== active && !Object.hasOwn(context.files ?? {}, path))
       references[path] = text
   }
   if (Object.keys(inventory).length) context.images = inventory
