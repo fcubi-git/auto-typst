@@ -1,6 +1,6 @@
 # Cómo retomar Auto Typst
 
-Actualizado el 22 de diciembre de 2026. La [app pública](https://auto-typst.perkycaramel32.chatgpt.site/) corresponde al código de aplicación del commit `0ecc021`. La entrega se divide entre la rama `codex/vite-typst-smoke` (fases 0 y 1) y `codex/studio` (fases 2 a 4). Comprueba el estado de los PR antes de partir de `main`. El segundo cambio se construyó sobre el primero.
+Actualizado el 22 de diciembre de 2026. La [app pública](https://auto-typst.perkycaramel32.chatgpt.site/) corresponde al código de aplicación del commit `b3ec5ca`. La entrega se divide entre la rama `codex/vite-typst-smoke` (fases 0 y 1) y `codex/studio` (fases 2 a 4). Comprueba el estado de los PR antes de partir de `main`. El segundo cambio se construyó sobre el primero.
 
 [Plan de mejoras y punto de parada](PLAN-MEJORAS.md) · 37 de 43 propuestas completadas, incluidas las 12 de mantenimiento. E.2 terminada. La siguiente es F.
 
@@ -355,3 +355,7 @@ Fase E.2 completa. El menú contextual de Monaco usa editor-actions.js y prepara
 El chat y las marcas de Monaco reutilizan el mismo cálculo de diferencias. ai-review.js decora solo los modelos temporales de stage y recorre los bloques por archivo. El cierre de la revisión libera el listener antes de restaurar los originales. La barra sustituye a las migas de pan durante la revisión para mantener la altura del editor. La decisión afecta a todos los cambios juntos.
 
 Verificar review.test.js, e2e/scope.spec.js y el caso de revisión conjunta de e2e/templates.spec.js. Pendiente F con autocompletado, ayuda contextual, corrección multilingüe y sugerencias ortográficas.
+
+## v0.53 · Brújula despistada 🧭🙃
+
+En selection-bridge.js el modo automático sin selección usa el archivo completo por defecto. El cursor requiere una petición explícita o elegir ese destino. El caso de e2e/scope.spec.js comprueba el contenido enviado al numerar páginas y resumir el documento. El proveedor es simulado.

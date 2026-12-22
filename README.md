@@ -92,7 +92,7 @@ El indicador de espera distingue la respuesta de la IA de la compilación local.
 
 La IA es opcional. Pulsa **Intro** para enviar y **Mayús + Intro** para escribir otra línea. Puedes preguntar sin editar. El botón **+** borra la conversación. El chat y el historial de deshacer se pierden al recargar.
 
-**Alcance de los cambios** limita lo que la IA puede modificar. Con una selección, los dos botones se desactivan y se muestra el intervalo. Puedes sustituir el fragmento o completarlo conservando el texto original. Al quitar la selección vuelve el alcance anterior. **Archivo actual** permite editar únicamente el archivo activo. Usa **Proyecto** para modificar varios archivos Typst o crear otros nuevos. La acción explícita de creación también habilita ese alcance. Revisa las diferencias y acepta o cancela la propuesta.
+**Alcance de los cambios** limita lo que la IA puede modificar. Con una selección, los dos botones se desactivan y se muestra el intervalo. Puedes sustituir el fragmento o completarlo conservando el texto original. Al quitar la selección vuelve el alcance anterior. **Archivo actual** trabaja por defecto con todo el archivo activo. Para insertar en una posición concreta, escribe «en el cursor» o elige **Insertar en el cursor** desde las opciones de envío. Usa **Proyecto** para modificar varios archivos Typst o crear otros nuevos. La acción explícita de creación también habilita ese alcance. Revisa las diferencias y acepta o cancela la propuesta.
 
 **Menú de IA en Monaco**. Con la IA conectada y sin adjuntos, pulsa el botón derecho para abrir el chat. Selecciona texto para pedir una explicación, corrección o continuación. El menú prepara el mensaje y conserva tu borrador. Revísalo y pulsa Intro para enviarlo.
 
