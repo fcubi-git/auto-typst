@@ -62,3 +62,16 @@ test('cerrar vistas previas sin cerrar el archivo en edición', async ({
   await expect(page.locator('#right')).toBeVisible()
   await expect(main).toBeVisible()
 })
+
+test('doble clic en el árbol abre editor y vista del mismo capítulo', async ({
+  page,
+}) => {
+  await page.goto('/')
+  await expect(page.locator('output')).toContainText('ms')
+  await page.click('[data-panel=right]')
+  const path = 'capitulos/tema1.typ'
+  await page.locator('#files [data-path="capitulos/tema1.typ"]').dblclick()
+  await expect(page.locator('#tabs .active')).toHaveAttribute('title', path)
+  await expect(page.locator('#entrypoint')).toHaveValue(path)
+  await expect(page.locator('#preview .sheet').first()).toBeVisible()
+})

@@ -100,7 +100,18 @@ export function explorer({
         item.onclick = () => item.focus()
         continue
       }
-      item.onclick = () => open(path)
+      let timer
+      item.onclick = (event) => {
+        clearTimeout(timer)
+        if (event.detail === 1 && matchMedia('(max-width:750px)').matches) {
+          timer = setTimeout(() => {
+            if (item.isConnected) open(path)
+          }, 300)
+          return
+        }
+        open(path)
+        if (event.detail === 2 && !nav.staging) actionsUI.previewFile(path)
+      }
     }
     // Sort siblings independently, including implicit folders and empty ones.
     for (const parent of [root, ...dirs.values()]) {
