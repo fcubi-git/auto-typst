@@ -1,0 +1,52 @@
+Auto Typst distributes the unmodified Typst Universe archives below.
+Each /packages/NAME-VERSION.bin is the original gzip-compressed tar archive
+from https://packages.typst.org/preview/NAME-VERSION.tar.gz, including its
+license, authors and package manifest. Extract it with tar -xzf.
+
+cetz 0.5.2        LGPL-3.0-or-later
+lilaq 0.6.0       MIT
+elembic 1.1.1     MIT OR Apache-2.0
+oxifmt 1.0.0      MIT OR Apache-2.0
+tiptoe 0.4.0      MIT
+zero 0.6.1        MIT
+
+CeTZ (including cetz-core) source and build instructions:
+https://github.com/cetz-package/cetz
+Package sources: https://github.com/typst/packages/tree/main/packages/preview
+
+cetz 0.3.4, 0.4.2 LGPL-3.0-or-later
+oxifmt 0.2.1      MIT-0
+circuiteria 0.2.1 Apache-2.0
+digidraw 0.9.2    EUPL-1.2
+fletcher 0.5.8    MIT
+jogs 0.2.4        MIT
+k-mapper 1.4.0    MIT
+keyle 0.3.0       MIT
+pintorita 0.1.4   MIT
+scoryst 0.2.0     LGPL-3.0-only
+tidy 0.3.0        MIT
+zap 0.6.0         MIT
+
+Scoryst source and build instructions:
+https://github.com/bernsteining/scoryst/tree/v0.2.0
+
+SHA-256
+4f4b5a8d311d519e749940a766fe50521e40c041129e1c91af0c42e61f307514  public/packages/cetz-0.3.4.bin
+e1d2f121b166f1520fc529cad834e2ca5e0b6bcab6816e1d0e07d70836aa0b59  public/packages/cetz-0.4.2.bin
+77cf8490114ae04c6e665a11efa691d284a0cadb9719771b5708c1197292f23f  public/packages/cetz-0.5.2.bin
+207e33352f115c00d6ee141e3d2c89691f1307c456272e0e187f5303c9892729  public/packages/circuiteria-0.2.1.bin
+674e7e3506901850a98ce37d58278c7147b4a53cd45ff2cc0c61173bdffc7cc2  public/packages/digidraw-0.9.2.bin
+e3a8ec6b2ad5f43d93ae31dd5742de7256c57719675636179cd818f26ca7bb88  public/packages/elembic-1.1.1.bin
+a61883a4af4ca923a37c597900e674f40dad3f7bde3f2a3d8fe8042e6ca8a66b  public/packages/fletcher-0.5.8.bin
+b653a1874492a6ffebb5ff894d0ca06d3523a1b8721eea2bc32034d8562ecb45  public/packages/jogs-0.2.4.bin
+5eb326eda0191fa1a60a8341edcf7d0d5f51810d6d791a5d2c10cbdb388a9913  public/packages/k-mapper-1.4.0.bin
+90e2e09ab5d920de9a187f2e4e885ffaa14b6a992824fd8525ba96c2836fc17d  public/packages/keyle-0.3.0.bin
+41e7839e9e4eaf5c0b5ec93f23d387233bce439fe226326b06c2fa01f2fc251f  public/packages/lilaq-0.6.0.bin
+16fac2923032c59727de01e84d42cac45e8790da28df56effca49f4de41b09d9  public/packages/oxifmt-0.2.1.bin
+7d17a1fc8ad01740ec3cb2b03c7360a4225ff9318e5710765fa98ea6fd59594f  public/packages/oxifmt-1.0.0.bin
+16813f04af60314bc144510fa0686ad8d2eab4ec9eadd9ffe57f646adb7833d2  public/packages/pintorita-0.1.4.bin
+5b2fcaeae50450997886296f886597e60f17140e006bdef90270a27b75e82fd4  public/packages/scoryst-0.2.0.bin
+a4c75f15b2cacdeef858453cdea6ee6e665c3464ebb5097a5b1a9c309418c249  public/packages/tidy-0.3.0.bin
+1be772c335902a7554b5164a5a4145bfd886867ac1b26478b74d5e4bf9eb6b3f  public/packages/tiptoe-0.4.0.bin
+2eadf408a4c4ef0764e39a24485e4b84d917b994db7fa51b108ef59f05ac0299  public/packages/zap-0.6.0.bin
+87ffec0d591551ab5d1465c40582e4441876dd8f70ef88a2d577297f5977768f  public/packages/zero-0.6.1.bin

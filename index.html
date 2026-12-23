@@ -1,0 +1,1422 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" type="image/png" href="/icono-autotypst.png" />
+    <title>Auto Typst</title>
+    <script type="module" src="./src/main.js"></script>
+  </head>
+  <body>
+    <header inert data-start>
+      <div class="brand"><img src="/icono-autotypst.png" width="32" height="33" alt="" /><strong>Auto Typst</strong></div>
+      <nav id="menus">
+        <details id="menu">
+          <summary>Proyecto</summary>
+          <div>
+            <details id="new-project">
+              <summary>
+                <i data-icon="FilePlus2"></i>Nuevo<i
+                  data-icon="ChevronDown"
+                ></i>
+              </summary>
+              <button id="new" data-icon="FileText">Proyecto en blanco</button>
+              <button id="templates" data-icon="BookOpen">Plantilla</button>
+            </details>
+            <button
+              id="projects"
+              data-icon="Files"
+              aria-keyshortcuts="Control+O"
+            >
+              Abrir…<kbd>Ctrl+O</kbd>
+            </button>
+            <button
+              id="github-menu"
+              data-icon="CloudUpload"
+              aria-keyshortcuts="Control+S"
+            >
+              Guardar<kbd>Ctrl+S</kbd>
+            </button>
+            <button
+              id="save-as"
+              data-icon="FilePlus2"
+              aria-keyshortcuts="Control+Shift+S"
+            >
+              Guardar copia como…<kbd>Ctrl+Mayús+S</kbd>
+            </button>
+            <hr />
+            <details id="cloud-menu">
+              <summary>GitHub ▾</summary>
+              <button data-command="github-open">Abrir desde GitHub…</button>
+              <button data-command="github-menu">Guardar en GitHub…</button>
+              <button id="link-info">Información del vínculo</button>
+            </details>
+            <hr />
+            <button id="save-template" data-icon="BookOpen">
+              Guardar como plantilla…
+            </button>
+            <hr />
+            <button id="load" data-icon="FolderUp">Importar ZIP</button>
+            <button id="export" data-icon="Archive">Exportar ZIP</button>
+            <button id="pdf" data-icon="FileDown">Descargar PDF</button>
+          </div>
+        </details>
+        <details id="edit-menu">
+          <summary>Edición</summary>
+          <div>
+            <button data-command="undo" data-icon="Undo2">Deshacer</button>
+            <button data-command="redo" data-icon="Redo2">Rehacer</button>
+            <hr />
+            <button data-find="actions.find" data-icon="Search">Buscar</button>
+            <button
+              data-find="editor.action.startFindReplaceAction"
+              data-icon="Replace"
+            >
+              Reemplazar
+            </button>
+          </div>
+        </details>
+        <details id="insert-menu">
+          <summary>Insertar</summary>
+          <div>
+            <button id="equation" data-icon="Sigma">Ecuación</button>
+            <button data-command="insert-table" data-icon="Table2">
+              Tabla
+            </button>
+            <button data-command="insert-image" data-icon="ImagePlus">
+              Imagen
+            </button>
+            <button data-command="insert-chart" data-icon="ChartSpline">
+              Gráfico
+            </button>
+            <hr />
+            <button data-command="code-block" data-icon="SquareCode">
+              Bloque de código
+            </button>
+            <button data-command="insert-outlines" data-icon="ListTree">
+              Índices
+            </button>
+            <button data-command="break" data-icon="SeparatorHorizontal">
+              Salto de página
+            </button>
+          </div>
+        </details>
+        <details id="help-menu">
+          <summary>Ayuda</summary>
+          <div>
+            <button data-command="syntax" data-icon="BookOpen">Sintaxis de Typst</button>
+            <button id="about-open" data-icon="Info">Acerca de…</button>
+          </div>
+        </details>
+      </nav>
+      <input id="uploads" type="file" multiple hidden />
+      <input id="zip" type="file" accept=".zip" hidden />
+      <div class="ribbon" role="group" aria-label="Edición">
+        <button
+          id="publish-base"
+          class="primary"
+          hidden
+          data-icon="CloudUpload"
+        >
+          Guardar plantilla base
+        </button>
+        <button id="undo" data-icon="Undo2" title="Deshacer"></button>
+        <button id="redo" data-icon="Redo2" title="Rehacer"></button>
+        <em></em>
+        <select id="heading" aria-label="Nivel de título">
+          <option value="0">Párrafo</option>
+          <option value="1">Título 1</option>
+          <option value="2">Título 2</option>
+          <option value="3">Título 3</option>
+          <option value="4">Título 4</option>
+          <option value="5">Título 5</option>
+          <option value="6">Título 6</option>
+        </select>
+        <em></em>
+        <button id="bold" data-icon="Bold" title="Negrita"></button>
+        <button id="italic" data-icon="Italic" title="Cursiva"></button>
+        <em></em>
+        <button
+          data-align="left"
+          data-icon="AlignLeft"
+          title="Alinear a la izquierda"
+        ></button>
+        <button
+          data-align="center"
+          data-icon="AlignCenter"
+          title="Centrar"
+        ></button>
+        <button
+          data-align="right"
+          data-icon="AlignRight"
+          title="Alinear a la derecha"
+        ></button>
+        <em></em>
+        <button
+          data-list="-"
+          data-icon="List"
+          title="Lista con viñetas"
+        ></button>
+        <button
+          data-list="+"
+          data-icon="ListOrdered"
+          title="Lista numerada"
+        ></button>
+        <em></em>
+        <button
+          id="inline-code"
+          title="Código en línea"
+          data-icon="Code"
+        ></button>
+        <button
+          id="code-block"
+          title="Bloque de código"
+          data-icon="SquareCode"
+        ></button>
+        <button
+          id="insert-image"
+          title="Insertar imagen"
+          data-icon="ImagePlus"
+        ></button>
+        <button
+          id="insert-table"
+          title="Insertar tabla"
+          data-icon="Table2"
+        ></button>
+        <button
+          id="insert-chart"
+          title="Insertar gráfico"
+          data-icon="ChartSpline"
+        ></button>
+        <button
+          id="insert-outlines"
+          title="Insertar índices"
+          data-icon="ListTree"
+        >
+          Índices
+        </button>
+        <em></em>
+        <button
+          id="break"
+          data-icon="SeparatorHorizontal"
+          title="Insertar salto de página"
+        >
+          Salto de página
+        </button>
+        <button id="ribbon-more" title="Más herramientas" popovertarget="extra-tools" data-icon="Ellipsis" hidden></button>
+        <div id="extra-tools" popover></div>
+      </div>
+      <a
+        id="syntax"
+        href="https://typst.app/docs/reference/syntax/"
+        target="_blank"
+        rel="noopener noreferrer"
+        title="Sintaxis de Typst"
+        ><i data-icon="BookOpen"></i> Sintaxis de Typst
+        <i data-icon="ExternalLink"></i
+      ></a>
+    </header>
+    <aside inert data-start aria-label="Paneles">
+      <button data-panel="tree" data-icon="Files" title="Archivos"></button>
+      <button
+        data-panel="workspace"
+        data-icon="SquarePen"
+        title="Editor"
+      ></button>
+      <button
+        data-panel="right"
+        data-icon="Eye"
+        title="Vista previa (Ctrl + \)"
+      ></button>
+      <button
+        data-panel="chat"
+        aria-label="Asistente de IA"
+        title="Asistente de IA"
+      >
+        <svg
+          viewBox="0 0 24 24"
+          width="22"
+          height="22"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          aria-hidden="true"
+        >
+          <rect x="3.5" y="6.5" width="17" height="14" rx="5" />
+          <path d="M12 6V3M2 12v3m20-3v3M8 11v1m8-1v1m-7 4q3 3 6 0" />
+          <circle cx="12" cy="2.5" r="1" fill="currentColor" />
+        </svg>
+      </button>
+      <button
+        class="settings"
+        id="options"
+        data-icon="Settings"
+        title="Opciones"
+      ></button>
+      <button id="session" data-icon="LogOut" title="Cerrar sesión"></button>
+    </aside>
+    <main inert data-start>
+      <section id="tree">
+        <strong id="current-project"></strong>
+        <h2>
+          <span>Archivos</span>
+          <button id="tree-upload" data-icon="Upload" title="Subir archivos…"></button>
+          <button id="add-folder" data-icon="FolderPlus" title="Nueva carpeta"></button>
+          <button id="add" data-icon="FilePlus2" title="Nuevo archivo"></button>
+        </h2>
+        <nav id="files"></nav><details id="outline" open><summary>Esquema del documento</summary><nav id="headings"></nav></details><div id="file-actions" popover></div>
+      </section>
+      <div class="split"></div>
+      <section id="workspace">
+        <nav id="tabs"></nav><div id="tab-actions" popover></div><nav id="breadcrumbs"></nav>
+        <nav id="change-bar" hidden aria-label="Cambios propuestos">
+          <span aria-live="polite"></span>
+          <button data-icon="ChevronLeft" title="Cambio anterior"></button>
+          <button data-icon="ChevronRight" title="Cambio siguiente"></button>
+        </nav>
+        <div id="editor"></div>
+        <div id="problem-bar">
+        <button id="diagnostics" aria-expanded="false">
+          <i data-icon="CircleAlert"></i>Problemas <span id="counts"></span
+          ><i data-icon="ChevronUp"></i>
+        </button>
+        <button id="show-errors" title="Historial de compilación">Historial IA</button>
+        </div>
+        <div id="issues" role="status" hidden></div>
+      </section>
+      <div class="split"></div>
+      <section id="right">
+        <h2>
+          <button id="show-thumbs" data-icon="GalleryVerticalEnd" title="Miniaturas de páginas" aria-pressed="false" aria-controls="thumbnails"></button>
+          <button
+            id="prev"
+            data-icon="ChevronLeft"
+            title="Página anterior"
+          ></button>
+          <button id="page" title="Ir a la página" disabled>– / –</button>
+          <input id="page-number" type="number" min="1" required hidden aria-label="Ir a la página" />
+          <button
+            id="next"
+            data-icon="ChevronRight"
+            title="Página siguiente"
+          ></button>
+          <em></em>
+          <button id="minus" data-icon="Minus" title="Alejar"></button>
+          <select id="scale" aria-label="Zoom">
+            <option value="width">Al ancho</option>
+            <option value="fit">Página entera</option>
+            <option>50%</option>
+            <option>75%</option>
+            <option>100%</option>
+            <option>125%</option>
+            <option>150%</option>
+            <option>200%</option>
+          </select>
+          <button id="plus" data-icon="Plus" title="Acercar"></button>
+          <button id="locate" data-icon="LocateFixed" title="Localizar el cursor. Clic en figuras o fórmulas y doble clic en el texto para volver al código." disabled></button>
+          <button
+            id="download" class="primary"
+            aria-label="Descargar PDF"
+            data-icon="Download"
+            title="Descargar PDF"
+          >
+            PDF
+          </button>
+        </h2>
+        <nav id="entry-label" aria-label="Vista y PDF"></nav>
+        <select id="entrypoint" hidden></select>
+        <div id="viewer">
+          <nav id="thumbnails" aria-label="Miniaturas de páginas" hidden></nav>
+          <div id="paper">
+            <div id="preview"></div>
+          </div>
+          <p id="loading" role="status">Preparando el documento…</p>
+          <p id="sync-notice" role="status" hidden></p>
+        </div>
+      </section>
+      <div class="split"></div>
+      <section id="chat" hidden>
+        <div class="chat-title">
+          <span>Asistente de IA</span>
+          <button id="clear-chat" title="Nueva conversación" data-icon="Plus"></button>
+        </div>
+        <div id="messages">
+          <div id="byok"></div><p id="target"></p>
+          <div id="welcome" hidden>
+            <div data-icon="Bot"></div>
+            <strong>¿Qué quieres hacer?</strong>
+            <p>Selecciona texto en el editor y usa el botón derecho para explicarlo, corregirlo o completarlo.</p>
+          </div>
+          <div id="history" role="log"></div>
+          <p id="reply" role="status"></p>
+          <div id="review" hidden>
+            <div id="diff"></div>
+            <div class="actions">
+              <button id="reject">Cancelar cambio</button
+              ><button class="primary" id="accept">Aceptar</button>
+            </div>
+          </div>
+        </div>
+        <form id="ask">
+          <div id="ai-progress" hidden>
+            <span class="spinner" aria-hidden="true"></span
+            ><strong role="status" id="ai-stage"></strong
+            ><button type="button" id="ai-stop">Detener</button>
+          </div>
+          <input type="file" id="attachment" hidden />
+          <small id="scope-title">Alcance de los cambios</small>
+          <div id="context-label" role="group" aria-labelledby="scope-title">
+            <button type="button" data-context="file">Archivo actual</button>
+            <button type="button" data-context="project">Proyecto</button>
+          </div>
+          <select id="ai-context" hidden><option value="file">Archivo actual</option><option value="project">Proyecto</option></select>
+          <div popover id="chat-options">
+            <select id="ai-mode" aria-label="Destino de la propuesta"></select>
+            <div id="file-options" hidden>
+              <select id="delivery" aria-label="Enviar como">
+                <option value="text">Extraer texto en el navegador</option>
+                <option value="original">Enviar archivo original</option>
+              </select>
+              <select id="destination" aria-label="Destino del adjunto">
+                <option value="auto">Según la petición</option>
+                <option value="new">Nuevo archivo .typ</option>
+                <option value="cursor">Insertar en el cursor</option>
+              </select>
+            </div>
+            <small id="scope"></small>
+            <button type="button" id="advanced">Avanzado</button>
+          </div>
+          <div id="selection-badge" hidden></div>
+          <small id="context-note" hidden></small>
+          <div class="composer">
+          <div id="attached" hidden>
+            <div>
+              <strong id="attachment-name"></strong>
+              <button type="button" id="detach" title="Quitar adjunto">
+                ×
+              </button>
+            </div>
+          </div>
+
+            <textarea
+              id="prompt"
+              placeholder="Pregunta o pide un cambio…"
+              rows="2"
+              disabled
+              required
+              aria-label="Mensaje"
+            ></textarea>
+            <div class="composer-actions">
+              <button
+                type="button"
+                id="dictate"
+                data-icon="Mic"
+                title="Dictar instrucción"
+                aria-label="Dictar instrucción"
+                aria-pressed="false"
+              ></button>
+              <button
+                type="button"
+                data-icon="Paperclip"
+                id="attach"
+                disabled
+                title="Adjuntar archivo"
+              >
+                Adjuntar
+              </button>
+              <button
+                id="ideas"
+                type="button"
+                data-icon="Lightbulb"
+                title="Sugerencias para la IA"
+              >
+                Ideas</button
+              ><button type="button" title="Opciones de envío" data-icon="Ellipsis" popovertarget="chat-options"></button><button id="send" title="Enviar" data-icon="Send" class="primary" disabled>
+                Enviar
+              </button>
+            </div>
+          </div>
+          <small>Intro para enviar · Mayús + Intro para nueva línea</small>
+        </form>
+      </section>
+    </main>
+    <div id="pdf-notice" hidden>
+      <button id="pdf-close" data-icon="X" title="Cerrar aviso"></button>
+      <strong id="pdf-message" role="status"></strong>
+      <a id="pdf-link" download hidden>Descargar PDF</a>
+      <a id="pdf-open" target="_blank" rel="noopener" hidden>Abrir PDF</a>
+      <button id="pdf-previous" class="primary" hidden>
+        Descargar última versión válida
+      </button>
+    </div>
+    <footer>
+      <label><span>Interfaz</span><select
+        id="locale"
+        aria-label="Idioma de la interfaz"
+        title="Idioma de la interfaz"
+        disabled
+      >
+        <option value="es">Español</option>
+        <option value="en">English</option>
+        <option value="va">Valencià</option>
+      </select></label>
+      <span class="saved"
+        ><i data-icon="CheckCheck"></i
+        ><button id="saved" title="Guardado y copias de seguridad">
+          Abriendo proyecto…
+        </button></span
+      >
+      <span id="sync-state" role="status" hidden></span><output>Cargando Typst…</output>
+      <button class="primary" id="update-app" hidden></button>
+      <span id="release" title="Versión de Auto Typst"
+        >v0.56 · Camaleón monocromo 🦎⚫</span
+      >
+
+      <span id="position"></span>
+      <label
+        ><span>Diccionario</span>
+        <select id="lang" aria-label="Diccionario">
+          <option value="Auto">Automático</option><option value="Off">Desactivado</option>
+          <option value="ES-ES">Español</option>
+          <option value="EN-GB">Inglés (RU)</option>
+          <option value="CA-ES">Catalán</option>
+        </select>
+      </label>
+
+    </footer>
+    <dialog id="about" aria-labelledby="about-title">
+      <h2><span id="about-title">Acerca de Auto Typst</span><button data-close title="Cerrar" data-icon="X"></button></h2>
+      <img class="about-logo" src="/auto-typst.jpeg" alt="Auto Typst" loading="lazy" />
+      <p>Editor de documentos Typst con compilación local asistido (opcionalmente) por IA.</p>
+      <dl>
+        <dt>Editor y almacenamiento</dt>
+        <dd>Auto Typst usa Monaco Editor y guarda los proyectos en el almacenamiento local del navegador (OPFS). Puedes hacer una copia en ZIP o en GitHub.</dd>
+        <dt>Compilación local</dt>
+        <dd>La biblioteca typst.ts ejecuta el motor Typst en segundo plano con WebAssembly (WASM). La vista previa SVG y el PDF se generan en tu dispositivo.</dd>
+        <dt>IA opcional</dt>
+        <dd>El chat envía al proveedor la conversación y los textos del proyecto incluso al editar una selección. Los adjuntos se consultan por separado.</dd>
+      </dl>
+      <p><span>Autor</span> · <strong>F. Cubí</strong></p>
+      <div id="about-version"></div>
+    </dialog>
+    <dialog id="error-log">
+      <h2>Historial de compilación<button data-close title="Cerrar" data-icon="X"></button></h2>
+      <small>Solo se registran errores de compilación de propuestas de IA, con proveedor y modelo. El historial se guarda en Markdown. Se incluye en el ZIP, en GitHub y en todos los contextos de IA.</small>
+      <p class="error" hidden>No se pudo acceder al historial local.</p>
+      <ol></ol>
+      <button id="clear-errors">Borrar historial</button>
+    </dialog>
+    <dialog id="gallery">
+      <h2>
+        Plantillas<button data-close title="Cerrar" data-icon="X"></button>
+      </h2>
+      <div class="actions">
+        <select id="collection" aria-label="Colección">
+          <option value="shared">Compartidas</option>
+          <option value="builtin">Integradas</option>
+          <option value="personal">Mis plantillas</option>
+        </select>
+        <small id="collection-status" role="status"></small>
+      </div>
+      <div id="cards"></div>
+      <p id="gallery-error" role="alert" class="error"></p>
+    </dialog>
+    <dialog id="template-dialog">
+      <h2>
+        <span id="template-title"></span
+        ><button data-close title="Cerrar" data-icon="X"></button>
+      </h2>
+      <form id="template-form">
+        <label
+          >Nombre de la plantilla<input
+            id="template-name"
+            required
+            maxlength="90"
+        /></label>
+        <label id="share-label" hidden
+          ><input type="checkbox" id="share-template" /> Publicar en la
+          colección compartida</label
+        >
+        <p id="template-note"></p>
+        <p id="template-error" class="error" role="alert"></p>
+        <button id="delete-template" type="button" class="error" hidden>
+          Eliminar plantilla base
+        </button>
+        <button id="template-submit" class="primary">Guardar</button>
+      </form>
+    </dialog>
+    <dialog id="library">
+      <h2>
+        Mis proyectos<button data-close title="Cerrar" data-icon="X"></button>
+      </h2>
+      <small
+        >En este navegador · El estado compara los archivos locales con la
+        última copia de GitHub conocida.</small
+      >
+      <div class="actions">
+        <button id="github-open" data-icon="Download">
+          Abrir desde GitHub
+        </button>
+        <button id="restore" data-icon="Undo2" hidden>
+          Recuperar proyecto anterior
+        </button>
+      </div>
+      <input
+        id="filter-projects"
+        type="search"
+        placeholder="Buscar proyecto…"
+        aria-label="Buscar proyecto…"
+      />
+      <div id="project-list"></div>
+      <p class="error" role="alert"></p>
+    </dialog>
+    <dialog id="protect">
+      <h2>
+        Protege tu trabajo<button
+          data-close
+          title="Cerrar"
+          data-icon="X"
+        ></button>
+      </h2>
+      <p>
+        El proyecto se guarda en este navegador. Vuelve con la misma dirección,
+        dispositivo y perfil. Si borras los datos del sitio o cierras una sesión
+        privada, puedes perderlo.
+      </p>
+      <p id="warning">
+        El proyecto actual seguirá en Mis proyectos. Al cambiar de proyecto se
+        olvidan las claves temporales.
+      </p>
+      <label id="project-label"
+        >Nombre del proyecto<input
+          id="project-name"
+          maxlength="120"
+          autocomplete="off"
+      /></label>
+      <button id="backup" class="primary" data-icon="Archive">
+        Descargar copia ZIP
+      </button>
+      <p id="backup-error" role="alert" class="error"></p>
+      <div class="actions">
+        <button data-close autofocus>Cancelar</button
+        ><button id="cloud-copy" hidden>Guardar en GitHub</button
+        ><button id="proceed">Continuar</button>
+      </div>
+    </dialog>
+    <dialog id="outlines-dialog">
+      <form id="outlines-form">
+        <h2>
+          Índices<button
+            type="button"
+            data-close
+            title="Cerrar"
+            data-icon="X"
+          ></button>
+        </h2>
+        <p>
+          Elige qué insertar en el cursor. Typst actualiza los números de página
+          al compilar.
+        </p>
+        <div class="toc-row">
+          <label class="index-option"
+            ><input id="index-content" type="checkbox" checked /> Tabla de
+            contenido</label
+          >
+          <label
+            >Niveles<select id="index-depth">
+              <option value="">Todos</option>
+              <option value="1">1</option>
+              <option value="2">2</option>
+              <option value="3">3</option>
+              <option value="4">4</option>
+              <option value="5">5</option>
+              <option value="6">6</option>
+            </select></label
+          >
+        </div>
+        <label class="index-option"
+          ><input id="index-images" type="checkbox" /> Índice de figuras</label
+        ><label class="index-option"
+          ><input id="index-tables" type="checkbox" /> Índice de tablas</label
+        ><label class="index-option"
+          ><input id="index-charts" type="checkbox" /> Índice de gráficos</label
+        ><label class="index-option"
+          ><input id="index-diagrams" type="checkbox" /> Índice de
+          esquemas</label
+        ><label class="index-option"
+          ><input id="index-scores" type="checkbox" /> Índice de
+          partituras</label
+        ><small
+          >La tabla de contenido recoge los títulos. Los demás índices muestran
+          los elementos numerados que hayas incluido en cada categoría.</small
+        >
+        <div class="actions">
+          <button type="button" data-close>Cancelar</button
+          ><button class="primary">Insertar</button>
+        </div>
+      </form>
+    </dialog>
+    <template id="figure-controls">
+      <details class="format-panel">
+        <summary>Formato avanzado<i data-icon="ChevronDown"></i></summary>
+        <div class="format-row">
+          <label
+            >Ancho (% del texto)<input
+              type="number"
+              id="image-width"
+              min="1"
+              max="100"
+              value="65"
+              required
+          /></label>
+          <fieldset class="position">
+            <legend>Posición</legend>
+            <label title="Izquierda"
+              ><input
+                type="radio"
+                name="position"
+                value="left"
+                aria-label="Izquierda" /><i data-icon="AlignLeft"></i
+            ></label>
+            <label title="Centro"
+              ><input
+                type="radio"
+                name="position"
+                value="center"
+                aria-label="Centro"
+                checked /><i data-icon="AlignCenter"></i
+            ></label>
+            <label title="Derecha"
+              ><input
+                type="radio"
+                name="position"
+                value="right"
+                aria-label="Derecha" /><i data-icon="AlignRight"></i
+            ></label>
+          </fieldset>
+        </div>
+      </details>
+      <details class="caption-panel">
+        <summary>Pie y numeración<i data-icon="ChevronDown"></i></summary>
+        <div class="caption-options">
+          <label
+            >Descripción del pie<input
+              id="image-caption"
+              placeholder="Descripción opcional"
+              autocomplete="off"
+          /></label>
+          <div>
+            <label
+              ><input id="image-number" type="checkbox" /> Numeración
+              automática</label
+            >
+            <label
+              ><input id="image-outlined" type="checkbox" checked disabled />
+              Incluir en el índice</label
+            >
+          </div>
+          <label class="category"
+            >Categoría<select id="image-category"></select
+          ></label>
+          <small class="caption-sample" hidden></small>
+        </div></details
+    ></template>
+    <dialog id="chart-format">
+      <form id="chart-form">
+        <h2>
+          <span id="chart-title"></span
+          ><button
+            type="button"
+            data-close
+            title="Cerrar"
+            data-icon="X"
+          ></button>
+        </h2>
+        <div id="chart-stage">
+          <img id="chart-preview" alt="Vista previa del gráfico" hidden />
+        </div>
+        <p id="chart-status" role="status"></p>
+        <div data-format="chart" data-width="80"></div>
+        <div class="actions">
+          <button type="button" data-close>Volver</button
+          ><button id="chart-submit" class="primary" disabled>Insertar</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="image-dialog">
+      <form id="image-form">
+        <h2>
+          <span id="image-title">Insertar imagen</span><button
+            data-close
+            type="button"
+            title="Cerrar"
+            data-icon="X"
+          ></button>
+        </h2>
+        <label id="upload-label"
+          >Subir al proyecto
+          <input
+            type="file"
+            id="image-file"
+            accept=".png,.jpg,.jpeg,.svg"
+            required
+          />
+        </label>
+        <div id="image-stage" hidden>
+          <img id="image-preview" hidden alt="Vista previa de la imagen" />
+        </div>
+        <small id="image-path"></small>
+        <div data-format="image" data-width="65">
+          <label
+            >Texto alternativo<input
+              id="image-alt"
+              placeholder="Describe la imagen para lectores de pantalla"
+          /></label>
+          <label><input id="image-frame" type="checkbox" /> Marco fino</label>
+        </div>
+        <div class="error" id="image-error" role="alert"></div>
+        <div class="actions">
+          <button type="button" data-close>Cancelar</button>
+          <button class="primary" id="image-submit" disabled>
+            Insertar imagen
+          </button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="connection" aria-labelledby="connection-title">
+      <h2><span id="connection-title">Diagnóstico de IA</span><button data-close title="Cerrar" data-icon="X"></button></h2>
+      <p id="connection-state" role="status"></p>
+      <progress id="connection-progress" max="2" value="0"></progress>
+      <pre id="connection-report" tabindex="0"></pre>
+      <div class="actions">
+        <button id="connection-copy" class="primary">Copiar informe</button>
+        <button id="connection-md">Descargar MD</button>
+        <button id="connection-model">Cambiar modelo</button>
+      </div>
+      <small id="connection-feedback" role="status"></small>
+      <fieldset id="connection-tests">
+        <legend>Pruebas opcionales</legend>
+        <small>Los archivos o el texto dictado se envían al proveedor al pulsar «Enviar prueba». Puede consumir cuota.</small>
+        <div class="actions">
+          <button id="connection-upload"><i data-icon="Paperclip"></i>Probar archivos</button>
+          <button id="connection-speech" aria-pressed="false"><i data-icon="Mic"></i>Probar dictado</button>
+        </div>
+        <input hidden type="file" id="connection-files" multiple />
+        <div id="connection-selection" hidden>
+          <p id="connection-names"></p>
+          <select id="connection-format" aria-label="Enviar como">
+            <option value="original">Enviar archivo original</option>
+            <option value="text">Extraer texto en el navegador</option>
+          </select>
+        </div>
+        <textarea id="connection-words" rows="2" hidden aria-label="Dictado"></textarea>
+        <small id="connection-voice" role="status"></small>
+        <button id="connection-send" hidden>Enviar prueba</button>
+        <small id="connection-trial" role="status"></small>
+        <p id="connection-result" hidden></p>
+      </fieldset>
+      <div class="actions"><button id="connection-cancel">Cancelar</button><button data-close id="connection-close">Cerrar</button></div>
+    </dialog>
+    <dialog id="ai-debug">
+      <h2>Avanzado<button data-close data-icon="X" title="Cerrar"></button></h2>
+      <pre id="ai-report"></pre>
+      <div class="actions">
+        <button id="copy-report">Copiar diagnóstico</button
+        ><button id="retry-pdf">Diagnóstico de IA</button>
+      </div>
+      <small
+        >La prueba envía un saludo sin el documento y puede consumir cuota.</small
+      >
+      <details>
+        <summary>Prompt completo</summary>
+        <p>
+          Puede incluir el documento, el historial y datos personales. Revisa el
+          texto antes de compartirlo.
+        </p>
+        <textarea
+          id="debug-text"
+          rows="10"
+          readonly
+          aria-label="Prompt completo"
+        ></textarea>
+        <button id="copy-prompt">Copiar prompt</button>
+      </details>
+      <small id="debug-status" role="status"></small>
+    </dialog>
+
+    <dialog id="idea-dialog">
+      <h2>
+        Sugerencias para la IA<button
+          data-icon="X"
+          title="Cerrar"
+          data-close
+        ></button>
+      </h2>
+      <p>
+        Elige una idea para añadirla al mensaje. Puedes editarla antes de
+        enviarla.
+      </p>
+      <button id="solutions-idea" data-icon="FilePlus2">
+        Crear solucionario del examen
+      </button>
+      <div id="idea-list"></div>
+    </dialog>
+    <dialog id="chart-dialog">
+      <h2>
+        Insertar gráfico<button
+          data-close
+          title="Cerrar"
+          data-icon="X"
+        ></button>
+      </h2>
+      <div id="charts">
+        <button data-chart="Función matemática">
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 100 62"
+            fill="none"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path stroke="#b6c8c0" d="M1 54H99M5 5V59" />
+            <path
+              stroke="#007450"
+              stroke-width="3"
+              d="M12 7 Q50 105 88 7"
+            /></svg
+          >Función matemática</button
+        ><button data-chart="Onda sinusoidal">
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 100 62"
+            fill="none"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path stroke="#b6c8c0" d="M1 54H99M5 5V59" />
+            <path
+              stroke="#007450"
+              stroke-width="3"
+              d="M2 32 Q14 0 26 32 T50 32 T74 32 T98 32"
+            /></svg
+          >Onda sinusoidal</button
+        ><button data-chart="Barras">
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 100 62"
+            fill="none"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path stroke="#b6c8c0" d="M1 54H99M5 5V59" />
+            <path
+              stroke="#007450"
+              stroke-width="3"
+              d="M14 54V35H25V54Z M34 54V8H45V54Z M54 54V28H65V54Z M74 54V16H85V54Z"
+            /></svg
+          >Barras</button
+        ><button data-chart="Dispersión">
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 100 62"
+            fill="none"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path stroke="#b6c8c0" d="M1 54H99M5 5V59" />
+            <path
+              stroke="#007450"
+              stroke-width="6"
+              d="M9 49h1 M25 34h1 M41 42h1 M57 26h1 M73 10h1 M89 18h1"
+            /></svg
+          >Dispersión</button
+        ><button data-chart="Diagrama fasorial">
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 100 62"
+            fill="none"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path stroke="#b6c8c0" d="M1 54H99M5 5V59" />
+            <path
+              stroke="#007450"
+              stroke-width="3"
+              d="M17 7V53H90 M17 53L77 13V53 M67 14L77 13L73 23 M72 21L77 13L82 21 M69 48L77 53L69 58"
+            /></svg
+          >Diagrama fasorial</button
+        ><button data-chart="Geometría">
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 100 62"
+            fill="none"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path stroke="#b6c8c0" d="M1 54H99M5 5V59" />
+            <path
+              stroke="#007450"
+              stroke-width="3"
+              d="M50 6a25 25 0 1 0 .01 0 M50 6L28.35 43.5H71.65Z"
+            /></svg
+          >Geometría
+        </button>
+      </div>
+      <div id="library-charts"></div>
+      <div class="chart-data">
+        <button data-chart="Datos CSV">
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 100 62"
+            fill="none"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path stroke="#b6c8c0" d="M1 54H99M5 5V59" />
+            <path
+              stroke="#007450"
+              stroke-width="3"
+              d="M6 48L28 32L50 40L72 8L94 16"
+            /></svg
+          >Datos CSV
+        </button>
+        <div>
+          <label>Archivo CSV<select id="chart-source"></select></label
+          ><input
+            id="chart-upload"
+            type="file"
+            accept=".csv"
+            aria-label="Archivo CSV"
+            hidden
+          />
+          <p>
+            Primera fila de encabezados y dos columnas numéricas separadas por
+            comas.
+          </p>
+          <div id="chart-error" role="alert"></div>
+        </div>
+      </div>
+    </dialog>
+    <dialog id="table-dialog">
+      <form id="table-form">
+        <h2>
+          Insertar tabla<button
+            data-close
+            type="button"
+            title="Cerrar"
+            data-icon="X"
+          ></button>
+        </h2>
+        <div class="table-options">
+          <label
+            >Filas<input
+              id="rows"
+              type="number"
+              min="1"
+              max="50"
+              value="3"
+              required
+          /></label>
+          <label
+            >Columnas<input
+              id="cols"
+              type="number"
+              min="1"
+              max="12"
+              value="3"
+              required
+          /></label>
+        </div>
+        <fieldset id="table-styles">
+          <legend>Estilo de tabla</legend>
+          <label
+            ><input type="radio" name="styleChoice" value="grid" checked /><i
+              aria-hidden="true"
+            ></i
+            >Cuadrícula</label
+          ><label
+            ><input type="radio" name="styleChoice" value="bands" /><i
+              aria-hidden="true"
+            ></i
+            >Filas alternas</label
+          ><label
+            ><input type="radio" name="styleChoice" value="lines" /><i
+              aria-hidden="true"
+            ></i
+            >Líneas</label
+          ><label
+            ><input type="radio" name="styleChoice" value="plain" /><i
+              aria-hidden="true"
+            ></i
+            >Sin bordes</label
+          >
+        </fieldset>
+        <label
+          ><input id="header-row" type="checkbox" checked /> Usar la primera
+          fila como encabezado</label
+        >
+        <div id="cells"></div>
+        <small
+          >Escribe el contenido ahora o completa las celdas en el editor.</small
+        >
+        <div data-format="table" data-width="100">
+          <div class="table-options">
+            <label
+              >Texto de las celdas<select id="cell-align">
+                <option value="left">Izquierda</option>
+                <option value="center">Centro</option>
+                <option value="right">Derecha</option>
+              </select></label
+            >
+            <label
+              >Espaciado<select id="cell-inset">
+                <option value="3">Compacto</option>
+                <option value="5" selected>Normal</option>
+                <option value="9">Amplio</option>
+              </select></label
+            >
+          </div>
+        </div>
+        <div class="actions">
+          <button type="button" data-close>Cancelar</button>
+          <button class="primary">Insertar tabla</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="create">
+      <form id="create-form">
+        <h2>
+          <span id="create-title">Nuevo archivo</span
+          ><button
+            data-close
+            type="button"
+            title="Cerrar"
+            data-icon="X"
+          ></button>
+        </h2>
+        <label id="folder-field" hidden
+          >Carpeta<input id="folder-name" placeholder="capitulos"
+        /></label>
+        <label
+          >Ruta del archivo<input
+            id="path"
+            placeholder="capitulos/tema2.typ"
+            required
+            autofocus
+        /></label>
+        <label
+          ><input id="link" type="checkbox" checked /> Incluir al final de
+          main.typ</label
+        >
+        <p class="error" id="path-error"></p>
+        <button class="primary">Crear archivo</button>
+      </form>
+    </dialog>
+    <dialog id="image-copy" aria-labelledby="image-copy-title">
+      <h2 id="image-copy-title">Código Typst<button data-close title="Cerrar" data-icon="X"></button></h2>
+      <p id="image-copy-state" role="status"></p>
+      <textarea id="image-snippet" rows="3" readonly aria-label="Código Typst"></textarea>
+      <button id="paste-image" class="primary">Insertar en el cursor</button>
+      <button data-close>Cerrar</button>
+    </dialog>
+    <dialog id="move-dialog">
+      <form id="move-form">
+        <h2><span id="move-title"></span><button type="button" data-close title="Cerrar" data-icon="X"></button></h2>
+        <small id="move-source"></small>
+        <label>Nuevo nombre<input required id="move-name" autocomplete="off"></label>
+        <label>Carpeta de destino<select id="move-dest"></select></label>
+        <small>Se actualizarán las rutas directas en Typst. Revisa las rutas con variables. GitHub conservará la ruta anterior.</small>
+        <p id="move-error" class="error" role="alert"></p>
+        <button class="primary">Guardar</button>
+        <button type="button" data-close>Cancelar</button>
+      </form>
+    </dialog>
+    <dialog id="delete-path">
+      <h2>Eliminar</h2>
+      <strong id="delete-target"></strong>
+      <p id="delete-count"></p>
+      <p>Se eliminará del proyecto local. Revisa las referencias en el texto. GitHub conservará su copia.</p>
+      <button data-close>Cancelar</button>
+      <button id="delete-confirm">Eliminar</button>
+    </dialog>
+    <dialog id="settings">
+      <h2>Opciones <small id="version"></small><button data-close title="Cerrar" data-icon="X"></button></h2>
+      <nav role="tablist" aria-label="Opciones">
+        <button role="tab" id="tab-appearance" aria-controls="appearance">Apariencia</button>
+        <button role="tab" id="tab-editor" aria-controls="editor-options">Editor</button>
+        <button role="tab" id="tab-github" aria-controls="gh-options">GitHub</button>
+        <button role="tab" id="tab-ai" aria-controls="ai-options">Modelo IA</button>
+      </nav>
+      <section role="tabpanel" id="appearance" aria-labelledby="tab-appearance">
+        <label
+          ><span>Modo oscuro</span
+          ><input id="dark" type="checkbox" role="switch"
+        /></label>
+        <small>La hoja conserva los colores del documento.</small>
+        <fieldset id="accents">
+          <legend>Color de la interfaz</legend>
+          <label><input type="radio" name="accent" value="green" checked><span>Verde</span></label>
+          <label><input type="radio" name="accent" value="red"><span>Rojo pastel</span></label>
+          <label><input type="radio" name="accent" value="blue"><span>Azul fuerte</span></label>
+          <label><input type="radio" name="accent" value="violet"><span>Violeta</span></label>
+        </fieldset>
+      </section>
+      <section role="tabpanel" id="editor-options" aria-labelledby="tab-editor" hidden>
+        <div id="editor-style">
+          <label>Fuente del editor<select id="editor-font">
+            <option value="default">Predeterminada</option>
+            <option value="jetbrains">JetBrains Mono</option>
+            <option value="source">Source Code Pro</option>
+          </select></label>
+          <label>Tamaño<select id="editor-size"></select></label>
+        </div>
+        <pre id="editor-sample" aria-hidden="true">= Auto Typst
+$ Z_L = j omega L $</pre>
+      </section>
+      <section role="tabpanel" id="gh-options" aria-labelledby="tab-github" hidden>
+        <form id="github-defaults">
+          <small
+            >Destino sugerido para proyectos sin vincular. Usa un repositorio
+            privado para documentos personales.</small
+          >
+          <label
+            >Repositorio predeterminado<input
+              name="repo"
+              placeholder="usuario/documentos-typst"
+          /></label>
+          <label
+            >Rama predeterminada<input name="branch" placeholder="main"
+          /></label>
+          <label
+            >Carpeta raíz opcional<input name="root" placeholder="apuntes"
+          /></label>
+          <button class="primary">Guardar</button>
+          <p role="status"></p>
+        </form>
+      </section>
+      <section role="tabpanel" id="ai-options" aria-labelledby="tab-ai" hidden>
+        <form id="settings-form">
+          <fieldset id="controls">
+            <label
+              >Proveedor<select name="provider" id="provider">
+                <option value="gemini">Gemini</option>
+                <option value="deepseek">DeepSeek</option>
+                <option value="claude">Claude (Anthropic)</option>
+                <option value="openai">ChatGPT (OpenAI)</option>
+                <option value="qwen">Qwen · Alibaba International</option>
+                <option value="openrouter">OpenRouter</option>
+                <option value="grok">Grok · xAI</option>
+                <option value="mistral">Mistral AI</option>
+                <option value="groq">Groq</option>
+                <option value="cerebras">Cerebras</option>
+                <option value="github">GitHub Models</option>
+                <option value="generic">Proveedor genérico</option>
+              </select></label
+            >
+            <label id="address" hidden
+              >URL completa de Chat Completions<input
+                id="url"
+                name="url"
+                type="url"
+                required
+                placeholder="https://ejemplo.com/v1/chat/completions"
+            /></label>
+            <label
+              >Clave API<input
+                type="password"
+                name="key"
+                id="key"
+                required
+                autocomplete="off"
+            /></label>
+            <small id="key-state" hidden></small>
+            <div id="gemini-catalog" hidden>
+              <button type="button" id="refresh-models">
+                Actualizar modelos
+              </button>
+              <small id="model-status" role="status"></small>
+            </div>
+            <label>Modelo<select id="models"></select></label>
+            <small id="model-legend">★ Sugerido · ☁ Catálogo del proveedor</small>
+            <small id="endpoint-preview"></small>
+            <label id="custom-model"
+              >Identificador del modelo<input
+                id="model"
+                name="model"
+                placeholder="Nombre indicado por el proveedor"
+                required
+            /></label>
+            <label>Reintentos automáticos
+              <select name="maxRetries" id="ai-retries" aria-describedby="retry-help">
+                <option value="0">0</option>
+                <option value="1">1</option>
+                <option value="2">2</option>
+                <option value="3" selected>3</option>
+              </select>
+            </label>
+            <small id="retry-help">La primera comprobación es local. Cada reintento pide otra propuesta a la IA y consume cuota.</small>
+            <label
+              ><input id="ai-remember" type="checkbox" /> Recordarme en este
+              dispositivo</label
+            >
+            <small
+              >Guarda la clave de este proveedor sin cifrar. Sin marcar, solo se
+              conserva hasta recargar o cerrar.</small
+            >
+            <small>Diagnosticar prueba la conexión sin guardar ni enviar tu proyecto. Puede consumir cuota.</small>
+            <small id="gemini-notice">Gemini realiza hasta 4 pruebas y, si falla, puede probar otros 2 modelos sin cambiar tu selección.</small>
+            <div id="ai-actions">
+              <button class="primary" type="submit">Guardar</button>
+              <button type="submit" id="diagnose">Diagnosticar</button>
+              <button type="button" id="forget">Borrar clave</button>
+            </div>
+          </fieldset>
+        </form>
+        <p id="config-error" class="error" role="alert"></p>
+      </section>
+      <div id="credits">
+        <span><span>Versión</span> <span id="release-credit"></span></span
+        ><span><span>Autor</span> · F. Cubí</span>
+      </div>
+    </dialog>
+    <dialog id="session-dialog">
+      <h2>
+        Cerrar sesión<button data-close data-icon="X" title="Cerrar"></button>
+      </h2>
+      <p>¿Qué quieres hacer con todas las claves de IA y el token de GitHub?</p>
+      <p>
+        Al cerrar sesión se borrarán las credenciales y el chat de Auto Typst en
+        todas las pestañas de este navegador. Tus documentos se conservarán.
+      </p>
+      <small
+        >Mantener la sesión guarda las credenciales sin cifrar. Usa solo
+        dispositivos de confianza.</small
+      >
+      <button id="logout" class="primary">
+        Cerrar sesión y olvidar credenciales
+      </button>
+      <button id="keep">Mantener la sesión iniciada</button>
+      <button data-close>Cancelar</button>
+      <p id="session-error" class="error" role="alert"></p>
+    </dialog>
+    <dialog id="migration">
+      <h2>Clave de IA guardada</h2>
+      <p>
+        Hay una clave de la versión anterior en este navegador. ¿Quieres
+        conservarla?
+      </p>
+      <small
+        >Mantener la sesión guarda las credenciales sin cifrar. Usa solo
+        dispositivos de confianza.</small
+      >
+      <button data-choice="once" class="primary">
+        Solo hasta recargar o cerrar
+      </button>
+      <button data-choice="keep">Mantener la sesión iniciada</button>
+      <button data-choice="forget">Borrar clave</button>
+    </dialog>
+    <dialog id="github-dialog">
+      <h2>
+        <span id="gh-heading">Guardar en GitHub</span
+        ><button data-close data-icon="X" title="Cerrar"></button>
+      </h2>
+      <form id="gh-login">
+        <p>Conecta un repositorio existente con al menos un commit.</p>
+        <a
+          target="_blank"
+          rel="noopener noreferrer"
+          href="https://github.com/settings/personal-access-tokens/new?name=Auto%20Typst&amp;expires_in=30&amp;contents=write"
+          data-icon="ExternalLink"
+          >Crear token en GitHub</a
+        >
+        <small
+          >Elige el propietario y solo el repositorio de destino. Comprueba el
+          permiso Contents · Read and write y la caducidad de 30 días. Genera el
+          token y pégalo aquí.</small
+        >
+        <label
+          >Token personal<input
+            required
+            type="password"
+            id="gh-token"
+            autocomplete="section-github new-password"
+            spellcheck="false"
+        /></label>
+        <div id="gh-storage">
+          <label
+            ><input type="checkbox" id="gh-remember" checked /> Recordar token
+            en este dispositivo</label
+          >
+          <small id="gh-retention" role="status"></small>
+        </div>
+        <button class="primary">Comprobar conexión</button>
+      </form>
+      <div id="gh-account" hidden>
+        <strong id="gh-user"></strong
+        ><button id="gh-disconnect">Desconectar GitHub</button>
+      </div>
+      <label id="gh-stored-field" hidden>Token personal<input id="gh-stored" readonly type="password" placeholder="••••••••" autocomplete="off" /></label>
+      <form id="gh-destination" hidden>
+        <label
+          >Repositorio<input
+            required
+            id="gh-repo"
+            list="gh-repos"
+            placeholder="usuario/repositorio"
+            autocomplete="off"
+            spellcheck="false"
+        /></label>
+        <datalist id="gh-repos"></datalist>
+        <button type="button" id="gh-load" data-icon="FolderUp">
+          Cargar ramas
+        </button>
+        <fieldset id="gh-fields" hidden>
+          <label
+            >Rama<input
+              required
+              id="gh-branch"
+              list="gh-branches"
+              autocomplete="off"
+          /></label>
+          <datalist id="gh-branches"></datalist>
+          <fieldset id="gh-browse" hidden disabled>
+            <button class="primary">Explorar proyectos</button>
+            <div id="gh-results"></div>
+          </fieldset>
+          <fieldset id="gh-write">
+            <label
+              >Carpeta del proyecto<input
+                id="gh-folder"
+                required
+                autocomplete="off"
+            /></label>
+            <small
+              >Elige una carpeta nueva para el primer guardado. No se eliminan
+              archivos remotos.</small
+            >
+            <label
+              >Mensaje del commit<input
+                id="gh-message"
+                placeholder="Actualizar proyecto Auto Typst"
+                maxlength="160"
+            /></label>
+            <p id="gh-summary"></p>
+            <button class="primary" data-icon="CloudUpload" id="gh-save">
+              Guardar en GitHub
+            </button>
+          </fieldset>
+        </fieldset>
+      </form>
+      <p id="gh-status" role="status"></p>
+      <a
+        id="gh-link"
+        hidden
+        target="_blank"
+        rel="noopener noreferrer"
+        data-icon="ExternalLink"
+        >Ver commit</a
+      >
+    </dialog>
+  </body>
+</html>

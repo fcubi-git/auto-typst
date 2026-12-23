@@ -1,0 +1,247 @@
+#collection-status {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+#gallery .actions {
+  justify-content: space-between;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+#cards > div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+#cards button {
+  overflow-wrap: anywhere;
+  align-items: center;
+}
+#cards button:first-child {
+  flex: 1;
+}
+#cards button.edit-base {
+  background: var(--green);
+  color: white;
+}
+#template-note {
+  overflow-wrap: anywhere;
+}
+#share-label {
+  margin-top: 12px;
+}
+#publish-base {
+  min-width: max-content;
+}
+
+#attached:not([hidden]) {
+  display: grid;
+  gap: 5px;
+  margin-bottom: 5px;
+}
+#attached div {
+  display: flex;
+  align-items: center;
+  background: var(--tint);
+  color: var(--green);
+  border-radius: 8px;
+  padding-left: 8px;
+}
+#attachment-name {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+}
+#attached select {
+  min-width: 0;
+  width: 100%;
+  font-size: 13px;
+  border: 1px solid var(--line);
+}
+#detach {
+  font-size: 19px;
+}
+#attach {
+  color: var(--green);
+}
+#attached:not([hidden]) ~ #selection-badge {
+  display: none;
+}
+.composer-actions button {
+  padding: 7px 8px;
+  font-size: 12px;
+}
+
+#attach:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+#menu > div {
+  width: min(315px, 96vw);
+}
+#menu kbd {
+  margin-left: auto;
+  font: inherit;
+  font-size: 12px;
+  color: inherit;
+  opacity: 0.8;
+}
+#library .actions {
+  flex-wrap: wrap;
+  margin: 12px 0;
+}
+#library .actions button {
+  color: var(--green);
+  border: 1px solid var(--line);
+}
+#filter-projects {
+  width: 100%;
+  margin-bottom: 10px;
+}
+#protect .actions {
+  flex-wrap: wrap;
+}
+
+#advanced {
+  margin-left: auto;
+  padding: 3px;
+  color: var(--green);
+  font-size: 12px;
+}
+#ai-debug {
+  width: min(640px, 95vw);
+}
+#ai-debug pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: var(--soft);
+  padding: 12px;
+  border-radius: 8px;
+}
+#ai-debug summary {
+  cursor: pointer;
+  font-weight: 600;
+  margin: 16px 0;
+}
+#ai-debug textarea {
+  width: 100%;
+  font-family: monospace;
+}
+#ai-debug .actions {
+  flex-wrap: wrap;
+}
+#ai-debug button:not([data-close]) {
+  border: 1px solid var(--line);
+  color: var(--green);
+}
+#dictate[aria-pressed='true'] {
+  background: #ac2634;
+  color: white;
+}
+#review .actions {
+  position: sticky;
+  bottom: 0;
+  background: var(--surface, white);
+}
+body.reviewing:has(#chat[hidden]) #mobile-review {
+  display: flex;
+}
+#mobile-review {
+  display: none;
+  position: fixed;
+  bottom: 36px;
+  right: 10px;
+  z-index: 90;
+  gap: 6px;
+  padding: 6px;
+  background: var(--soft);
+  box-shadow: 0 2px 8px #0003;
+}
+
+.secret-field {
+  margin: 4px 0 13px;
+  position: relative;
+  display: block;
+  width: 100%;
+}
+dialog .secret-field input {
+  display: block;
+  margin: 0;
+  width: 100%;
+  padding-right: 44px;
+}
+.secret-field input::-ms-reveal {
+  display: none;
+}
+.secret-field > button {
+  position: absolute;
+  top: 50%;
+  right: 4px;
+  transform: translateY(-50%);
+  padding: 8px;
+  color: var(--green);
+}
+
+#connection {
+  width: min(610px, 96vw);
+  max-height: 92dvh;
+  overflow: auto;
+}
+#connection h2,
+#connection .actions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+#connection-state {
+  color: var(--green);
+  font-weight: 600;
+}
+#connection progress,
+#connection textarea {
+  width: 100%;
+  accent-color: var(--green);
+}
+#connection-report,
+#connection-result {
+  background: var(--soft);
+  padding: 12px;
+  font: 13px/1.55 monospace;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  max-height: 32vh;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+#connection-tests {
+  min-width: 0;
+  border-top: 1px solid var(--line);
+  margin: 14px 0;
+  padding-top: 8px;
+}
+#connection-tests legend {
+  font-weight: 600;
+  padding-right: 10px;
+}
+#connection-tests .actions {
+  justify-content: start;
+  margin: 8px 0;
+}
+#connection-speech[aria-pressed='true'] {
+  background: #ad243d;
+  color: white;
+}
+#connection small,
+#endpoint-preview,
+#model-legend {
+  display: block;
+  overflow-wrap: anywhere;
+}
+#connection-names {
+  overflow-wrap: anywhere;
+}

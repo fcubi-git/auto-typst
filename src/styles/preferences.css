@@ -1,0 +1,113 @@
+#menus > details > div {
+  max-height: calc(100dvh - 65px);
+  overflow: auto;
+}
+#settings[open] {
+  width: min(530px, 96vw);
+  height: min(675px, 94dvh);
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  overflow: hidden;
+}
+#settings [role='tabpanel'] {
+  padding: 4px 10px 12px 3px;
+  scrollbar-width: thin;
+  scrollbar-gutter: stable;
+  overscroll-behavior: contain;
+}
+#settings #credits {
+  margin-top: 6px;
+}
+#settings #endpoint-preview {
+  overflow-wrap: anywhere;
+}
+#ai-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  position: sticky;
+  bottom: -12px;
+  padding: 10px 0;
+  background: var(--surface, white);
+  border-top: 1px solid var(--line);
+  z-index: 1;
+}
+#ai-actions button {
+  margin: 0;
+  justify-content: center;
+}
+#ai-actions #forget {
+  margin-left: auto;
+}
+#settings [role='tabpanel'] {
+  scroll-padding-bottom: 65px;
+}
+@media (max-width: 470px), (max-height: 470px) {
+  #settings[open] {
+    padding: 10px;
+  }
+  #settings h2 {
+    height: 32px;
+    margin: 0;
+  }
+  #settings #credits {
+    font-size: 11px;
+    padding-top: 4px;
+  }
+  #ai-actions {
+    position: static;
+  }
+}
+#settings [role='tablist'] {
+  display: flex;
+  padding: 4px;
+  background: var(--soft);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  gap: 3px;
+  margin-bottom: 16px;
+}
+#settings [role='tab'] {
+  margin: 0;
+  flex: 1;
+  padding: 8px 3px;
+  justify-content: center;
+  font-weight: 600;
+  font-size: 13px;
+}
+#settings [role='tab'][aria-selected='true']:enabled {
+  color: white;
+  background: var(--solid);
+}
+#appearance > label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+#connection-trial {
+  font-weight: 600;
+}
+#dark {
+  appearance: none;
+  cursor: pointer;
+  margin: 0;
+  width: 40px;
+  height: 23px;
+  background: #62706b;
+  border-radius: 20px;
+  padding: 3px;
+}
+#dark::before {
+  content: '';
+  display: block;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  background: white;
+}
+#dark:checked {
+  background: var(--solid);
+}
+#dark:checked::before {
+  transform: translateX(17px);
+}

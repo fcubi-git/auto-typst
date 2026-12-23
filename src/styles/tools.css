@@ -1,0 +1,135 @@
+[data-chart] {
+  display: flex;
+  flex-direction: column;
+  white-space: normal;
+  background: white;
+  color: var(--strong);
+  border: 1px solid var(--line);
+  font-size: 13px;
+  font-weight: 600;
+  padding: 10px;
+  margin: 0;
+}
+[data-chart]:hover,
+[data-chart]:focus-visible {
+  border-color: var(--green);
+  background: var(--tint);
+}
+[data-chart] svg {
+  width: 100%;
+  height: 68px;
+}
+.chart-data {
+  margin-top: 14px;
+  align-items: center;
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+}
+.chart-data > div {
+  grid-column: span 2;
+}
+.chart-data p {
+  font-size: 13px;
+  margin: 6px 0;
+}
+.chart-data select,
+.chart-data input {
+  width: 100%;
+  margin-top: 4px;
+}
+#chart-error {
+  color: #991432;
+}
+
+#chart-dialog {
+  width: min(820px, 95vw);
+}
+#charts,
+#library-charts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(158px, 100%), 1fr));
+  gap: 9px;
+}
+#charts {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+#library-charts {
+  margin-top: 12px;
+}
+#chart-dialog [data-chart] {
+  margin: 0;
+  justify-content: center;
+  text-align: center;
+  gap: 4px;
+}
+[data-chart] img {
+  width: 100%;
+  height: 62px;
+  object-fit: contain;
+}
+[data-chart] small {
+  font-weight: 400;
+}
+#idea-dialog {
+  width: min(710px, 95vw);
+}
+#idea-dialog p {
+  font-size: 14px;
+  color: var(--muted);
+}
+#idea-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+  gap: 10px;
+}
+#idea-list button {
+  padding: 12px;
+  display: block;
+  margin: 0;
+  text-align: left;
+  white-space: normal;
+  line-height: 1.45;
+  border: 1px solid var(--line);
+  font-size: 13px;
+}
+#idea-list strong {
+  display: block;
+  color: var(--green);
+  margin-bottom: 5px;
+  font-size: 14px;
+}
+#idea-list button:is(:hover, :focus-visible) {
+  background: var(--tint);
+  border-color: var(--green);
+}
+@media (max-width: 740px) {
+  #charts {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 440px) {
+  #charts,
+  #library-charts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+#new-project summary {
+  display: flex;
+  justify-content: start;
+  gap: 10px;
+  padding: 9px;
+}
+#new-project summary i:last-child {
+  margin-left: auto;
+}
+#new-project[open] summary i:last-child {
+  transform: rotate(180deg);
+}
+#new-project[open] summary {
+  background: var(--tint);
+  color: var(--green);
+}
+#new-project button {
+  padding-left: 27px;
+}

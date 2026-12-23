@@ -1,0 +1,92 @@
+@media (max-width: 1270px) {
+  #break,
+  #syntax {
+    font-size: 0;
+    gap: 0;
+  }
+  #syntax i:last-child {
+    display: none;
+  }
+}
+@media (max-width: 750px) {
+  body {
+    grid-template:
+      'head head' 89px 'rail body' minmax(0, 1fr)
+      'foot foot' 34px / 42px minmax(0, 1fr);
+  }
+  aside button {
+    width: 32px;
+    height: 34px;
+    padding: 4px;
+  }
+  aside button[aria-pressed='true']::before {
+    left: -5px;
+    border-width: 3px;
+  }
+  header {
+    grid-template-rows: 46px 41px;
+    padding: 0 6px;
+    gap: 0 3px;
+  }
+  .ribbon button {
+    min-width: 28px;
+    padding: 4px;
+  }
+  em {
+    margin: 0 3px;
+  }
+
+  footer {
+    padding: 0 5px;
+    gap: 6px;
+  }
+  #position,
+  #byok,
+  #version,
+  footer label span {
+    display: none;
+  }
+  footer label {
+    margin-left: auto;
+    padding-left: 2px;
+  }
+  #paper {
+    padding: 10px;
+  }
+  #right h2 {
+    padding: 0 4px;
+    gap: 0;
+  }
+  #right h2 button {
+    padding: 4px;
+  }
+  #download {
+    font-size: 0;
+    gap: 0;
+  }
+}
+#paper:has(.sheet) + #loading {
+  top: auto;
+  bottom: 12px;
+  border-radius: 6px;
+  background: #fff2d6;
+  color: #805200;
+  padding: 6px;
+  box-shadow: 0 1px 5px #0001;
+}
+#messages {
+  position: relative;
+}
+#files button {
+  overflow: hidden;
+  justify-content: flex-start;
+}
+#files summary::before {
+  content: '›';
+  font-size: 16px;
+  line-height: 1;
+  transform: rotate(0deg);
+}
+#files details[open] > summary::before {
+  transform: rotate(90deg);
+}

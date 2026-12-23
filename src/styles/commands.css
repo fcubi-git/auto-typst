@@ -1,0 +1,191 @@
+#menus summary:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: -2px;
+}
+#release {
+  white-space: nowrap;
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+}
+#credits {
+  gap: 10px;
+  flex-wrap: wrap;
+}
+#gh-storage {
+  background: var(--soft);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 10px;
+  margin-bottom: 12px;
+}
+#gh-storage label {
+  cursor: pointer;
+  font-weight: 600;
+}
+#gh-storage input {
+  accent-color: var(--green);
+}
+#github-dialog #gh-retention {
+  margin: 4px 0 0 23px;
+}
+@media (max-width: 1180px) {
+  footer {
+    gap: 10px;
+    padding-inline: 8px;
+  }
+  footer label span,
+  #version {
+    display: none;
+  }
+  #byok {
+    max-width: 16vw;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    display: block;
+  }
+}
+@media (max-width: 940px) {
+  #byok {
+    display: none;
+  }
+}
+@media (max-width: 750px) {
+  footer {
+    gap: 6px;
+    padding-inline: 5px;
+  }
+}
+@media (max-width: 610px) {
+  body {
+    grid-template-rows: 89px minmax(0, 1fr) 56px;
+  }
+  footer {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    grid-template-rows: 29px 23px;
+    gap: 0 4px;
+  }
+  footer .saved {
+    justify-self: center;
+    max-width: 100%;
+    min-width: 0;
+  }
+  footer .saved svg {
+    display: none;
+  }
+  footer #saved {
+    display: block;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  footer label {
+    grid-column: 3;
+    grid-row: 1;
+  }
+  #release {
+    grid-column: 1/3;
+    grid-row: 2;
+  }
+  footer output {
+    grid-column: 3;
+    grid-row: 2;
+    text-align: right;
+  }
+  #lang,
+  #locale {
+    max-width: 27vw;
+  }
+}
+#menus {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+#menus > details {
+  position: relative;
+}
+#menus > details > summary {
+  padding: 6px 10px;
+}
+#menus > details[open] > summary,
+#menus button[aria-pressed='true'] {
+  background: var(--green);
+  color: white;
+}
+
+#menus hr {
+  margin: 4px;
+}
+#menus button {
+  padding: 8px 10px;
+}
+#menus svg {
+  flex: none;
+}
+@media (max-width: 750px) {
+  #menus {
+    padding: 0;
+    margin: 0;
+    border: none;
+    gap: 0;
+    justify-content: center;
+  }
+  #menus > details {
+    position: static;
+  }
+  #menus div {
+    position: fixed;
+    top: 42px;
+    left: 8px;
+  }
+  #insert-menu > div,
+  #view-menu > div {
+    left: auto;
+    right: 8px;
+  }
+  #menus > details > summary {
+    padding: 7px 5px;
+  }
+  .brand strong {
+    display: none;
+  }
+}
+@media (max-width: 390px) {
+  #menus {
+    font-size: 13px;
+  }
+  #menus > details > summary {
+    padding: 7px 4px;
+  }
+  header {
+    gap: 0;
+  }
+  #syntax {
+    padding: 4px;
+  }
+}
+body.concentrate {
+  grid-template-rows: 42px minmax(0, 1fr) 0;
+  grid-template-columns: 0 1fr;
+}
+.concentrate
+  :is(aside, footer, #menus, .ribbon, #syntax, #tabs, #problem-bar, #issues) {
+  display: none;
+}
+.concentrate header {
+  display: flex;
+  justify-content: space-between;
+}
+.concentrate #workspace {
+  grid-template-rows: 0 minmax(0, 1fr) 0 0;
+}
+.concentrate #editor {
+  grid-row: 2;
+}
+#collection {
+  width: auto;
+  margin: 0;
+  border: 1px solid var(--line);
+  font-weight: 600;
+}

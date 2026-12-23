@@ -1,0 +1,16 @@
+@import './styles/base.css';
+@import './styles/workspace.css';
+@import './styles/editor.css';
+@import './styles/assistant.css';
+@import './styles/responsive.css';
+@import './styles/dialogs.css';
+@import './styles/tools.css';
+@import './styles/preferences.css';
+@import './styles/theme.css';
+@import './styles/library.css';
+@import './styles/figures.css';
+@import './styles/feedback.css';
+@import './styles/commands.css';
+@import './styles/connections.css';
+@import './styles/appearance.css';
+@import './styles/panels.css';
