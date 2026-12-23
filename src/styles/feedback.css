@@ -1,0 +1,48 @@
+#ai-progress {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 9px;
+  margin-bottom: 8px;
+  border-radius: 6px;
+  color: var(--green);
+  background: var(--tint);
+}
+#ai-stop {
+  margin-left: auto;
+  text-decoration: underline;
+}
+.spinner {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: waiting 0.8s linear infinite;
+}
+@keyframes waiting {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation: none;
+  }
+}
+#key-state {
+  color: var(--green);
+  font-weight: 600;
+}
+#diagnose {
+  border: 1px solid var(--green);
+  color: var(--green);
+  font-weight: 600;
+}
+#model-status.error {
+  color: var(--error, #b8412a);
+}
+.dark #model-status.error {
+  color: #ffb1a3;
+}

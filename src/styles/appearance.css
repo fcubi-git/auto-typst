@@ -1,0 +1,174 @@
+:root[data-accent='red'] {
+  --solid: #ae364b;
+  --bright: #ffadb5;
+  --swatch: #ff9da7;
+}
+:root[data-accent='blue'] {
+  --solid: #164fd4;
+  --bright: #9abbff;
+  --swatch: #164fd4;
+}
+:root[data-accent='violet'] {
+  --solid: #7036be;
+  --bright: #cca8ff;
+  --swatch: #8046ce;
+}
+:root[data-accent]:not([data-accent='green']) {
+  --green: var(--solid);
+  --strong: color-mix(in srgb, var(--solid) 78%, black);
+  --tint: color-mix(in srgb, var(--swatch) 12%, white);
+  --selected: color-mix(in srgb, var(--swatch) 24%, white);
+  --line: #cdd1da;
+  --soft: #f7f8fb;
+  --muted: #515767;
+  color: #292d38;
+}
+:root.dark[data-accent]:not([data-accent='green']) {
+  --green: var(--bright);
+  --surface: #1c1e26;
+  --soft: #252833;
+  --tint: color-mix(in srgb, var(--solid) 35%, var(--surface));
+  --line: #484d5b;
+  --muted: #c7cbd7;
+  color: #f0f1f8;
+}
+.dark[data-accent]:not([data-accent='green']) :is(aside, #paper) {
+  background: #15171e;
+}
+.dark[data-accent]:not([data-accent='green'])
+  :is(
+    aside button:not([aria-pressed='true']):not(:hover),
+    dialog input:not([type='checkbox'], [type='radio']),
+    dialog select,
+    textarea,
+    #lang
+  ) {
+  background: var(--soft);
+  border-color: var(--line);
+}
+#settings input {
+  accent-color: var(--solid);
+}
+#accents {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin: 22px 0;
+}
+#accents legend {
+  font-weight: 600;
+  margin-bottom: 10px;
+}
+#accents label {
+  cursor: pointer;
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 7px;
+  padding: 12px 2px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font-size: 13px;
+}
+#accents label:has(:checked) {
+  color: var(--green);
+  font-weight: 600;
+  background: var(--tint);
+  border-color: var(--green);
+  box-shadow: 0 0 0 1px var(--green);
+}
+#accents input {
+  appearance: none;
+  border: none;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  margin: 0;
+  border-radius: 50%;
+  background: #087450;
+  cursor: pointer;
+}
+#accents input[value='red'] {
+  background: #ff9da7;
+}
+#accents input[value='blue'] {
+  background: #164fd4;
+}
+#accents input[value='violet'] {
+  background: #8046ce;
+}
+#accents input:checked {
+  box-shadow:
+    0 0 0 2px var(--surface, white),
+    0 0 0 4px var(--green);
+}
+#editor-style {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 100px;
+  gap: 12px;
+}
+#editor-sample {
+  color: var(--green);
+  background: var(--soft);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 14px;
+  overflow: auto;
+  margin: 4px 0;
+  line-height: 1.55;
+}
+@media (max-width: 445px) {
+  #accents {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@font-face {
+  font-family: 'JetBrains Mono';
+  src: url('@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2')
+    format('woff2');
+  font-weight: 100 800;
+}
+@font-face {
+  font-family: 'Source Code Pro';
+  src: url('@fontsource-variable/source-code-pro/files/source-code-pro-latin-wght-normal.woff2')
+    format('woff2');
+  font-weight: 200 900;
+}
+
+#history .notice {
+  background: #fff1d9;
+  border-color: #e7b961;
+  color: #763c06;
+  overflow-wrap: anywhere;
+}
+.dark #history .notice {
+  background: #422e1e;
+  border-color: #a8733c;
+  color: #ffdda4;
+}
+#history .notice small {
+  display: block;
+  font-weight: 700;
+  margin-bottom: 3px;
+}
+
+#tree h2 {
+  gap: 2px;
+  padding: 0 6px;
+}
+#tree h2 button {
+  padding: 5px;
+  margin: 0;
+}
+#tree #tree-upload {
+  margin-left: auto;
+}
+#files summary {
+  gap: 2px;
+  padding: 4px 0;
+}
+#files summary span {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

@@ -1,0 +1,209 @@
+#tree:has(.panel-head) {
+  grid-template-rows: minmax(43px, auto) auto minmax(0, 1fr) auto;
+}
+#tree:has(#outline[open]) {
+  grid-template-rows: minmax(43px, auto) auto minmax(0, 1fr) minmax(0, 1fr);
+}
+#tree #files > details {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+#tree #files > details > .row {
+  margin-left: 12px;
+}
+#tree #files > details > details {
+  margin-left: 12px;
+}
+@container (max-width: 180px) {
+  #tree h2 span {
+    display: none;
+  }
+  #tree #files > details > :is(.row, details) {
+    margin-left: 3px;
+  }
+}
+#workspace:has(.panel-head) {
+  grid-template-rows: 43px auto minmax(0, 1fr) 36px auto;
+}
+#breadcrumbs,
+#outline {
+  font-size: 12px;
+}
+#breadcrumbs {
+  padding: 5px 14px;
+  white-space: pre;
+  overflow: auto;
+  border-bottom: 1px solid var(--line);
+}
+#outline {
+  border-top: 1px solid var(--line);
+  overflow: auto;
+  min-width: 0;
+}
+#outline summary {
+  position: sticky;
+  top: 0;
+  text-align: center;
+  display: flex;
+  padding: 10px 18px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  border-radius: 0;
+  font-weight: 600;
+  background: var(--soft);
+  cursor: pointer;
+}
+#outline summary::before {
+  content: '›';
+  position: absolute;
+  left: 7px;
+  font-size: 16px;
+}
+#outline[open] summary::before {
+  transform: rotate(90deg);
+}
+#outline summary:hover {
+  background: var(--tint);
+}
+#headings {
+  color: var(--muted);
+  padding: 6px;
+}
+#headings button,
+#tab-actions button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 6px;
+}
+#headings button:hover,
+#tab-actions button:hover,
+#tabs span:hover {
+  background: var(--tint);
+}
+#tree #files summary span:before {
+  content: none;
+}
+#files details {
+  border-inline-start: 1px solid var(--line);
+  padding-left: 4px;
+}
+#files summary span svg,
+#files [data-path] svg {
+  vertical-align: middle;
+  width: 15px;
+  height: 15px;
+  margin-right: 6px;
+  color: var(--green);
+}
+#files details[open] > summary span svg:first-child,
+#files details:not([open]) > summary span svg:nth-child(2) {
+  display: none;
+}
+#tabs button {
+  padding: 0 9px;
+  flex-shrink: 0;
+}
+#tabs span {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 4px;
+}
+#tabs span svg {
+  width: 13px;
+  height: 13px;
+}
+#tabs button:only-child span,
+.reviewing #tabs span {
+  display: none;
+}
+#tabs [data-pending]:before {
+  content: '●';
+  color: var(--green);
+}
+#tab-actions {
+  margin: 0;
+  position: fixed;
+  background: var(--surface, white);
+  color: inherit;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  box-shadow: 0 4px 16px #0002;
+}
+
+.reviewing #breadcrumbs {
+  display: none;
+}
+#change-bar {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  background: var(--tint);
+  color: var(--green);
+  font-size: 12px;
+  font-weight: 600;
+  border-bottom: 1px solid var(--line);
+}
+#change-bar span {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: pre;
+}
+#change-bar button {
+  background: var(--surface, white);
+  border: 1px solid var(--outline);
+  padding: 3px;
+}
+.monaco-editor .proposal-added {
+  background: #20b87638;
+}
+.monaco-editor .proposal-modified {
+  background: #20b87638;
+}
+.monaco-editor .proposal-deleted {
+  border-top: 2px dashed #e05560;
+}
+.monaco-editor .proposal-mark {
+  border-left: 4px solid #21aa71;
+  margin-left: 3px;
+}
+.monaco-editor .proposal-mark.modified {
+  border-color: #21aa71;
+}
+.monaco-editor .proposal-mark.deleted {
+  border-color: #e05560;
+}
+
+.monaco-editor .proposal-deleted-end {
+  border-bottom: 2px dashed #e05560;
+}
+
+.monaco-editor .proposal-original {
+  width: 100%;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: #96243b;
+  background: #ffe2e6;
+  border-left: 4px solid #d03250;
+  padding-inline: 5px;
+  box-sizing: border-box;
+}
+.dark .monaco-editor .proposal-original {
+  color: #ffc9d1;
+  background: #572634;
+}
+.monaco-editor .proposal-mark:is(.added, .modified)::before {
+  content: '+';
+  color: #159553;
+  font-weight: bold;
+}
+.monaco-editor .proposal-original::before {
+  content: '− ';
+  font-weight: bold;
+}

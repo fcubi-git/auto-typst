@@ -1,0 +1,127 @@
+#lang {
+  appearance: auto;
+  background: white;
+  border: 1px solid #6c877b;
+  font: inherit;
+  font-weight: 600;
+  padding: 3px 6px;
+  margin-left: 4px;
+  cursor: pointer;
+}
+#lang:hover {
+  border-color: var(--green);
+  background: var(--tint);
+}
+#gallery {
+  width: min(1040px, 96vw);
+}
+#cards .landscape {
+  object-fit: contain;
+  object-position: center;
+}
+:root.dark {
+  color-scheme: dark;
+  color: #e4efea;
+  --solid: #087450;
+  --green: #77e4b7;
+  --tint: #254a3b;
+  --line: #455b51;
+  --soft: #202f29;
+  --muted: #c0d0c8;
+  --surface: #192320;
+}
+.dark body,
+.dark #menus div,
+.dark dialog,
+.dark #tabs .active,
+.dark #pdf-notice,
+.dark .actions {
+  background: var(--surface);
+}
+.dark aside,
+.dark #paper {
+  background: #101715;
+}
+.dark aside button,
+.dark #cards button,
+.dark #lang,
+.dark dialog input:not([type='checkbox']),
+.dark dialog select,
+.dark textarea,
+.dark [data-chart] {
+  color: #e4efea;
+  background: #24342e;
+  border-color: #587266;
+}
+.dark #files svg,
+.dark footer {
+  color: var(--muted);
+}
+.dark #files button.active,
+.dark #ai-mode,
+.dark button:not(:disabled):hover,
+.dark select:hover,
+.dark summary:hover,
+.dark a:hover {
+  color: var(--green);
+  background: var(--tint);
+}
+.dark #tabs .active,
+.dark #ai-mode {
+  color: var(--green);
+}
+.dark aside button[aria-pressed='true'],
+.dark .brand b,
+.dark button.primary,
+.dark #download,
+.dark #github-menu.connected,
+.dark #session.connected {
+  background: var(--solid);
+  color: white;
+  border-color: var(--green);
+}
+.dark aside button[aria-pressed='true']::before {
+  border-color: var(--green);
+}
+.dark button.primary:not(:disabled):hover,
+.dark #download:hover,
+.dark aside button[aria-pressed='true']:hover {
+  background: var(--strong);
+  color: white;
+}
+.dark .error,
+.dark #chart-error,
+.dark #proceed {
+  color: #ff95a4;
+}
+.dark .warning {
+  color: #ffcd83;
+}
+.dark .info {
+  color: #8ac8ff;
+}
+.dark :is(#diff, .archived-diff) ins {
+  background: #204937;
+  color: #b1ffce;
+}
+.dark :is(#diff, .archived-diff) del {
+  background: #542834;
+  color: #ffb6ba;
+}
+.dark [data-chart] svg,
+.dark [data-chart] img {
+  background: white;
+  border-radius: 4px;
+}
+.dark .sheet {
+  color-scheme: light;
+  color: black;
+}
+#credits {
+  display: flex;
+  justify-content: space-between;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+  color: var(--muted);
+}
