@@ -96,7 +96,7 @@ La IA es opcional. Pulsa **Intro** para enviar y **Mayús + Intro** para escribi
 
 **Menú de IA en Monaco**. Con la IA conectada y sin adjuntos, pulsa el botón derecho para abrir el chat. Selecciona texto para pedir una explicación, corrección o continuación. El menú prepara el mensaje y conserva tu borrador. Revísalo y pulsa Intro para enviarlo.
 
-**Revisión en el editor**. Las líneas nuevas aparecen en verde, las sustituciones en azul y los borrados dejan una marca roja. Las flechas sobre el código recorren los bloques de todos los archivos. El contador indica las líneas añadidas y retiradas en cada bloque. Despliega la comparación del chat para leer el texto anterior. Aceptar y cancelar afectan a la propuesta completa.
+**Revisión en el editor**. El texto retirado aparece en rojo sobre la propuesta en verde. Las líneas rojas son solo una referencia visual. Las flechas sobre el código recorren los bloques de todos los archivos. El contador indica las líneas añadidas y retiradas en cada bloque. Despliega la comparación del chat para leer el texto anterior. Aceptar y cancelar afectan a la propuesta completa.
 
 **Datos enviados**. En cada consulta normal y cada reintento, el proveedor recibe los archivos textuales del proyecto, incluidos los SVG, los metadatos de imágenes disponibles, las importaciones detectadas, los fallos de propuestas de IA y hasta ocho intercambios recientes del hilo. Esto también sucede al seleccionar una palabra. Evita guardar datos sensibles en el proyecto. El chat con adjunto emplea una vía separada. No se envían diferencias incrementales ni se consulta la caché del proveedor.
 

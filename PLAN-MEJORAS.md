@@ -1,6 +1,6 @@
 # Auto Typst · Plan de mejoras
 
-[v0.55 · Vigía dormido 🦉💤](https://auto-typst.perkycaramel32.chatgpt.site/) · **37 de 43 propuestas completadas (86 %)**. Se han completado 23 de las 29 mejoras originales y se suman 12 tareas de mantenimiento y dos mejoras de contexto y consumo. El porcentaje cuenta propuestas sin ponderarlas por esfuerzo. La siguiente fase es F.
+[v0.56 · Camaleón monocromo 🦎⚫](https://auto-typst.perkycaramel32.chatgpt.site/) · **37 de 43 propuestas completadas (86 %)**. Se han completado 23 de las 29 mejoras originales y se suman 12 tareas de mantenimiento y dos mejoras de contexto y consumo. El porcentaje cuenta propuestas sin ponderarlas por esfuerzo. La siguiente fase es F.
 
 | Fase | Objetivo | Propuestas | Avance |
 |---|---|---|---|

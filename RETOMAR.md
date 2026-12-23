@@ -1,6 +1,6 @@
 # Cómo retomar Auto Typst
 
-Actualizado el 22 de diciembre de 2026. La [app pública](https://auto-typst.perkycaramel32.chatgpt.site/) corresponde al código de aplicación del commit `fc8daa9`. La entrega se divide entre la rama `codex/vite-typst-smoke` (fases 0 y 1) y `codex/studio` (fases 2 a 4). Comprueba el estado de los PR antes de partir de `main`. El segundo cambio se construyó sobre el primero.
+Actualizado el 22 de diciembre de 2026. La [app pública](https://auto-typst.perkycaramel32.chatgpt.site/) corresponde al código de aplicación del commit `5f43307`. La entrega se divide entre la rama `codex/vite-typst-smoke` (fases 0 y 1) y `codex/studio` (fases 2 a 4). Comprueba el estado de los PR antes de partir de `main`. El segundo cambio se construyó sobre el primero.
 
 [Plan de mejoras y punto de parada](PLAN-MEJORAS.md) · 37 de 43 propuestas completadas, incluidas las 12 de mantenimiento. E.2 terminada. La siguiente es F.
 
@@ -369,3 +369,7 @@ En el árbol, un clic abre el editor y un doble clic abre también la vista prev
 Vite extrae la versión de #release y genera version.json. Mantener el formato vM.m y publicar dist completo. El aviso compara versiones numéricas al recuperar visibilidad, tras un minuto sin actividad, al recuperar conexión y cada 30 minutos en primer plano. Se evitan comprobaciones repetidas en diez segundos. La actualización es manual, espera al guardado local y bloquea solicitudes, revisiones y borradores del chat.
 
 El comparador se importa estáticamente para evitar la petición diferida de libesm de una publicación antigua. Si falla el cálculo se muestran ambos textos completos. IncompleteResponse consume el mismo presupuesto de reintentos que los fallos de compilación. Pruebas en e2e/update.spec.js y scope.test.js.
+
+## v0.56 · Camaleón monocromo 🦎⚫
+
+ai-review.js muestra las líneas retiradas en zonas visuales de Monaco independientes del modelo. Al cambiar de archivo se desmontan y reconstruyen. Las líneas nuevas y sustituidas se resaltan en verde. La prueba de revisión conjunta de e2e/templates.spec.js comprueba los colores y la limpieza tras aceptar o cancelar.
