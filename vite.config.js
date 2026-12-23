@@ -31,6 +31,24 @@ export default defineConfig({
   plugins: [
     compressedCompiler,
     {
+      name: 'version-manifest',
+      apply: 'build',
+      generateBundle() {
+        const html = readFileSync(
+          new URL('./index.html', import.meta.url),
+          'utf8',
+        )
+        const [, version, nombre] = html.match(
+          /id="release"[^>]*>v(\d+\.\d+) · ([^<]+)/,
+        )
+        this.emitFile({
+          type: 'asset',
+          fileName: 'version.json',
+          source: JSON.stringify({ version, nombre }),
+        })
+      },
+    },
+    {
       name: 'seed-preview',
       resolveId(id) {
         if (id === 'virtual:seed-preview') return '\0' + id

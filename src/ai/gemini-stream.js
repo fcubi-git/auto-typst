@@ -1,3 +1,4 @@
+import { IncompleteResponse } from './incomplete.js'
 import { recordUsage } from './usage.js'
 import { describeGeminiError } from './gemini-models.js'
 import { t } from '../i18n.js'
@@ -48,8 +49,12 @@ export async function readGemini(response, progress, trace) {
   }
   if (promptFeedback?.blockReason) return { promptFeedback }
   if (finishReason === 'MAX_TOKENS')
-    throw Error(t('Respuesta demasiado larga. Divide la petición en partes.'))
+    throw new IncompleteResponse(
+      t('Respuesta demasiado larga. Divide la petición en partes.'),
+    )
   if (finishReason !== 'STOP')
-    throw Error(t('La respuesta llegó incompleta. Vuelve a enviar el mensaje.'))
+    throw new IncompleteResponse(
+      t('La respuesta llegó incompleta. Vuelve a enviar el mensaje.'),
+    )
   return { candidates: [{ finishReason, content: { parts: [{ text }] } }] }
 }

@@ -1,3 +1,4 @@
+import { IncompleteResponse } from './incomplete.js'
 import { foreignMarkup } from './typst-instructions.js'
 import { enrichContext } from './context.js'
 import { libraryCatalog, libraryHint } from './library.js'
@@ -103,7 +104,16 @@ export async function propose({
     baseline
   for (let attempt = 0; attempt <= limit; attempt++) {
     check()
-    let result = local || (await ask(prompt + feedback, attempt))
+    let result
+    try {
+      result = local || (await ask(prompt + feedback, attempt))
+    } catch (error) {
+      check()
+      if (!(error instanceof IncompleteResponse) || attempt === limit)
+        throw error
+      onStep?.('incomplete', attempt + 1, limit)
+      continue
+    }
     check()
     if (typeof result?.answer === 'string' && result.answer.trim())
       return { answer: result.answer }

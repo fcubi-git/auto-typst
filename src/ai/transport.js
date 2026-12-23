@@ -1,3 +1,4 @@
+import { IncompleteResponse } from './incomplete.js'
 import { recordUsage } from './usage.js'
 import { typstInstructions } from './typst-instructions.js'
 import { readGemini } from './gemini-stream.js'
@@ -101,7 +102,7 @@ export async function request(
       )
     }
     if (error instanceof SyntaxError)
-      throw Error(
+      throw new IncompleteResponse(
         t('La respuesta llegó incompleta. Vuelve a enviar el mensaje.'),
         { cause: error },
       )
@@ -175,6 +176,14 @@ function parseResult(data, config, trace, gemini, deep) {
   if (trace && gemini)
     trace.finish =
       data.candidates?.[0]?.finishReason ?? data.promptFeedback?.blockReason
+  if (
+    data.choices?.[0]?.finish_reason === 'length' ||
+    data.stop_reason === 'max_tokens' ||
+    data.candidates?.[0]?.finishReason === 'MAX_TOKENS'
+  )
+    throw new IncompleteResponse(
+      t('Respuesta demasiado larga. Divide la petición en partes.'),
+    )
   const text = deep
     ? data
     : gemini
@@ -187,7 +196,7 @@ function parseResult(data, config, trace, gemini, deep) {
         : data.choices?.[0]?.message?.content
   if (!text && gemini && data.promptFeedback?.blockReason)
     throw Error(t('Gemini ha bloqueado esta solicitud.'))
-  if (!text) throw Error(t('Respuesta vacía del proveedor'))
+  if (!text) throw new IncompleteResponse(t('Respuesta vacía del proveedor'))
   try {
     if (trace) trace.generated = true
     if (gemini && trace?.plainText) return { answer: text.trim() }
@@ -198,7 +207,7 @@ function parseResult(data, config, trace, gemini, deep) {
     return parsed
   } catch {
     if (deep || /^\s*\{/.test(text))
-      throw Error(
+      throw new IncompleteResponse(
         t('La respuesta llegó incompleta. Vuelve a enviar el mensaje.'),
       )
     return { answer: text }

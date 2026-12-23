@@ -1,3 +1,4 @@
+import { IncompleteResponse } from './incomplete.js'
 import { recordUsage } from './usage.js'
 import { t } from '../i18n.js'
 
@@ -25,7 +26,9 @@ export async function readDeepSeek(response, progress, trace) {
     finished = false
   function consume(choice) {
     if (choice?.finish_reason === 'length')
-      throw Error(t('Respuesta demasiado larga. Divide la petición en partes.'))
+      throw new IncompleteResponse(
+        t('Respuesta demasiado larga. Divide la petición en partes.'),
+      )
     if (choice?.finish_reason && choice.finish_reason !== 'stop')
       throw Error(t('DeepSeek no pudo completar la respuesta.'))
     const part = choice?.delta?.content ?? choice?.message?.content
@@ -72,7 +75,7 @@ export async function readDeepSeek(response, progress, trace) {
     await reader.cancel().catch(() => {})
   }
   if (!finished)
-    throw Error(
+    throw new IncompleteResponse(
       t('Se interrumpió la respuesta de DeepSeek. Vuelve a enviar el mensaje.'),
     )
   return text

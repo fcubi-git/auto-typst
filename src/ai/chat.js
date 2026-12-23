@@ -294,7 +294,7 @@ export function chat(
             : ''
           : ui.models.get(path).getValue()
         const label = created ? '+ ' + path : changes ? path : selection.label
-        differences.set(path, await compare(label, before, text))
+        differences.set(path, compare(label, before, text))
       }
       if (signal.aborted) {
         $('diff').replaceChildren()
@@ -311,9 +311,13 @@ export function chat(
       let endReview
       try {
         endReview = reviewChanges(ui, differences)
-      } catch (error) {
-        restore()
-        throw error
+      } catch {
+        endReview = () => {}
+        notice(
+          t(
+            'No se pudieron resaltar los cambios. Revisa la propuesta completa antes de aceptar.',
+          ),
+        )
       }
       pending = {
         restore() {

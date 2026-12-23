@@ -1,3 +1,4 @@
+import { diffLines } from 'diff'
 import { t } from '../i18n.js'
 const $ = (id) => document.getElementById(id)
 
@@ -15,7 +16,13 @@ function log(message, type = 'answer', label) {
   return p
 }
 
-function proposalStep(step, number) {
+function proposalStep(step, number, limit) {
+  if (step === 'incomplete')
+    return log(
+      t('Respuesta incompleta. Reintentando…') + ' ' + number + '/' + limit,
+      'notice',
+      'Auto Typst',
+    )
   if (step === 'checking') {
     const messages = [
       'Estoy comprobando por primera vez si el código Typst que propongo compila.',
@@ -43,15 +50,28 @@ function proposalStep(step, number) {
   }
 }
 
-async function compare(label, before, after) {
-  const { diffLines } = await import('diff')
+function compare(label, before, after) {
   const details = document.createElement('details')
   const summary = document.createElement('summary')
   const title = document.createElement('strong')
   title.textContent = label
   summary.append(title)
   const pre = document.createElement('pre')
-  const parts = diffLines(before, after, { timeout: 300 }) ?? [
+  let parts
+  try {
+    parts = diffLines(before, after, { timeout: 300 })
+  } catch {
+    /* Use full texts below. */
+  }
+  if (!parts)
+    log(
+      t(
+        'Comparación detallada no disponible. Se muestran las versiones completas.',
+      ),
+      'notice',
+      'Auto Typst',
+    )
+  parts ??= [
     { removed: true, value: before },
     { added: true, value: after },
   ]

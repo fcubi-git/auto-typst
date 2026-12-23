@@ -95,3 +95,30 @@ test('la selección conserva límites y contexto en cada reintento', async () =>
   assert.equal(calls, 2)
   assert.equal(result.updated, 'A nuevo B')
 })
+
+import { IncompleteResponse } from './src/ai/incomplete.js'
+test('las respuestas incompletas respetan el límite y no reintentan fallos HTTP', async () => {
+  for (const [limit, error, expected] of [
+    [0, new IncompleteResponse(), 1],
+    [2, new IncompleteResponse(), 3],
+    [3, Error('HTTP 429'), 1],
+  ]) {
+    let calls = 0
+    const steps = []
+    await assert.rejects(
+      propose({
+        ...options,
+        instruction: 'Corrige',
+        maxRetries: limit,
+        ask: async () => {
+          calls++
+          throw error
+        },
+        onStep: (...args) => steps.push(args),
+      }),
+      error,
+    )
+    assert.equal(calls, expected)
+    assert.equal(steps.length, expected - 1)
+  }
+})

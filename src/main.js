@@ -1,3 +1,4 @@
+import { watchVersion } from './update.js'
 import { setupFiles } from './explorer/operations.js'
 import { projectDialogs } from './project-dialogs.js'
 import { projectState } from './project-state.js'
@@ -294,14 +295,16 @@ async function start() {
   setupSession()
   pdfExport = setupPdf(project, compile, ui, () => revision, entrypoint)
 
+  function reload() {
+    internalReload = true
+    location.reload()
+  }
+  watchVersion(project, reload)
   await projectDialogs({
     project,
     compile,
     run,
-    reload() {
-      internalReload = true
-      location.reload()
-    },
+    reload,
   })
   setupFiles({
     state,

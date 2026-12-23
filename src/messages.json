@@ -1,4 +1,10 @@
 {
+  "Actualizar": ["Update", "Actualitza"],
+  "Termina la solicitud o revisión y retira el borrador y los adjuntos antes de actualizar.": ["Finish your request or review and clear any draft and attachments before updating.", "Acaba la sol·licitud o revisió i retira l’esborrany i els adjunts abans d’actualitzar."],
+  "¿Actualizar Auto Typst? Se recargará la página y se perderán el chat y el historial de deshacer.": ["Update Auto Typst? Reloading will clear the chat and undo history.", "Vols actualitzar Auto Typst? Es recarregarà la pàgina i es perdran el xat i l’historial de desfer."],
+  "Respuesta incompleta. Reintentando…": ["Incomplete response. Retrying…", "Resposta incompleta. Tornant a intentar-ho…"],
+  "Comparación detallada no disponible. Se muestran las versiones completas.": ["Detailed comparison unavailable. Showing both full versions.", "Comparació detallada no disponible. Es mostren les versions completes."],
+  "No se pudieron resaltar los cambios. Revisa la propuesta completa antes de aceptar.": ["Could not highlight changes. Review the full proposal before accepting.", "No s’han pogut ressaltar els canvis. Revisa la proposta completa abans d’acceptar."],
   "Cambio": ["Change", "Canvi"],
   "Sin cambios": ["Unchanged", "Sense canvis"],
   "Cambios propuestos": ["Proposed changes", "Canvis proposats"],

@@ -410,3 +410,9 @@ footer label:last-child {
     font-size: 10px;
   }
 }
+#update-app {
+  order: -3;
+  flex: none;
+  padding: 3px 8px;
+  font-size: 12px;
+}
