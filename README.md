@@ -150,3 +150,9 @@ Pulsa **Guardar** para activar cada proveedor. Auto Typst mantiene una clave y u
 Cada clave de IA se olvida al recargar o cerrar salvo que marques **Recordarme en este dispositivo**. Cambiar el idioma o cambiar de proyecto también recarga la página. **Mantener la sesión iniciada** conserva las credenciales activas sin cifrar en el almacenamiento local. Úsalo solo en un perfil de confianza. La configuración recordada por la versión 15 se migra automáticamente a su proveedor.
 
 El botón **Cerrar sesión** en la barra izquierda permite borrar todas las claves de IA, el token de GitHub y el chat en las pestañas de Auto Typst del mismo perfil y origen. Se conservan los documentos, el destino y las preferencias. El aviso al cerrar la pestaña es genérico y el navegador puede omitirlo. Usa el botón antes de salir en equipos compartidos. Para revocar el token acude a [GitHub](https://github.com/settings/personal-access-tokens). Las claves de IA se revocan en el proveedor correspondiente.
+
+### Actualizaciones
+
+Publica el directorio dist completo, incluido version.json, en el alojamiento estático. Conviene configurar la revalidación de index.html y version.json. Auto Typst comprueba si hay novedades al volver a la pestaña, al retomar la actividad tras un minuto y cada 30 minutos. Pulsa Actualizar para recargar. El chat y el historial de deshacer se perderán al recargar.
+
+Si el proveedor devuelve una respuesta incompleta, el chat avisa y vuelve a intentarlo dentro del límite configurado para la petición. Cada reintento puede consumir cuota.

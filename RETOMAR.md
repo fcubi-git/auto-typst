@@ -1,6 +1,6 @@
 # Cómo retomar Auto Typst
 
-Actualizado el 22 de diciembre de 2026. La [app pública](https://auto-typst.perkycaramel32.chatgpt.site/) corresponde al código de aplicación del commit `a878750`. La entrega se divide entre la rama `codex/vite-typst-smoke` (fases 0 y 1) y `codex/studio` (fases 2 a 4). Comprueba el estado de los PR antes de partir de `main`. El segundo cambio se construyó sobre el primero.
+Actualizado el 22 de diciembre de 2026. La [app pública](https://auto-typst.perkycaramel32.chatgpt.site/) corresponde al código de aplicación del commit `fc8daa9`. La entrega se divide entre la rama `codex/vite-typst-smoke` (fases 0 y 1) y `codex/studio` (fases 2 a 4). Comprueba el estado de los PR antes de partir de `main`. El segundo cambio se construyó sobre el primero.
 
 [Plan de mejoras y punto de parada](PLAN-MEJORAS.md) · 37 de 43 propuestas completadas, incluidas las 12 de mantenimiento. E.2 terminada. La siguiente es F.
 
@@ -363,3 +363,9 @@ En selection-bridge.js el modo automático sin selección usa el archivo complet
 ## v0.54 · Ventana hermética 🪟🔒
 
 En el árbol, un clic abre el editor y un doble clic abre también la vista previa del archivo Typst. En pantallas estrechas se muestra un panel cada vez. El ojo del editor abre o recompila el archivo activo. El menú contextual de cada pestaña permite abrir su vista. Cerrar la última pestaña de vista previa oculta el panel. Las demás se pueden reabrir sin tocar los modelos de Monaco. Los cierres se conservan en memoria durante la sesión. Pruebas en e2e/project-state.spec.js.
+
+## v0.55 · Vigía dormido 🦉💤
+
+Vite extrae la versión de #release y genera version.json. Mantener el formato vM.m y publicar dist completo. El aviso compara versiones numéricas al recuperar visibilidad, tras un minuto sin actividad, al recuperar conexión y cada 30 minutos en primer plano. Se evitan comprobaciones repetidas en diez segundos. La actualización es manual, espera al guardado local y bloquea solicitudes, revisiones y borradores del chat.
+
+El comparador se importa estáticamente para evitar la petición diferida de libesm de una publicación antigua. Si falla el cálculo se muestran ambos textos completos. IncompleteResponse consume el mismo presupuesto de reintentos que los fallos de compilación. Pruebas en e2e/update.spec.js y scope.test.js.
