@@ -161,10 +161,10 @@
   padding: 3px;
 }
 .monaco-editor .proposal-added {
-  background: #20b87624;
+  background: #20b87638;
 }
 .monaco-editor .proposal-modified {
-  background: #449aff24;
+  background: #20b87638;
 }
 .monaco-editor .proposal-deleted {
   border-top: 2px dashed #e05560;
@@ -174,7 +174,7 @@
   margin-left: 3px;
 }
 .monaco-editor .proposal-mark.modified {
-  border-color: #428fea;
+  border-color: #21aa71;
 }
 .monaco-editor .proposal-mark.deleted {
   border-color: #e05560;
@@ -182,4 +182,28 @@
 
 .monaco-editor .proposal-deleted-end {
   border-bottom: 2px dashed #e05560;
+}
+
+.monaco-editor .proposal-original {
+  width: 100%;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: #96243b;
+  background: #ffe2e6;
+  border-left: 4px solid #d03250;
+  padding-inline: 5px;
+  box-sizing: border-box;
+}
+.dark .monaco-editor .proposal-original {
+  color: #ffc9d1;
+  background: #572634;
+}
+.monaco-editor .proposal-mark:is(.added, .modified)::before {
+  content: '+';
+  color: #159553;
+  font-weight: bold;
+}
+.monaco-editor .proposal-original::before {
+  content: '− ';
+  font-weight: bold;
 }

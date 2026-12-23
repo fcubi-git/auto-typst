@@ -190,12 +190,18 @@ test('IA de proyecto · revisión conjunta, rechazo, aceptación y deshacer', as
     ])
     await expect(page.locator('.view-lines').first()).toContainText('Lección')
     await expect(page.locator('.proposal-modified').first()).toBeVisible()
+    await expect(page.locator('.proposal-original')).toContainText('Circuitos eléctricos')
+    await expect(page.locator('.proposal-original')).toBeVisible()
+    await expect(page.locator('.proposal-original')).toHaveCSS('background-color', 'rgb(255, 226, 230)')
+    await expect(page.locator('.proposal-modified').first()).toHaveCSS('background-color', 'rgba(32, 184, 118, 0.22)')
     await page.click('#change-bar button:last-child')
     await expect(page.locator('#change-bar')).toContainText('2 / 2')
+    await expect(page.locator('.proposal-original')).toContainText('Impedancia inductiva')
     await expect(page.locator('.view-lines').first()).toContainText('Ejercicio')
     await page.click('#' + action)
     await expect(page.locator('#change-bar')).toBeHidden()
     await expect(page.locator('.proposal-modified')).toHaveCount(0)
+    await expect(page.locator('.proposal-original')).toHaveCount(0)
     await expect(page.locator('.view-lines').first()).toContainText(
       action === 'reject' ? 'Circuitos' : 'Lección',
     )

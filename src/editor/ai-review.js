@@ -19,6 +19,54 @@ export function blocks(parts) {
   return result
 }
 
+// View zones display the original text without changing the model or the PDF.
+function showRemoved(editor, parts = []) {
+  const zones = []
+  const observer = new ResizeObserver((entries) => {
+    editor.changeViewZones((accessor) => {
+      for (const entry of entries) {
+        const zone = zones.find((z) => z.content === entry.target)
+        if (!zone) continue
+        const height = Math.ceil(entry.contentRect.height)
+        if (height && height !== zone.heightInPx) {
+          zone.heightInPx = height
+          accessor.layoutZone(zone.id)
+        }
+      }
+    })
+  })
+  editor.changeViewZones((accessor) => {
+    let line = 0
+    for (const part of parts) {
+      if (!part.removed) {
+        line += part.count
+        continue
+      }
+      const domNode = document.createElement('div')
+      const content = document.createElement('div')
+      editor.applyFontInfo(content)
+      content.className = 'proposal-original'
+      content.textContent = part.value.replace(/\r?\n$/, '') || ' '
+      domNode.append(content)
+      const zone = {
+        content,
+        domNode,
+        afterLineNumber: line,
+        heightInPx: part.count * parseFloat(content.style.lineHeight),
+      }
+      zone.id = accessor.addZone(zone)
+      zones.push(zone)
+      observer.observe(content)
+    }
+  })
+  return () => {
+    observer.disconnect()
+    editor.changeViewZones((accessor) =>
+      zones.forEach((zone) => accessor.removeZone(zone.id)),
+    )
+  }
+}
+
 export function reviewChanges(ui, differences) {
   const bar = document.getElementById('change-bar')
   const label = bar.querySelector('span')
@@ -78,7 +126,11 @@ export function reviewChanges(ui, differences) {
   prev.onclick = () => select(index - 1, true)
   next.onclick = () => select(index + 1, true)
   bar.hidden = false
+  const display = () => showRemoved(ui.editor, differences.get(ui.active))
+  let clear = display()
+  const before = ui.editor.onWillChangeModel(() => clear())
   const listener = ui.editor.onDidChangeModel(() => {
+    clear = display()
     const i = changes.findIndex((c) => c.path === ui.active)
     if (i >= 0) select(i, false)
     else {
@@ -90,6 +142,8 @@ export function reviewChanges(ui, differences) {
   select(Math.max(initial, 0), true)
   return () => {
     listener.dispose()
+    before.dispose()
+    clear()
     bar.hidden = true
     prev.onclick = next.onclick = null
     label.textContent = label.title = ''
